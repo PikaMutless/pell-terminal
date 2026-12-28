@@ -42,10 +42,12 @@ function* aile(x, y, u, v, D, q, sonX) {
   }
 }
 
-function* pellNoktalari(D, q, u, v, sinir, sonX) {
+function* pellNoktalari(D, q, u, v, sinir, sonX, iz) {
   for (let y = 0n; y < sinir; y++) {
     const x = kareKoku(q * q + D * y * y);
-    if (x !== null) yield* aile(x, y, u, v, D, q, sonX);
+    if (x === null) continue;
+    if (iz) iz.aileler.push([x, y]);
+    yield* aile(x, y, u, v, D, q, sonX);
   }
 }
 
@@ -89,7 +91,7 @@ function indisleriTara(A, d, indisler, yontem) {
   return { yontem, noktalar, adet: noktalar.length, aday };
 }
 
-function coz(A, d, N) {
+function coz(A, d, N, iz) {
   const D = BigInt(2 * d);
   const q = BigInt(2 * A - d);
   if (d === 0 || q === 0n) {
@@ -118,7 +120,8 @@ function coz(A, d, N) {
       return indisleriTara(A, d, karesizIndisler(q, N), "Karesiz bölenler");
     }
     yontem = "Pell";
-    kaynak = pellNoktalari(D, q, u, v, sinir, sonX);
+    if (iz) Object.assign(iz, { u, v, D, q, sonX, sinir, aileler: [] });
+    kaynak = pellNoktalari(D, q, u, v, sinir, sonX, iz);
   }
 
   const noktalar = [];
@@ -127,6 +130,7 @@ function coz(A, d, N) {
     if (!uygun(x, y, D, q)) continue;
     aday++;
     const n = Number((x - q) / D);
+    if (iz) iz.indisler.push(n);
     const m = y / 2n;
     if (n < 1 || n > N) continue;
     if (toplam(A, d, n) !== m * m) throw Error("Pell dönüşümü doğrulanamadı.");

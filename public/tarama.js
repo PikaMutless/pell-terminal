@@ -26,8 +26,44 @@ function tahmin(A, d, N) {
   return (performance.now() - basla) * N / ORNEK_ADEDI;
 }
 
+// Çok kısa işlemleri bir grupta tekrarla, üç grubun ortanca süresini al.
+function medyan(islem) {
+  const sureler = [];
+  for (let tur = 0; tur < 3; tur++) {
+    const basla = performance.now();
+    let tekrar = 0;
+    do {
+      islem();
+      tekrar++;
+    } while (performance.now() - basla < 5 && tekrar < 10000);
+    sureler.push((performance.now() - basla) / tekrar);
+  }
+  return sureler.sort((a, b) => a - b)[1];
+}
+
+function demoVerisi(A, d, N, karsilastir) {
+  const iz = { indisler: [] };
+  const sonuc = coz(A, d, N, iz);
+  postMessage({ sonuc, iz });
+  if (!karsilastir) return;
+
+  // Çizim için iz tutma maliyetini ölçüme dahil etme.
+  const hizli = medyan(() => coz(A, d, N));
+  const tahmini = N > ORNEK_ADEDI;
+  let dogrudan;
+  if (tahmini) {
+    const sureler = [tahmin(A, d, N), tahmin(A, d, N), tahmin(A, d, N)];
+    dogrudan = sureler.sort((a, b) => a - b)[1];
+  } else {
+    tara(A, d, 1, N, sonuc);
+    dogrudan = medyan(() => tara(A, d, 1, N));
+  }
+  postMessage({ hizli, dogrudan, tahmini });
+}
+
 function hesapla({ data }) {
   const { A, d, N, tam } = data;
+  if (data.demo) return demoVerisi(A, d, N, data.demo === 3);
   let sonuc = data.sonuc;
   if (!tam) {
     const basla = performance.now();
@@ -51,7 +87,7 @@ function isciOlustur() {
     terim, toplam, tamKok, kareKoku, duzenliSonuc, satir,
     temelCozum, ilerle, uygun, aile, pellNoktalari, carpanCiftleri,
     karesizBolenler, karesizIndisler, indisleriTara, coz,
-    tara, tahmin, hesapla
+    tara, tahmin, medyan, demoVerisi, hesapla
   ];
   const kod = [
     '"use strict";',
