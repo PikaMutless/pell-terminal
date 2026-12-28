@@ -1,5 +1,6 @@
 ---
 import Yardim from "../components/Yardim.astro";
+import Kesfet from "../components/Kesfet.astro";
 ---
 <!doctype html>
 <html lang="tr">
@@ -9,17 +10,21 @@ import Yardim from "../components/Yardim.astro";
   <meta name="generator" content={Astro.generator}>
   <title>Kare Kısmi Toplamlar · Pell Denklemi</title>
   <link rel="stylesheet" href="stil.css">
+  <link rel="stylesheet" href="demo.css">
   <script is:inline src="dizi.js" defer></script>
   <script is:inline src="pell.js" defer></script>
   <script is:inline src="tarama.js" defer></script>
   <script is:inline src="ekran.js" defer></script>
+  <script is:inline src="cizim.js" defer></script>
+  <script is:inline src="demo.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Kare Kısmi Toplamlar</h1>
+    <button id="kesfet" class="metin" aria-controls="sunum" aria-expanded="false">Yöntemi keşfet</button>
     <button id="yardimAc" class="metin"><span aria-hidden="true">?</span> Nasıl çalışır?</button>
   </header>
-  <main>
+  <main id="hesaplayici">
     <section aria-labelledby="diziBaslik">
       <div class="baslik">
         <h2 id="diziBaslik">Aritmetik dizi</h2>
@@ -107,6 +112,7 @@ import Yardim from "../components/Yardim.astro";
     </section>
   </main>
 
+  <Kesfet />
   <Yardim />
 </body>
 </html>

@@ -1,0 +1,62 @@
+<main id="sunum" hidden>
+  <div class="baslik">
+    <button class="metin" id="don">← Hesaplayıcı</button>
+    <button id="buyut">Tam ekran</button>
+  </div>
+  <nav aria-label="Yöntemi keşfet" id="konular">
+    <button data-demo="1">Kare oluşumu</button>
+    <button data-demo="2">Pell adımları</button>
+    <button data-demo="3">İki yöntemi karşılaştır</button>
+  </nav>
+  <div class="ayar">
+    <select id="ornek" aria-label="Örnek dizi">
+      <option value="2,3,1000">İlk iki çözüm</option>
+      <option value="4,3,40">Birden fazla aile</option>
+      <option value="-1,1,10">Negatiften sıfıra</option>
+      <option value="1,2,100">Her toplam kare</option>
+      <option value="2,3,100000000000">100 milyar indis</option>
+      <option value="kendi">Hesaplayıcıdaki değerler</option>
+    </select>
+    <span class="mat" id="parametre"></span>
+    <button id="aktar">Girdilerimi kullan</button>
+  </div>
+  <p role="alert" id="uyari"></p>
+  <h2 id="soru"></h2>
+  <p id="yonerge"></p>
+  <label id="indisSec">Gösterilecek son indis
+    <input id="hedef" inputmode="numeric" value="8">
+  </label>
+  <div id="yontemSec" hidden>
+    <label>Aile <select id="aile"></select></label>
+    <select id="atlama" aria-label="İlerleme biçimi">
+      <option value="normal">Normal ilerleme</option>
+      <option value="atla">Atlamalı ilerleme</option>
+    </select>
+  </div>
+  <div id="sahne">
+    <div id="grafik">
+      <canvas id="cizim" aria-labelledby="soru" aria-describedby="anlatim"></canvas>
+    </div>
+    <div id="anlatim" aria-live="polite">
+      <div id="esitlik" class="mat"></div>
+      <p id="neden"></p>
+      <p id="ozet"></p>
+    </div>
+  </div>
+  <div id="kumanda">
+    <input type="range" id="adim" aria-label="Gösterilen adım" min="0" max="7" value="0">
+    <output id="konum" for="adim"></output>
+    <div class="tuslar">
+      <button id="basa">Başa dön</button>
+      <button id="once" aria-label="Önceki adım">←</button>
+      <button id="oynat" class="mavi">Oynat</button>
+      <button id="sonra" aria-label="Sonraki adım">→</button>
+      <select id="hiz" aria-label="Oynatma hızı">
+        <option value="0.5">0,5×</option><option value="1" selected>1×</option>
+        <option value="2">2×</option><option value="4">4×</option>
+      </select>
+      <button class="metin" id="devam"></button>
+    </div>
+  </div>
+  <p id="ipucu">Adımları yön tuşlarıyla incele. Boşluk tuşuyla oynat veya duraklat.</p>
+</main>
