@@ -4,7 +4,20 @@ TÜBİTAK 2204-A projemizde şu soruyu inceliyoruz. İlk terimi **A**, ortak far
 
 [Hesaplayıcıyı aç](https://pell-terminal.pages.dev/) · [Matematiksel türetim](KODU_OKU.md) · [Adım adım değişiklikler](https://github.com/PikaMutless/pell-terminal/commits/main/)
 
-Çevrimdışı kullanım için projeyi indirip arşivden çıkarın ve [site/index.html](site/index.html) dosyasını tarayıcıda açın. Aynı klasördeki CSS ve JavaScript dosyaları birlikte çalışır. Hesaplama tarayıcıda yapılır. İnternet, sunucu veya paket kurulumu gerekmez.
+## Astro ile çalıştırma
+
+Node.js sürümü `.node-version` dosyasında, Astro sürümü `package.json` içinde kayıtlıdır. İlk kurulumda proje klasöründe şu komutları çalıştırın.
+
+```bash
+npm ci
+npm run dev
+```
+
+Terminalde gösterilen yerel adresi açın. Astro, [ana sayfa](src/pages/index.astro) ile [yardım bileşenini](src/components/Yardim.astro) birleştirir. `public/` içindeki JS ve CSS dosyalarını doğrudan sunar. Betikler `is:inline` ile klasik betik olarak korunur ve `defer` sırasıyla çalışır.
+
+Yayın sürümünü üretmek için `npm run build`, yerel bir sunucuda denemek için `npm run preview` kullanın. [Astro ayarları](astro.config.mjs) çıktı klasörünü `site/` olarak belirler. Bu klasör her derlemede yeniden oluşturulur. Düzenlemeleri `src/` ve `public/` içinde yapın.
+
+Çevrimdışı kullanım için derlenen `site/` klasörünü tüm içeriğiyle kopyalayın ve `index.html` dosyasına çift tıklayın. Hesaplama tarayıcıda yapılır. Hazır çıktıyı açmak için internet veya Node.js gerekmez.
 
 ## İlk deneme
 
@@ -24,12 +37,12 @@ Kökü negatif olmayan tam sayı olarak tanımlıyoruz. 0 = 0² geçerli bir son
 
 | Dosya | İlk bakılacak yer | Görevi |
 | --- | --- | --- |
-| [index.html](site/index.html) | `form`, `satirlar` | Girdileri ve sonuçların yerleşeceği tabloyu tanımlar. |
-| [stil.css](site/stil.css) | `.satir`, `@media` | Masaüstü ve telefon düzenini ayarlar. |
-| [ekran.js](site/ekran.js) | `baslat`, `calistir`, `sayfayiYaz` | Girdileri doğrular, işi başlatır ve sonuçları ekrana aktarır. |
-| [tarama.js](site/tarama.js) | `isciOlustur`, `hesapla`, `tara` | Hesaplamayı arka planda yürütür, ölçer ve karşılaştırır. |
-| [dizi.js](site/dizi.js) | `terim`, `toplam`, `kareKoku` | Terimi ve toplamı bulur, toplamın kare olup olmadığını sınar. |
-| [pell.js](site/pell.js) | `coz`, `temelCozum`, `aile` | Girdiye göre yöntemi seçer ve çözüm çiftlerini üretir. |
+| [index.astro](src/pages/index.astro) | `form`, `satirlar` | Girdileri ve sonuçların yerleşeceği tabloyu tanımlar. |
+| [stil.css](public/stil.css) | `.satir`, `@media` | Masaüstü ve telefon düzenini ayarlar. |
+| [ekran.js](public/ekran.js) | `baslat`, `calistir`, `sayfayiYaz` | Girdileri doğrular, işi başlatır ve sonuçları ekrana aktarır. |
+| [tarama.js](public/tarama.js) | `isciOlustur`, `hesapla`, `tara` | Hesaplamayı arka planda yürütür, ölçer ve karşılaştırır. |
+| [dizi.js](public/dizi.js) | `terim`, `toplam`, `kareKoku` | Terimi ve toplamı bulur, toplamın kare olup olmadığını sınar. |
+| [pell.js](public/pell.js) | `coz`, `temelCozum`, `aile` | Girdiye göre yöntemi seçer ve çözüm çiftlerini üretir. |
 
 HTML içindeki `defer` sayesinde dosyalar sayfadaki elemanlar oluşturulduktan sonra yazıldıkları sırada çalışır. Açılışta ve form gönderildiğinde `baslat()` çağrılır. `tamSayi` binlik ayırıcıları doğrular ve siler. Geçerli A, d, N değerleri `dizi` nesnesine kaydedilir.
 
@@ -109,4 +122,4 @@ python3 python/aileler.py 6 25 --adim 2 --q 5
 
 [test.cjs](test.cjs) küçük dizilerde terimleri tek tek toplar ve sonucu çözücüyle karşılaştırır. Ayrıca büyük tam karelerin komşularını ve son sayfayı sınar. Python uygulaması ayrı bir referanstır. Python için örnekleme sınırları [BASLA.txt](BASLA.txt) dosyasındadır.
 
-Cloudflare Pages, GitHub'daki `main` dalına gönderilen değişikliklerde `site/` klasörünü doğrudan yayımlar. Derleme komutu boştur. Python kaynakları ve çalışma notları yayın klasörünün dışındadır. Dağıtım tamamlandıktan sonra GitHub Actions içindeki [doğrulama iş akışını](https://github.com/PikaMutless/pell-terminal/actions/workflows/dogrula.yml) `main` dalında **Run workflow** ile başlatabilirsiniz. Testlerin ardından canlı dosyaları repodakilerle bayt bayt karşılaştırır.
+Cloudflare Pages, GitHub'daki `main` dalına gönderilen değişikliklerde `npm run build` komutunu çalıştırır ve üretilen `site/` klasörünü yayımlar. Python kaynakları ve çalışma notları yayın klasörünün dışındadır. Dağıtım tamamlandıktan sonra GitHub Actions içindeki [doğrulama iş akışını](https://github.com/PikaMutless/pell-terminal/actions/workflows/dogrula.yml) `main` dalında **Run workflow** ile başlatabilirsiniz. Testlerin ardından canlı dosyaları aynı commit için üretilen Astro çıktısıyla bayt bayt karşılaştırır.

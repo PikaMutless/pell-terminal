@@ -1,6 +1,8 @@
 PELL   /   KARE KISMI TOPLAMLAR
 
-site klasörünü bir arada tut ve index.html dosyasına çift tıkla.
+Kaynak koddan başlıyorsan Node.js kuruluyken proje klasöründe önce npm ci,
+sonra npm run build çalıştır. Geliştirme için npm run dev kullan.
+Hazır site klasörünü bir arada tut ve index.html dosyasına çift tıkla.
 İnternet ve kurulum gerekmez. Kodun çalışma sırası README.md dosyasında.
 
 A ilk terim, d ortak fark, N son arama indisidir. N en fazla 100.000.000.000 olabilir.
