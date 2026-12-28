@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kare Kısmi Toplamlar · Pell Denklemi</title>
+  <link rel="stylesheet" href="stil.css">
+  <script src="dizi.js" defer></script>
+  <script src="pell.js" defer></script>
+  <script src="tarama.js" defer></script>
+  <script src="ekran.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Kare Kısmi Toplamlar</h1>
+    <button id="yardimAc" class="metin"><span aria-hidden="true">?</span> Nasıl çalışır?</button>
+  </header>
+  <main>
+    <section aria-labelledby="diziBaslik">
+      <div class="baslik">
+        <h2 id="diziBaslik">Aritmetik dizi</h2>
+        <button class="metin" id="sifirla"><span aria-hidden="true">↺</span> Sıfırla</button>
+      </div>
+      <form id="form" autocomplete="off">
+        <label>İlk terim
+          <span><var>A</var> = <input id="A" value="2" inputmode="text" required></span>
+        </label>
+        <label>Ortak fark
+          <span><var>d</var> = <input id="d" value="3" inputmode="text" required></span>
+        </label>
+        <label>Üst sınır
+          <span><var>N</var> = <input id="N" value="100.000.000.000" inputmode="numeric" required></span>
+        </label>
+        <button class="mavi">Hesapla <span aria-hidden="true">↵</span></button>
+      </form>
+      <p id="hata" role="alert"></p>
+      <div id="ifadeler">
+        <div class="satir">
+          <span id="aralik"></span>
+          <output id="dizi"></output>
+          <button id="sonraki">Sonraki terim <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="satir">
+          <span>Genel terim</span>
+          <div class="mat"><var>a</var>ₙ = <span id="formul"></span></div>
+          <label id="sorgu" class="mat">
+            <var>n</var> = <input id="n" aria-label="Terim indisi" inputmode="numeric" value="8">
+            <output id="deger"></output>
+          </label>
+        </div>
+        <div class="satir" id="donusum">
+          <span>Pell denklemi</span>
+          <div class="mat" id="denklem"></div>
+          <div class="mat" id="degisken"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Hesaplama sonuçları">
+      <div class="secim">
+        <button class="metin" aria-controls="tablo" aria-pressed="true" id="sonuclar">Çözümler <span id="adet"></span></button>
+        <button class="metin" aria-controls="karsilastirma" aria-pressed="false" id="yontemler">Yöntem karşılaştırması</button>
+        <span class="mat" id="sinir"></span>
+      </div>
+      <p role="status" id="durum"></p>
+      <div id="tablo">
+        <table aria-label="Kısmi toplamı tam kare olan indisler">
+          <thead>
+            <tr>
+              <th>İndis <var>n</var></th>
+              <th>Kök <var>m</var></th>
+              <th>Toplam <var>S</var>ₙ = <var>m</var>²</th>
+              <th id="xy">(<var>x</var>, <var>y</var>)</th>
+            </tr>
+          </thead>
+          <tbody id="satirlar"></tbody>
+        </table>
+        <p id="bos" hidden>Bu aralıkta tam kare kısmi toplam bulunamadı.</p>
+        <nav id="sayfalar" aria-label="Sonuç sayfaları" hidden>
+          <button id="geri" aria-label="Önceki sayfa">←</button>
+          <label>Sayfa <input id="sayfa" inputmode="numeric" value="1"></label>
+          <span id="sonSayfa"></span>
+          <button id="ileri" aria-label="Sonraki sayfa">→</button>
+        </nav>
+      </div>
+      <div id="karsilastirma" hidden>
+        <dl>
+          <dt id="yontem"></dt><dd id="sure"></dd>
+          <dt id="tur"></dt><dd id="sure2"></dd>
+          <dt id="kazancAd"></dt><dd id="kazanc"></dd>
+          <dt id="oranAd"></dt><dd id="oran"></dd>
+        </dl>
+        <div class="baslik">
+          <p id="bilgi" role="status"></p>
+          <button id="tara" hidden>Tam tara</button>
+        </div>
+        <details>
+          <summary>İsabet oranları</summary>
+          <p id="rastgele"></p>
+          <p id="aday"></p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="yardim" aria-labelledby="yardimBaslik">
+    <div class="baslik">
+      <h2 id="yardimBaslik">Nasıl çalışır?</h2>
+      <button class="metin" id="kapat" aria-label="Kapat">×</button>
+    </div>
+    <p>Bir aritmetik dizinin ilk <var>n</var> terimini topladığımızda hangi
+      <var>n</var> değerlerinde tam kare elde ederiz?</p>
+    <p class="mat">Sₙ = n [2A + (n − 1)d] / 2 = m²</p>
+    <p>İlk terimi ve ortak farkı −10.000 ile 10.000 arasında seç.
+      Üst sınır 1 ile 100 milyar arasında olabilir. Tüm değerler tam sayı olmalı.</p>
+    <p>Örneğin A = 2 ve d = 3 için ilk sekiz terimin toplamı
+      2 + 5 + 8 + 11 + 14 + 17 + 20 + 23 = 100 = 10² olur.
+      Tabloda bu yüzden n = 8 ve m = 10 görürsün. Sıfır da tam karedir.</p>
+    <p>Ortak fark pozitifse x = 2dn + 2A − d ve y = 2m dönüşümüyle
+      x² − 2dy² = (2A − d)² elde edilir. Uygun çözümler ilk eşitlikte doğrulanır.</p>
+    <p>Yöntem karşılaştırmasında her indisi tek tek sınayabilirsin.
+      Büyük aralıklarda tam tarama saatler sürebilir. Durdur düğmesi taramayı keser.</p>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,203 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  --mavi: #2466ca;
+  --cizgi: #d6dadd;
+  --soluk: #555d65;
+  --zemin: #f1f3f4;
+  font: 16px/1.45 Arial, sans-serif;
+  color: #25282b;
+}
+body, h1, h2, p { margin: 0; }
+header, .baslik, .secim, nav, #sorgu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header, .baslik { justify-content: space-between; }
+header {
+  padding: 0 28px;
+  min-height: 52px;
+  background: var(--zemin);
+  border-bottom: 1px solid var(--cizgi);
+}
+h1 { font-size: 18px; font-weight: 600; }
+h2 { font-size: 21px; font-weight: 500; }
+main { max-width: 980px; margin: 38px auto 60px; padding: 0 24px; }
+section + section { margin-top: 35px; }
+.mat, var, #dizi {
+  font: 20px/1.35 "Times New Roman", serif;
+}
+var { font-style: italic; }
+button, input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #b9bfc5;
+  border-radius: 4px;
+  padding: 6px 10px;
+  background: white;
+}
+button {
+  font-size: 14px;
+  background: linear-gradient(white, #f4f4f4);
+  padding: 7px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover { background: #e7eaed; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--mavi); outline-offset: 2px; }
+.metin { background: none; border: 0; padding: 6px 0; color: var(--soluk); }
+.metin:hover { color: var(--mavi); background: none; }
+#yardimAc span {
+  display: inline-block;
+  border: 1.5px solid;
+  border-radius: 50%;
+  width: 17px;
+  line-height: 15px;
+  margin-right: 3px;
+  font-size: 13px;
+}
+#sifirla span, #sonraki span, .mavi span {
+  font-size: 19px;
+  vertical-align: -1px;
+  line-height: 1;
+}
+#sifirla span { margin-right: 3px; }
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr .9fr;
+  align-items: end;
+  gap: 16px;
+  padding: 16px 20px 20px;
+  background: var(--zemin);
+  border: 1px solid var(--cizgi);
+  border-radius: 5px 5px 0 0;
+  margin-top: 12px;
+}
+form label, .satir > span, #sinir, th, nav {
+  color: var(--soluk);
+  font-size: 14px;
+}
+form label { min-width: 0; }
+form label span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1px solid #b9bfc5;
+  border-radius: 4px;
+  padding-left: 13px;
+  margin-top: 6px;
+}
+form label span:focus-within { outline: 2px solid var(--mavi); outline-offset: -1px; }
+form input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px 0 3px;
+  border: 0;
+  font-size: 18px;
+  height: 43px;
+  color: #15191c;
+  outline: none !important;
+}
+.mavi {
+  background: var(--mavi);
+  color: white;
+  border-color: #195cbf;
+  font-size: 16px;
+  height: 45px;
+}
+.mavi:hover { background: #1956ae; }
+.mavi span, #sonraki span { margin-left: 8px; }
+.satir {
+  display: grid;
+  grid-template-columns: 155px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 20px;
+  min-height: 62px;
+  border: 1px solid var(--cizgi);
+  border-top: none;
+}
+#dizi { word-spacing: 6px; }
+#degisken { color: var(--soluk); font-size: 18px; }
+#sorgu { gap: 7px; font-size: 18px; }
+#n, #sayfa { width: 68px; font: 16px Arial, sans-serif; text-align: center; }
+#deger { margin-left: 10px; }
+.secim { gap: 26px; border-bottom: 1px solid #c2c8cd; }
+.secim button {
+  padding: 10px 2px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  font-size: 16px;
+}
+.secim button[aria-pressed=true] { color: var(--mavi); border-color: currentColor; }
+#sinir { margin-left: auto; font-size: 17px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 11px 16px;
+  border-bottom: 1px solid #e0e3e6;
+  overflow-wrap: anywhere;
+}
+th { font-weight: normal; background: #f6f7f8; }
+th var { font-size: 17px; margin-left: 3px; }
+th:first-child, td:first-child { text-align: left; }
+tbody tr:hover { background: #f1f6fe; }
+#bos, #durum:not(:empty), #hata:not(:empty) { padding: 15px 0; }
+#hata { color: #ac2323; }
+nav { justify-content: center; margin-top: 18px; }
+dl { display: grid; grid-template-columns: 1fr auto; margin: 0 0 14px; }
+dt, dd { margin: 0; padding: 12px; border-bottom: 1px solid var(--cizgi); }
+dd { text-align: right; }
+#bilgi, details p { color: var(--soluk); font-size: 15px; }
+details { margin-top: 20px; }
+summary { color: var(--mavi); cursor: pointer; }
+dialog { width: min(92%, 520px); border: 1px solid var(--cizgi); border-radius: 6px; padding: 24px; }
+dialog::backdrop { background: rgb(20 30 40 / 32%); }
+dialog p, details p { margin-top: 14px; }
+#kapat { font-size: 26px; padding: 0 6px; }
+
+@media (max-width: 860px) {
+  th, td { padding: 10px 7px; font-size: 14px; }
+  .satir { grid-template-columns: 125px 1fr auto; padding: 10px 12px; }
+  .satir > :nth-child(2) { overflow-wrap: anywhere; }
+  #sorgu { flex-wrap: wrap; }
+  #dizi { word-spacing: 1px; }
+}
+
+@media (max-width: 720px) {
+  header { padding: 0 14px; }
+  h1 { font-size: 16px; }
+  h2 { font-size: 19px; }
+  main { padding: 0 12px; margin-top: 20px; }
+  section + section { margin-top: 20px; }
+  form { grid-template-columns: 1fr 1fr; padding: 12px; gap: 12px; }
+  form label:nth-child(3), .mavi { grid-column: 1 / -1; }
+  form input { height: 38px; }
+  .satir { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .satir > span { width: 100%; }
+  #aralik { width: auto; }
+  #dizi { order: 1; width: 100%; }
+  #sorgu { width: 100%; }
+  #deger { overflow-wrap: anywhere; margin-left: 0; }
+  #sonraki { padding: 5px 8px; }
+  .secim { gap: 12px; flex-wrap: wrap; }
+  .secim button { font-size: 14px; }
+  #sinir { order: -1; width: 100%; font-size: 16px; }
+  thead { position: absolute; clip-path: inset(100%); }
+  table, tbody { display: block; }
+  tr { display: grid; grid-template-columns: 1fr 1fr; padding: 10px 0; border-bottom: 1px solid var(--cizgi); }
+  td { border: none; padding: 3px 4px; }
+  td:nth-child(n+3) { grid-column: 1 / -1; text-align: left; }
+  td::before { content: attr(data-ad) " = "; color: var(--soluk); }
+  nav { gap: 6px; flex-wrap: wrap; }
+  #karsilastirma .baslik { flex-wrap: wrap; }
+  dt, dd { padding: 10px 4px; font-size: 14px; }
+}
