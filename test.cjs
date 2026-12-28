@@ -5,7 +5,7 @@ const vm = require("node:vm");
 
 const ortam = vm.createContext({});
 for (const dosya of ["dizi", "pell", "tarama"]) {
-  const yol = __dirname + "/site/" + dosya + ".js";
+  const yol = __dirname + "/public/" + dosya + ".js";
   vm.runInContext(fs.readFileSync(yol, "utf8"), ortam, { filename: yol });
 }
 const { coz, satir, toplam, kareKoku, tara } = ortam;

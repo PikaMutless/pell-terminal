@@ -1,14 +1,18 @@
+---
+import Yardim from "../components/Yardim.astro";
+---
 <!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content={Astro.generator}>
   <title>Kare Kısmi Toplamlar · Pell Denklemi</title>
   <link rel="stylesheet" href="stil.css">
-  <script src="dizi.js" defer></script>
-  <script src="pell.js" defer></script>
-  <script src="tarama.js" defer></script>
-  <script src="ekran.js" defer></script>
+  <script is:inline src="dizi.js" defer></script>
+  <script is:inline src="pell.js" defer></script>
+  <script is:inline src="tarama.js" defer></script>
+  <script is:inline src="ekran.js" defer></script>
 </head>
 <body>
   <header>
@@ -103,23 +107,6 @@
     </section>
   </main>
 
-  <dialog id="yardim" aria-labelledby="yardimBaslik">
-    <div class="baslik">
-      <h2 id="yardimBaslik">Nasıl çalışır?</h2>
-      <button class="metin" id="kapat" aria-label="Kapat">×</button>
-    </div>
-    <p>Bir aritmetik dizinin ilk <var>n</var> terimini topladığımızda hangi
-      <var>n</var> değerlerinde tam kare elde ederiz?</p>
-    <p class="mat">Sₙ = n [2A + (n − 1)d] / 2 = m²</p>
-    <p>İlk terimi ve ortak farkı −10.000 ile 10.000 arasında seç.
-      Üst sınır 1 ile 100 milyar arasında olabilir. Tüm değerler tam sayı olmalı.</p>
-    <p>Örneğin A = 2 ve d = 3 için ilk sekiz terimin toplamı
-      2 + 5 + 8 + 11 + 14 + 17 + 20 + 23 = 100 = 10² olur.
-      Tabloda bu yüzden n = 8 ve m = 10 görürsün. Sıfır da tam karedir.</p>
-    <p>Ortak fark pozitifse x = 2dn + 2A − d ve y = 2m dönüşümüyle
-      x² − 2dy² = (2A − d)² elde edilir. Uygun çözümler ilk eşitlikte doğrulanır.</p>
-    <p>Yöntem karşılaştırmasında her indisi tek tek sınayabilirsin.
-      Büyük aralıklarda tam tarama saatler sürebilir. Durdur düğmesi taramayı keser.</p>
-  </dialog>
+  <Yardim />
 </body>
 </html>
