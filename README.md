@@ -21,6 +21,10 @@ Yayın sürümünü üretmek için `npm run build`, yerel bir sunucuda denemek i
 
 ## İlk deneme
 
+**Yöntemi keşfet** düğmesi, hesaplayıcıdan bağımsız bir örnekle başlar. Kare oluşumunu izleyin, aynı dizinin Pell noktalarını inceleyin ve kontrol sayılarını karşılaştırın. **Girdilerimi kullan** düğmesi hesaplayıcıdaki A, d, N değerlerini aktarır.
+
+[Jüri rehberi](JURI_REHBERI.md) · [Test sonuçları](TEST_RAPORU.md) · [Düzeltmeler ve ekran görüntüleri](HATA_RAPORU.md)
+
 1. A = 2, d = 3, N = 1.000 yazıp **Hesapla** düğmesine basın. A ve d için −10.000 ile 10.000, N için 1 ile 100.000.000.000 arasında tam sayılar kabul edilir. Nokta binlik ayırıcıdır.
 2. **Sonraki terim** ile yedi terimlik pencereyi bir adım kaydırın. Genel terimin yanındaki küçük **n** alanına 8 yazınca sekizinci terimin 23 olduğunu görürsünüz. Bu alan tek bir terimi sorgular. Büyük **N** ise arama sınırıdır.
 3. İlk sekiz terimi toplayın. 2 + 5 + 8 + 11 + 14 + 17 + 20 + 23 = 100 = 10². İkinci çözümde 800 terimi tek tek yazmak yerine toplam formülünü kullanabilirsiniz.
@@ -43,6 +47,9 @@ Kökü negatif olmayan tam sayı olarak tanımlıyoruz. 0 = 0² geçerli bir son
 | [tarama.js](public/tarama.js) | `isciOlustur`, `hesapla`, `tara` | Hesaplamayı arka planda yürütür, ölçer ve karşılaştırır. |
 | [dizi.js](public/dizi.js) | `terim`, `toplam`, `kareKoku` | Terimi ve toplamı bulur, toplamın kare olup olmadığını sınar. |
 | [pell.js](public/pell.js) | `coz`, `temelCozum`, `aile` | Girdiye göre yöntemi seçer ve çözüm çiftlerini üretir. |
+| [Kesfet.astro](src/components/Kesfet.astro) | `sunum`, `kumanda` | Üç demonun ortak ekranını ve kontrollerini tanımlar. |
+| [demo.js](public/demo.js) | `baslaDemo`, `goster`, `aileYolu` | Oynatma durumunu, aile seçimlerini ve açıklamaları yönetir. |
+| [cizim.js](public/cizim.js) | `kareCiz`, `noktalariCiz`, `taramalariCiz` | Matematiksel verilerden Canvas çizimlerini üretir. |
 
 HTML içindeki `defer` sayesinde dosyalar sayfadaki elemanlar oluşturulduktan sonra yazıldıkları sırada çalışır. Açılışta ve form gönderildiğinde `baslat()` çağrılır. `tamSayi` binlik ayırıcıları doğrular ve siler. Geçerli A, d, N değerleri `dizi` nesnesine kaydedilir.
 
@@ -101,6 +108,8 @@ Bu kural x² − Dy² değerini korur. (1, 0) noktasından başlayan aileyi izle
 Başlangıç sınırının ispatı ve Python karşılıkları [KODU_OKU.md](KODU_OKU.md) dosyasındadır.
 
 ## Ölçümleri nasıl yorumlarız?
+
+Üçüncü demo son kontrol adaylarını ve doğrudan tarama indislerini seçilen durağa kadar sayar. Çözüm sırası ve grafik ölçeği için [jüri rehberine](JURI_REHBERI.md) bakın. Tüm aralığın süreleri ayrı ölçülür. `medyan` kısa işlemleri gruplar, her grupta geçen zamanı tekrar sayısına böler ve üç değerin ortancasını gösterir. Büyük N için doğrudan taramada üç örnekleme tahmininin ortancası kullanılır. Demo hesaplamasında animasyon verisi toplama ile sonuç çiftlerini karşılaştırma süre ölçümünün dışında tutulur.
 
 **Tam tarama** 1'den N'ye kadar her indisi sınar. Her isabette sıradaki (n, m) çiftini, sonda da çözüm sayısını kontrol eder. N ≤ 90.000 ise otomatik çalışır. Büyük N için baştan, ortadan ve sondan 30.000'er indis alınır. Tahmini süre, örnek süresi × N / 90.000 olarak hesaplanır. Tahmin yalnızca süreye aittir. Çözüm tablosu seçilen matematiksel yöntemle bütün aralık için hesaplanır.
 
