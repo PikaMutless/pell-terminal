@@ -65,39 +65,44 @@ function kareCiz(A, d, n, S, kenar) {
   yazi(sayi(kenar) + " × " + sayi(kenar) + (kenar > 30n ? " · ölçekli" : ""), w / 2, h - boy);
 }
 
-function noktalariCiz(noktalar, adim) {
-  const { w, h, boy, ctx, kutu, yazi } = tuval();
-  const sol = 2 * boy;
-  const alt = h - 3 * boy;
-  const son = noktalar.at(-1);
-  // Eksenler ortak bir doğrusal ölçek yerine ayrı log(1 + değer) aralıkları kullanır.
-  const oran = (a, b) => Math.log1p(Number(a)) / Math.max(1, Math.log1p(Number(b)));
-  kutu(sol, boy * 2, 1, alt - 2 * boy, "#7a8a98");
-  kutu(sol, alt, w - sol * 2, 1, "#7a8a98");
-  yazi("y", sol, boy);
-  yazi("x", w - boy, alt);
-  yazi("Eksen ölçeği  log(1 + değer)", w / 2, h - boy);
-  const yerler = noktalar.map(({ x, y }) => [
-    sol + (w - 5 * boy) * oran(x, son.x),
-    alt - (alt - 2 * boy) * oran(y, son.y)
-  ]);
-  ctx.beginPath();
-  for (const [x, y] of yerler) ctx.lineTo(x, y);
-  ctx.strokeStyle = "#b7c5d5";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  yerler.forEach(([x, y], i) => {
+// Her kutuda D taş vardır. Büyük sayılarda ilk kutuları ve kalanı çiz.
+function kutulariCiz(tas, kapasite) {
+  const { ctx, w, h, boy, yazi } = tuval();
+  const dolu = tas / kapasite;
+  const kalan = Number(tas % kapasite);
+  const adet = Number(dolu > 8n ? 8n : dolu) + (kalan ? 1 : 0);
+  const sutun = Math.min(4, adet);
+  const satir = Math.ceil(adet / sutun);
+  const aralik = Math.min(w / (sutun + 0.6), (h - 5 * boy) / satir, w * .34);
+  const ilkY = (h - satir * aralik) / 2;
+  yazi(sayi(tas) + " taş", w / 2, 1.35 * boy);
+  for (let i = 0; i < adet; i++) {
+    const sira = Math.floor(i / sutun);
+    const uzunluk = Math.min(sutun, adet - sira * sutun);
+    const x = (w - uzunluk * aralik) / 2 + (i % sutun + .5) * aralik;
+    const y = ilkY + (sira + .5) * aralik;
+    const eksik = kalan > 0 && i === adet - 1;
+    const renk = eksik ? "#b65a14" : "#2161b2";
     ctx.beginPath();
-    ctx.arc(x, y, i === adim ? 8 : 4, 0, 2 * Math.PI);
-    ctx.fillStyle = i > adim ? "#bbc7d3" : noktalar[i].gecerli ? "#16805c" : "#c06522";
+    ctx.roundRect(x - .45 * aralik, y - .35 * aralik, .9 * aralik, .7 * aralik, 6);
+    ctx.fillStyle = eksik ? "#fff5e9" : "#edf5ff";
     ctx.fill();
-    if (i === adim) {
-      ctx.strokeStyle = "#14395e";
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = renk;
+    ctx.stroke();
+    const kolon = Number(kapasite) / 2;
+    for (let j = 0; j < Number(kapasite); j++) {
+      const dx = (j % kolon - (kolon - 1) / 2) * aralik * .27;
+      const dy = (Math.floor(j / kolon) - .5) * aralik * .3;
+      ctx.beginPath();
+      ctx.arc(x + dx, y + dy, aralik * .1, 0, 2 * Math.PI);
+      ctx.fillStyle = eksik && j >= kalan ? "#fff" : renk;
+      ctx.fill();
       ctx.stroke();
-      const etiketX = Math.min(w - 4 * boy, Math.max(4 * boy, x));
-      yazi("j = " + noktalar[i].j, etiketX, y < 4 * boy ? y + 2 * boy : y - 2 * boy);
     }
-  });
+  }
+  const not = dolu > 8n ? " (ilk 8’i çizildi)" : "";
+  yazi(sayi(dolu) + " dolu kutu" + not + (kalan ? " · " + kalan + " artan taş" : ""), w / 2, h - 1.3 * boy);
 }
 
 // İki sütunda aynı ölçekle farklı türdeki kontrol sayılarının büyüklüğünü göster.

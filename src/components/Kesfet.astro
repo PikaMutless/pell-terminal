@@ -5,32 +5,27 @@
   </div>
   <nav aria-label="Yöntemi keşfet" id="konular">
     <button data-demo="1">Kare oluşumu</button>
-    <button data-demo="2">Pell adımları</button>
+    <button data-demo="2">Pell ile kutu oyunu</button>
     <button data-demo="3">İki yöntemi karşılaştır</button>
   </nav>
   <div class="ayar">
     <select id="ornek" aria-label="Örnek dizi">
-      <option value="2,3,1000">İlk iki çözüm</option>
-      <option value="4,3,40">Birden fazla aile</option>
-      <option value="-1,1,10">Negatiften sıfıra</option>
-      <option value="1,2,100">Her toplam kare</option>
-      <option value="2,3,100000000000">100 milyar indis</option>
-      <option value="kendi">Hesaplayıcıdaki değerler</option>
+      <option value="2,3,1000" data-son="8">8’den 800’e sıçrama</option>
+      <option value="2,3,7" data-son="7">İlk 7 sayıda hiç kare yok</option>
+      <option value="4,3,40" data-son="9">Üç farklı yoldan üç kare</option>
+      <option value="-1,1,10" data-son="6">Sıfır da bir kare</option>
+      <option value="1,2,100" data-son="5">Her toplam kare</option>
+      <option value="2,3,100000000000" data-son="8">100 milyarda yalnız 6 kare</option>
     </select>
     <span class="mat" id="parametre"></span>
-    <button id="aktar">Girdilerimi kullan</button>
   </div>
   <p role="alert" id="uyari"></p>
   <h2 id="soru"></h2>
   <p id="yonerge"></p>
-  <label id="indisSec">Gösterilecek son indis
-    <input id="hedef" inputmode="numeric" value="8">
-  </label>
   <div id="yontemSec" hidden>
-    <label>Aile <select id="aile"></select></label>
     <select id="atlama" aria-label="İlerleme biçimi">
-      <option value="normal">Normal ilerleme</option>
-      <option value="atla">Atlamalı ilerleme</option>
+      <option value="normal">Tüm denemeleri göster</option>
+      <option value="atla">Yalnız dolu kutuları göster</option>
     </select>
   </div>
   <details id="turetim" hidden>

@@ -63,7 +63,15 @@ try {
   await page.goto(pathToFileURL(resolve("site/index.html")).href);
   await byId("satirlar").locator("tr").first().waitFor();
   assert.equal(await read("adet"), "(6)");
+  assert.equal(await read("toplamFormulu"), "Sₙ = n [4 + 3(n − 1)] / 2");
+  assert.equal(await read("toplamDegeri"), "S(8) = 100");
+  await fill("n", 800);
+  assert.equal(await read("toplamDegeri"), "S(800) = 960.400");
+  await fill("n", 8);
+  await check("hesaplayici");
   await click("kesfet");
+  assert.equal(await page.locator("#sunum input:not([type=range])").count(), 0);
+  assert.equal(await page.locator("#ornek option").count(), 6);
   for (const [width,height] of sizes) {
     await page.setViewportSize({ width, height });
     for (const n of [1, 2, 3]) {
@@ -73,7 +81,7 @@ try {
         await check(width + "-" + n + "-" + f);
       }
       if (n === 1) assert.match(await read("neden"), /10²/);
-      if (n === 2) assert.match(await read("neden"), /800.*980/);
+      if (n === 2) assert.match(await read("neden"), /800.*980 × 980/);
       if (width === 1024) {
         const box = await byId("oynat").boundingBox();
         assert.ok(box.y + box.height <= height, "Projektörde oynat düğmesi kesiliyor");
@@ -87,11 +95,15 @@ try {
 
   await page.setViewportSize({width:1024,height:768});
   await demo(2);
+  assert.match(await read("esitlik"), /4 taş arttı/);
+  await click("sonra");
+  assert.match(await read("neden"), /İlk 8 sayının toplamı 100/);
+  await check("sekiz-kutu");
   await byId("atlama").selectOption("atla");
-  assert.equal(await read("konum"), "1 / 3");
-  await page.keyboard.press("Tab");
+  assert.equal(await read("konum"), "1 / 2");
+  await byId("oynat").focus();
   await page.keyboard.press("ArrowRight");
-  assert.match(await read("neden"), /n = 8,/);
+  assert.match(await read("esitlik"), /800 kutu/);
   await click("buyut");
   await page.waitForFunction(() => !!document.fullscreenElement);
   await check("tam-ekran");
@@ -99,15 +111,20 @@ try {
   await page.waitForFunction(() => !document.fullscreenElement);
   await byId("ornek").selectOption("4,3,40");
   await waitReady();
-  assert.ok(await byId("aile").locator("option").count() > 1);
-  await byId("aile").selectOption({ index: 1 });
+  await byId("atlama").selectOption("atla");
+  assert.equal(await read("konum"), "1 / 3");
+  await seek(1);
+  assert.match(await read("esitlik"), /40 kutu/);
   await check("aile");
+  await byId("ornek").selectOption("2,3,7");
+  await waitReady();
+  assert.match(await read("ozet"), /kare bulamadık/);
   await byId("ornek").selectOption("1,2,100");
   await waitReady();
-  assert.ok(await byId("grafik").isHidden());
-  const content = await byId("anlatim").boundingBox();
-  const panel = await byId("sahne").boundingBox();
-  assert.ok(content.width >= panel.width - 3, "Özel yöntemde boş sütun kaldı");
+  await seek(1);
+  assert.equal(await read("esitlik"), "25 = 5 × 5");
+  await byId("ornek").selectOption("2,3,1000");
+  await waitReady();
   await demo(1);
   await byId("hiz").selectOption("4");
   await click("oynat");
@@ -117,11 +134,10 @@ try {
   assert.equal(await read("konum"), "1 / 8");
   await byId("ornek").selectOption("-1,1,10");
   await check("negatif");
-  await seek(2/7);
+  await seek(2/5);
   assert.match(await read("neden"), /0²/);
   await byId("ornek").selectOption("2,3,100000000000");
-  await fill("hedef", 100000000000);
-  await byId("hedef").press("Enter");
+  await demo(2);
   await seek(1);
   await check("buyuk-kare");
   await demo(3);
@@ -138,10 +154,15 @@ try {
     await page.waitForFunction(() => document.querySelector("#adet").textContent);
     await check("form-" + a + "-" + d);
     await click("kesfet");
-    await click("aktar");
+    assert.match(await read("parametre"), /100.000.000.000/);
+  }
+  for (const option of await page.locator("#ornek option").all()) {
+    const value = await option.getAttribute("value");
+    await byId("ornek").selectOption(value);
     for (const no of [1,2,3]) {
       await demo(no);
-      await check("ozel-" + no + "-" + a + "-" + d);
+      await seek(1);
+      await check("ozel-" + no + "-" + value);
     }
   }
   await byId("ornek").selectOption("2,3,1000");
