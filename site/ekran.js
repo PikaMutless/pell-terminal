@@ -8,6 +8,8 @@ let dizi;
 let sonuc;
 let sayfa;
 let isci;
+let cozumSuresi;
+let tahminiSure;
 
 function tamSayi(id, alt, ust) {
   const metin = alan(id).value.trim().replace("−", "-");
@@ -94,6 +96,80 @@ function sekmeSec(tablo) {
   alan("karsilastirma").hidden = tablo || !sonuc;
 }
 
+function sureYaz(ms) {
+  if (ms === 0) return "Ölçüm çözünürlüğünün altında";
+  if (ms < 1000) return sayi(ms) + " ms";
+  if (ms < 60000) return sayi(ms / 1000) + " sn";
+  if (ms < 3600000) return sayi(ms / 60000) + " dk";
+  return sayi(ms / 3600000) + " saat";
+}
+
+function isabetYaz() {
+  function oran(pay, payda) {
+    const yuzde = (100 * pay / payda).toLocaleString("tr-TR", { maximumFractionDigits: 12 });
+    return sayi(pay) + " / " + sayi(payda) + " = %" + yuzde;
+  }
+  alan("rastgele").textContent = "Eş olasılıkla seçilen bir n için " + oran(sonuc.adet, dizi.N);
+  alan("aday").textContent = sonuc.aday
+    ? "Son kontrole gelen adaylar için " + oran(sonuc.adet, sonuc.aday)
+    : "Bu hesaplamada son kontrole gelen aday yok.";
+}
+
+function sureleriYaz(tarama, tahmini) {
+  if (tahmini) tahminiSure = tarama;
+  alan("tur").textContent = tahmini ? "Tam tarama tahmini" : "Tam tarama";
+  alan("sure2").textContent = sureYaz(tarama);
+  alan("kazancAd").textContent = tahmini ? "Tahmini süre kazancı" : "Süre kazancı";
+  alan("kazanc").textContent = (tarama < cozumSuresi ? "−" : "") + sureYaz(Math.abs(tarama - cozumSuresi));
+  alan("oranAd").textContent = tahmini ? "Tahmini süre oranı" : "Süre oranı";
+  alan("oran").textContent = cozumSuresi && tarama ? sayi(tarama / cozumSuresi) + " kat" : "—";
+  alan("tara").hidden = !tahmini;
+  alan("tara").textContent = "Tam tara";
+  alan("bilgi").textContent = tahmini
+    ? "Süre, baştan, ortadan ve sondan alınan toplam 90.000 indise göre tahmin edildi."
+    : "Tüm indisler tarandı. İki yöntemin bulduğu (n, m) çiftleri aynı.";
+}
+
+function calistir(tam) {
+  isci?.terminate();
+  const yeni = isciOlustur();
+  isci = yeni;
+  yeni.onerror = () => {
+    if (isci !== yeni) return;
+    alan("durum").textContent = "";
+    alan("bilgi").textContent = "";
+    alan("tara").hidden = true;
+    alan("hata").textContent = "Hesaplama tamamlanamadı. Girdileri kontrol edip yeniden dene.";
+    yeni.terminate();
+  };
+  yeni.onmessage = ({ data }) => {
+    if (isci !== yeni) return;
+    if (data.sonuc) {
+      sonuc = data.sonuc;
+      cozumSuresi = data.sure;
+      alan("durum").textContent = "";
+      sayfayiYaz(1);
+      sekmeSec(alan("sonuclar").getAttribute("aria-pressed") === "true");
+      alan("yontem").textContent = sonuc.yontem;
+      alan("sure").textContent = sureYaz(cozumSuresi);
+      isabetYaz();
+    } else {
+      sureleriYaz(data.tarama, data.tahmini);
+      yeni.terminate();
+      isci = null;
+    }
+  };
+  yeni.postMessage({ ...dizi, tam, sonuc });
+}
+
+function taramaBekle() {
+  for (const id of ["sure2", "kazanc", "oran"]) alan(id).textContent = "…";
+  alan("tur").textContent = "Doğrudan tarama";
+  alan("kazancAd").textContent = "Süre kazancı";
+  alan("oranAd").textContent = "Süre oranı";
+  alan("bilgi").textContent = "Karşılaştırma sürüyor…";
+}
+
 function baslat() {
   const A = tamSayi("A", -10000, 10000);
   const d = tamSayi("d", -10000, 10000);
@@ -110,18 +186,23 @@ function baslat() {
   alan("durum").textContent = "Hesaplanıyor…";
   sekmeSec(true);
   diziyiYaz();
-  isci?.terminate();
-  isci = isciOlustur();
-  isci.onmessage = ({ data }) => {
-    if (data.sonuc) {
-      sonuc = data.sonuc;
-      alan("durum").textContent = "";
-      sayfayiYaz(1);
-      sekmeSec(true);
-    }
-  };
-  isci.postMessage(dizi);
+  alan("tara").hidden = true;
+  taramaBekle();
+  calistir(false);
 }
+
+alan("tara").onclick = () => {
+  if (isci) {
+    isci.terminate();
+    isci = null;
+    sureleriYaz(tahminiSure, true);
+    alan("bilgi").textContent = "Tarama durduruldu. Önceki süre tahmini gösteriliyor.";
+  } else {
+    taramaBekle();
+    alan("tara").textContent = "Durdur";
+    calistir(true);
+  }
+};
 
 alan("form").onsubmit = olay => {
   olay.preventDefault();
