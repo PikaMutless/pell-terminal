@@ -1,0 +1,27 @@
+name: Hesaplamaları ve canlı yayını doğrula
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  dogrula:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Python testlerini çalıştır
+        run: python3 -m unittest discover -s python
+      - name: Tarayıcıdaki matematik kodunu sına
+        run: node test.cjs
+      - name: Canlı dosyaları main dalıyla karşılaştır
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          for dosya in site/*; do
+            adres="https://pell-terminal.pages.dev/${dosya#site/}"
+            echo "$adres"
+            curl --fail --silent --show-error --retry 2 --max-time 15 "$adres" | cmp "$dosya" -
+          done
