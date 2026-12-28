@@ -4,6 +4,7 @@ __pycache__/
 node_modules/
 .astro/
 /site/
+tests/visual/output/
 .env*
 .dev.vars*
 .DS_Store

@@ -1,5 +1,7 @@
 name: Hesaplamaları ve canlı yayını doğrula
-on: workflow_dispatch
+on:
+  push:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -7,7 +9,7 @@ permissions:
 jobs:
   dogrula:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -21,9 +23,19 @@ jobs:
       - name: Python testlerini çalıştır
         run: python3 -m unittest discover -s python
       - name: Tarayıcıdaki matematik kodunu sına
-        run: node test.cjs
+        run: npm test
+      - name: Bağımsız sonuçlarla karşılaştır
+        run: python3 tests/judge.py
+        if: github.event_name == 'push'
+      - name: Tam stres testlerini çalıştır
+        run: python3 tests/judge.py --full
+        if: github.event_name == 'workflow_dispatch'
+      - name: Üç demoyu tarayıcıda doğrula
+        env:
+          BROWSER_BIN: /usr/bin/google-chrome
+        run: npm run test:browser
       - name: Canlı dosyaları main dalıyla karşılaştır
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         shell: bash
         run: |
           for dosya in site/*; do

@@ -6,9 +6,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node test.cjs"
+    "test": "node test.cjs && node tests/regression/demo.cjs",
+    "test:browser": "node tests/browser/demo.mjs"
   },
   "dependencies": {
     "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
   }
 }
