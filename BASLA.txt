@@ -1,0 +1,41 @@
+PELL   /   KARE KISMI TOPLAMLAR
+
+site klasörünü bir arada tut ve index.html dosyasına çift tıkla.
+İnternet ve kurulum gerekmez. Kodun çalışma sırası README.md dosyasında.
+
+A ilk terim, d ortak fark, N son arama indisidir. N en fazla 100.000.000.000 olabilir.
+A ve d için −10.000 ile 10.000 arasında tam sayı gir. “Hesapla”ya bas.
+Diziyi ilerletmek için “Sonraki terim”i kullan. Herhangi bir terim için n alanına yaz.
+Tablo ilk n terimin toplamı m² olan tüm indisleri verir. 0 da tam karedir.
+Örneğin A = 2, d = 3, N = 1.000.000 için n değerleri 8, 800 ve 78.408 olur.
+
+“Yöntem karşılaştırması” sekmesine geç. 90.000 indise kadar iki yöntem de çalışır.
+Daha büyük aralıklarda ilk hesapta yalnızca tam tarama süresi tahmin edilir.
+90.000 örnek baştan, ortadan ve sondan
+alınır. “Tam tara” tüm indisleri sınar. “Durdur” ile yarıda kesebilirsin.
+Süreler cihazına göre değişir. 100 milyarlık tam tarama saatler sürebilir.
+“İsabet oranları” satırına tıklayarak aday sayısını görebilirsin.
+Rastgele seçilen indisin isabet olasılığı çözüm sayısının N'ye oranıdır.
+Pell aday isabeti son kontrolü geçenlerin bu kontrole gelenlere oranıdır.
+Bu iki oran farklı kümelere aittir. İki tam yöntem de aynı çözümleri arar.
+
+İsteğe bağlı terminal kullanımı
+
+Python 3.10 veya üzeri yeterli. Paketi çıkardıktan sonra bu dosyanın olduğu klasörde
+terminal aç. Windows'ta python3 yerine py komutunu kullanabilirsin.
+
+python3 python/pell.py 2 3 100000000000 --terim 25
+python3 python/karsilastir.py 2 3 1000000 --tam
+python3 python/karsilastir.py 2 3 100000000000
+
+Python'da N > 200.000 ise --tam verilmedikçe yedi ayrı 10.000'lik bloktan
+tahmin yapılır. Tarayıcı ve Python'da ölçülen süreleri kendi içinde karşılaştır.
+Terminalde durdurmak için Ctrl+C kullan.
+
+Çözüm ailelerini incelemek için
+python3 python/aileler.py 6 25 --adim 2 --q 5
+
+Testleri çalıştırmak için
+python3 -m unittest discover -s python
+
+Kodun matematiksel açıklaması KODU_OKU.md dosyasında.
