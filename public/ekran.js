@@ -24,6 +24,9 @@ function isaretli(deger) {
 
 function terimiGoster() {
   const n = tamSayi("n", 1, UST_SINIR);
+  alan("toplamDegeri").textContent = n === null
+    ? ""
+    : "S(" + sayi(n) + ") = " + sayi(toplam(dizi.A, dizi.d, n));
   alan("n").style.width = Math.min(180, Math.max(68, alan("n").value.length * 10 + 20)) + "px";
   alan("deger").textContent = n === null
     ? "1 ile 100 milyar arasında bir tam sayı gir."
@@ -45,6 +48,9 @@ function diziyiYaz() {
   const { A, d, N } = dizi;
   terimleriYaz();
   alan("formul").textContent = d === 0 ? sayi(A) : sayi(A) + isaretli(d) + "(n − 1)";
+  alan("toplamFormulu").textContent = d === 0
+    ? "Sₙ = " + sayi(A) + " · n"
+    : "Sₙ = n [" + sayi(2 * A) + isaretli(d) + "(n − 1)] / 2";
   alan("donusum").hidden = d <= 0;
   if (d > 0) {
     const q = 2 * A - d;

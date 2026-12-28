@@ -125,6 +125,9 @@ form input {
 #sorgu { gap: 7px; font-size: 18px; }
 #n, #sayfa { width: 68px; font: 16px Arial, sans-serif; text-align: center; }
 #deger { margin-left: 10px; }
+#kismi { grid-template-columns: 155px minmax(0, 1fr) fit-content(48%); }
+#kismi .mat { overflow-wrap: anywhere; }
+#toplamDegeri { font-size: 18px; }
 .secim { gap: 26px; border-bottom: 1px solid #c2c8cd; }
 .secim button {
   padding: 10px 2px;
@@ -165,6 +168,7 @@ dialog p, details p { margin-top: 14px; }
 #kapat { font-size: 26px; padding: 0 6px; }
 
 @media (max-width: 860px) {
+  #kismi { grid-template-columns: 125px minmax(0, 1fr) fit-content(43%); }
   th, td { padding: 10px 7px; font-size: 14px; }
   .satir { grid-template-columns: 125px 1fr auto; padding: 10px 12px; }
   .satir > :nth-child(2) { overflow-wrap: anywhere; }
