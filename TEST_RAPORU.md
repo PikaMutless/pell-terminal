@@ -26,7 +26,11 @@ Son yerel koşu **41,84 saniye** sürdü. JS çözücüsünün vaka başına med
 - Adayların üst sınırı, 89.999 / 90.000 / 90.001 geçişi, 100 milyar satırın kapalı formda gösterimi ve medyan ölçümleri geçti.
 - Mevcut 16 Python referans testi geçti. Python, bağımsız denetim sürecinde çalışır. Astro derlemesi ve yayımlanan hesaplayıcı JavaScript kullanır.
 
-## Helium sonuçları
+## Kutu oyunu güncellemesi
+
+Yeni sürümde 95 görünüm geçti. Yedi boyutta 63 demo karesi, altı hazır örneğin üçer son ekranı ve 14 ek görünüm incelendi. Testler S(8) = 100 ile S(800) = 960.400 değerlerini, serbest demo girişlerinin kaldırıldığını, eksik kutuları, 8 ve 800 dolu kutuyu, üç ayrı çözümü ve çözüm bulunmayan aralığı doğruluyor. Ana hesaplayıcıdaki farklı girdiler sunum örneğini değiştirmiyor.
+
+## Önceki sürümün Helium sonuçları
 
 **96 görünüm geçti.** Yedi boyut × üç demo × başlangıç, orta ve son durum = 63 görünüm. Ek 33 görünüm tam ekran, aile değişimi, negatif toplam, ölçekli kare, süre tahmini ve yedi özel girdinin form ile üç demo görünümlerinden oluşur.
 

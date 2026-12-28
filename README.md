@@ -21,7 +21,7 @@ Yayın sürümünü üretmek için `npm run build`, yerel bir sunucuda denemek i
 
 ## İlk deneme
 
-**Yöntemi keşfet** düğmesi, hesaplayıcıdan bağımsız bir örnekle başlar. Kare oluşumunu izleyin, aynı dizinin Pell noktalarını inceleyin ve kontrol sayılarını karşılaştırın. **Girdilerimi kullan** düğmesi hesaplayıcıdaki A, d, N değerlerini aktarır.
+**Yöntemi keşfet** bölümünde altı hazır örnek bulunur. Önce kare oluşumunu izleyin. Sonra taşları kutulara ayırarak hangi toplamları kontrol edeceğimizi keşfedin. Son bölümde iki yöntemin kontrol sayılarını karşılaştırın. Kendi değerlerinizi ana hesaplayıcıda deneyebilirsiniz. Genel terimin yanındaki n değerini değiştirince üçüncü satırda ilk n terimin toplamı güncellenir.
 
 [Jüri rehberi](JURI_REHBERI.md) · [Test sonuçları](TEST_RAPORU.md) · [Düzeltmeler ve ekran görüntüleri](HATA_RAPORU.md)
 
@@ -48,8 +48,8 @@ Kökü negatif olmayan tam sayı olarak tanımlıyoruz. 0 = 0² geçerli bir son
 | [dizi.js](public/dizi.js) | `terim`, `toplam`, `kareKoku` | Terimi ve toplamı bulur, toplamın kare olup olmadığını sınar. |
 | [pell.js](public/pell.js) | `coz`, `temelCozum`, `aile` | Girdiye göre yöntemi seçer ve çözüm çiftlerini üretir. |
 | [Kesfet.astro](src/components/Kesfet.astro) | `sunum`, `kumanda` | Üç demonun ortak ekranını ve kontrollerini tanımlar. |
-| [demo.js](public/demo.js) | `baslaDemo`, `goster`, `aileYolu` | Oynatma durumunu, aile seçimlerini ve açıklamaları yönetir. |
-| [cizim.js](public/cizim.js) | `kareCiz`, `noktalariCiz`, `taramalariCiz` | Matematiksel verilerden Canvas çizimlerini üretir. |
+| [demo.js](public/demo.js) | `baslaDemo`, `goster`, `kutuYolu` | Oynatma durumunu, örnek seçimini ve açıklamaları yönetir. |
+| [cizim.js](public/cizim.js) | `kareCiz`, `kutulariCiz`, `taramalariCiz` | Matematiksel verilerden Canvas çizimlerini üretir. |
 
 HTML içindeki `defer` sayesinde dosyalar sayfadaki elemanlar oluşturulduktan sonra yazıldıkları sırada çalışır. Açılışta ve form gönderildiğinde `baslat()` çağrılır. `tamSayi` binlik ayırıcıları doğrular ve siler. Geçerli A, d, N değerleri `dizi` nesnesine kaydedilir.
 
