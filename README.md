@@ -2,7 +2,7 @@
 
 TÜBİTAK 2204-A projemizde şu soruyu inceliyoruz. İlk terimi **A**, ortak farkı **d** olan dizinin ilk **n** terimi hangi indislerde bir tam kareye eşit olur?
 
-[Hesaplayıcıyı aç](https://karetoplam.pages.dev/) · [Matematiksel türetim](KODU_OKU.md) · [Adım adım değişiklikler](https://github.com/PikaMutless/pell-terminal/commits/main/)
+[Hesaplayıcıyı aç](https://karetoplam.ukbk1100.workers.dev/) · [Matematiksel türetim](KODU_OKU.md) · [Adım adım değişiklikler](https://github.com/PikaMutless/pell-terminal/commits/main/)
 
 ## Astro ile çalıştırma
 
@@ -132,3 +132,5 @@ python3 python/aileler.py 6 25 --adim 2 --q 5
 [test.cjs](test.cjs) küçük dizilerde terimleri tek tek toplar ve sonucu çözücüyle karşılaştırır. Ayrıca büyük tam karelerin komşularını ve son sayfayı sınar. Python uygulaması ayrı bir referanstır. Python için örnekleme sınırları [BASLA.txt](BASLA.txt) dosyasındadır.
 
 Cloudflare Pages, GitHub'daki `main` dalına gönderilen değişikliklerde `npm run build` komutunu çalıştırır ve üretilen `site/` klasörünü yayımlar. Python kaynakları ve çalışma notları yayın klasörünün dışındadır. Dağıtım tamamlandıktan sonra GitHub Actions içindeki [doğrulama iş akışını](https://github.com/PikaMutless/pell-terminal/actions/workflows/dogrula.yml) `main` dalında **Run workflow** ile başlatabilirsiniz. Testlerin ardından canlı dosyaları aynı commit için üretilen Astro çıktısıyla bayt bayt karşılaştırır.
+
+[Workers adresi](https://karetoplam.ukbk1100.workers.dev/) her istekte [Pages yayınının](https://karetoplam.pages.dev/) ilgili statik dosyasını getirir. Böylece main dalındaki site güncellemeleri Pages dağıtımı tamamlanınca iki adresten de açılır. [Worker](cloudflare-worker/index.js) yalnızca GET ve HEAD isteklerini kabul eder. Hesaplama tarayıcıda gerçekleşir. Worker kodunu veya adres ayarlarını değiştirirseniz proje kökünde `npx wrangler deploy --config cloudflare-worker/wrangler.jsonc` komutuyla ayrıca yayımlayın.
