@@ -1,0 +1,89 @@
+"""Örnek: python3 karsilastir.py 4 3 100000000000 [--tam]"""
+
+import argparse
+from statistics import median
+from time import perf_counter_ns
+
+from pell import ara, kokler, olasilik
+
+TEKRAR = 7
+TAM_SINIR = 200_000
+ORNEK = 10_000
+
+
+def sure(ns):
+    if ns >= 1_000_000_000:
+        return f"{ns/1e9:.3f} s"
+    return f"{ns/1e6:.6f} ms"
+
+
+def tahmin(A: int, d: int, N: int) -> float:
+    """Farklı büyüklüklerdeki sayılar için aralığa yayılmış blokları zamanla."""
+    ornekler = []
+    for i in range(TEKRAR):
+        bas = 1 + i * (N - ORNEK) // (TEKRAR - 1)
+        t = perf_counter_ns()
+        list(kokler(A, d, bas, bas+ORNEK-1))
+        ornekler.append(perf_counter_ns()-t)
+    return median(ornekler) * N / ORNEK
+
+
+def karsilastir(A: int, d: int, N: int, tam: bool = False) -> None:
+    ad, referans = ara(A, d, N)
+    print(f"A = {A}    d = {d}    N = {N}")
+    print(olasilik(len(referans), N))
+    # Aynı aralığı eksiksiz tarayan yöntemler için sonuç olasılığı değişmez.
+    tahmini = N > TAM_SINIR and not tam
+    if tam and N > TAM_SINIR:
+        print("Tam tarama uzun sürebilir. İptal için Ctrl+C.", flush=True)
+
+    yontemler = {"jump": ad}
+    if ad == "Pell + atlama":
+        yontemler["filter"] = "Pell + filtre"
+    if not tahmini:
+        yontemler["brute"] = "Brute force"
+
+    # Uzun işlemleri yalnız bir kez çalıştır. Kısa ölçümlerde sırayı döndür.
+    tekrar = 1 if (N > TAM_SINIR and (tam or ad == "Karesiz bölenler")) else TEKRAR
+    sureler = {kod: [] for kod in yontemler}
+    sira = list(yontemler)
+    for _ in range(tekrar):
+        for kod in sira:
+            t = perf_counter_ns()
+            _, sonuc = ara(A, d, N, kod)
+            sureler[kod].append(perf_counter_ns()-t)
+            if sonuc != referans:
+                raise ArithmeticError(f"{yontemler[kod]} farklı sonuç verdi.")
+        sira = sira[1:] + sira[:1]
+    ortalar = {kod: median(grup) for kod, grup in sureler.items()}
+    if tahmini:
+        ortalar["brute"] = tahmin(A, d, N)
+        print(f"Tahmin için {TEKRAR} × {ORNEK} indis ölçüldü. Tam tarama için --tam kullanın.")
+    else:
+        print("Tam tarama ile sonuçların tamamı eşleşti.")
+    print("Tek ölçüm." if tekrar == 1 else f"{tekrar} tekrarın medyanı.")
+    durum = "(tahmin)" if tahmini else "(ölçüm)"
+    print(f"Brute force {durum}    {sure(ortalar['brute'])}")
+    for kod in ("filter", "jump"):
+        if kod in ortalar:
+            print(f"{yontemler[kod]} (ölçüm)    {sure(ortalar[kod])}")
+    fark = ortalar["brute"] - ortalar["jump"]
+    sonuc = "kazanç" if fark >= 0 else "ek süre"
+    print(f"{ad} için {sonuc} {durum}    {sure(abs(fark))}")
+    if ortalar["jump"] > 0:
+        print(f"Brute force / {ad} {durum}    {ortalar['brute']/ortalar['jump']:.5g}×")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Doğrudan tarama ile hızlı yöntemi karşılaştır.")
+    parser.add_argument("girdi", nargs="*", type=int, metavar="SAYI", help="A d N (varsayılan 4 3 100000)")
+    parser.add_argument("--tam", action="store_true", help="Büyük N için de tam brute force çalıştır.")
+    args = parser.parse_args()
+    if len(args.girdi) not in (0, 3):
+        parser.error("A d N değerlerinin üçünü de gir veya varsayılanı kullanmak için boş bırak.")
+    try:
+        karsilastir(*(args.girdi or [4, 3, 100_000]), tam=args.tam)
+    except ValueError as hata:
+        parser.error(str(hata))
+    except KeyboardInterrupt:
+        parser.exit(130, "Tarama durduruldu.\n")
