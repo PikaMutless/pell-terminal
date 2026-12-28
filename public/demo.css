@@ -50,6 +50,7 @@ header { flex-wrap: wrap; }
 #soru { font-size: 24px; }
 #yonerge { color: var(--soluk); margin: 5px 0 14px; }
 #yontemSec { margin-bottom: 12px; }
+#turetim { margin: 0 0 8px; }
 #sahne {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -99,3 +100,26 @@ header { flex-wrap: wrap; }
 }
 #indisSec { display: block; margin-bottom: 12px; }
 #hedef { width: 160px; max-width: 100%; }
+
+#sahne:has(#grafik[hidden]) { grid-template-columns: 1fr; }
+#sahne:has(#grafik[hidden]) #anlatim { border: 0; }
+@media (min-width: 741px) and (max-height: 850px) {
+  #sunum { margin-top: 4px; }
+  #sunum:fullscreen { margin: 0; padding: 8px 4vw; }
+  #konular { margin-top: 0; }
+  .ayar { margin-bottom: 8px; padding: 6px 10px; }
+  #soru { font-size: 21px; }
+  #yonerge, #yontemSec, #indisSec { margin-bottom: 6px; }
+  #grafik, #sunum:fullscreen #grafik { height: clamp(220px, 34vh, 290px); }
+  #anlatim { padding: 10px 14px; font-size: 15px; }
+  #neden, #ozet { margin-top: 8px; }
+  #kumanda { gap: 6px; padding: 8px 12px; }
+}
+@media (max-width: 510px) {
+  header { display: grid; grid-template-columns: 1fr auto; }
+  #yardimAc { grid-row: 1; grid-column: 2; }
+  #kesfet { grid-column: 1/-1; margin: 0; border-top: 1px solid var(--cizgi); }
+  #ornek, #aktar { flex: 1 1 120px; min-width: 0; }
+  #sunum #ornek { flex-basis: 150px; }
+  #aktar { padding-inline: 5px; }
+}

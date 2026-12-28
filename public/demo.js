@@ -12,6 +12,7 @@ let demoIsci;
 let veri;
 let olcum;
 let noktalar = [];
+let duraklar = [];
 
 function acikla(esitlik, neden, ozet) {
   alan("esitlik").textContent = esitlik;
@@ -21,7 +22,7 @@ function acikla(esitlik, neden, ozet) {
 
 function kareAnlat() {
   const { A, d } = girdi;
-  // Çok uzun dizilerde ilk terimleri ve son indisi içeren örnek bir yol izle.
+  // Çok uzun dizilerde ilk ve son indis dahil 100 konum göster.
   const n = hedef <= 100 ? adim + 1 : 1 + Math.round(adim * (hedef - 1) / sonAdim);
   const S = toplam(A, d, n);
   const onceki = toplam(A, d, n - 1);
@@ -81,20 +82,46 @@ function pellAnlat() {
   else karar = "Çözüm bulundu. n = " + sayi((x - q) / D) + ", m = " + sayi(y / 2n) + ".";
   const form = "x² − " + sayi(D) + "y² = " + sayi(q * q) +
     "\nj = " + j + "   (x, y) = (" + sayi(x) + ", " + sayi(y) + ")";
-  const adimKural = "Her adımda (x, y) → (ux + Dvy, vx + uy). Burada u = " + sayi(u) + " ve v = " + sayi(v) + ".";
-  acikla(form, karar, adimKural + " İki adım sonra x’in D ile bölümünden kalan ve y’nin çiftliği tekrarlanır. Atlamalı mod yalnız uygun konumları gösterir.");
+  const adimKural = "Bir adım (x, y) → (ux + Dvy, vx + uy). u = " + sayi(u) + ", v = " + sayi(v) + ".";
+  acikla(form, karar, adimKural + " İki adım sonra x’in D ile bölümünden kalan ve y’nin çiftliği tekrarlanır. Atlamalı mod kesirli sonuçları geçer.");
+}
+
+// İki yöntemi aynı üst sınıra kadar, indis sırasına göre karşılaştır.
+// Çözümlerin hemen öncesini ve kendisini özellikle göster.
+function karsilastirmaYolu(N, sonuc) {
+  const yol = new Set([1, N]);
+  for (let i = 1; i < 16; i++) yol.add(Math.round(N ** (i / 16)));
+  for (let i = 0; i < Math.min(sonuc.adet, 12); i++) {
+    const [n] = satir(sonuc, i);
+    if (n > 1) yol.add(n - 1);
+    yol.add(n);
+  }
+  return [...yol].sort((a, b) => a - b);
+}
+
+function adaySayisi(n, sonuc, iz) {
+  if (sonuc.yontem === "Azalan dizi") return Math.min(n, sonuc.aday);
+  if (sonuc.yontem === "Karesiz bölenler") {
+    const q = 2 * girdi.A - girdi.d;
+    return karesizBolenler(Math.abs(2 * q)).reduce((adet, s) => adet + Math.floor(Math.sqrt(n / s)), 0);
+  }
+  return iz.indisler.filter(i => i <= n).length;
 }
 
 function karsilastirAnlat() {
   const { N } = girdi;
   const { sonuc, iz } = veri;
-  const oran = (adim + 1) / (sonAdim + 1);
+  const n = duraklar[adim];
   const aday = sonuc.aday ?? 0;
-  taramalariCiz(N, sonuc.yontem, aday, oran);
-  const ilk = Array.from({ length: Math.min(sonuc.adet, 5) }, (_, i) => sayi(satir(sonuc, i)[0]));
-  const es = sayi(sonuc.adet) + " çözüm" + (ilk.length ? "\nn = " + ilk.join(", ") : "") +
-    (sonuc.adet > 5 ? ", …" : "");
-  let neden = "Tam tarama " + sayi(N) + " indisi tek tek sınar. ";
+  const kontrol = adaySayisi(n, sonuc, iz);
+  taramalariCiz(N, sonuc.yontem, aday, n, kontrol);
+  const bulunan = sonuc.yontem === "Kapalı form"
+    ? duzenliSonuc(girdi.A, girdi.d, n).adet
+    : (sonuc.noktalar ?? []).filter(([i]) => i <= n).length;
+  const ilk = Array.from({ length: Math.min(bulunan, 5) }, (_, i) => sayi(satir(sonuc, i)[0]));
+  const es = "n ≤ " + sayi(n) + "  ·  " + sayi(bulunan) + " çözüm" + (ilk.length ? "\nn = " + ilk.join(", ") : "") +
+    (bulunan > 5 ? ", …" : "");
+  let neden = "Tüm aralıkta tam tarama " + sayi(N) + " indisi tek tek sınar. ";
   if (iz.aileler) {
     neden += "Pell önce " + sayi(iz.sinir) + " başlangıç değerini tarar. " +
       sayi(iz.aileler.length) + " aileden " + sayi(aday) + " aday son kontrole gelir";
@@ -167,6 +194,8 @@ function baslaDemo(no) {
   alan("soru").textContent = sorular[konu];
   alan("indisSec").hidden = konu !== 1;
   alan("yontemSec").hidden = true;
+  alan("turetim").hidden = true;
+  alan("turetim").open = false;
   alan("devam").textContent = ["", "Pell adımları →", "Yöntemleri karşılaştır →", "Kare oluşumuna dön"][konu];
   if (konu === 1) {
     hedef = Math.min(N, hedef);
@@ -177,9 +206,18 @@ function baslaDemo(no) {
     goster();
     return;
   }
+  if (konu === 2) {
+    const D = 2 * d;
+    const q = 2 * A - d;
+    alan("donusumMetni").textContent = "D = " + sayi(D) + ", q = " + sayi(q) +
+      ". Önce Sₙ = m² eşitliğini 2 ile çarp. Böylece dn² + qn = 2m² olur. " +
+      "Her iki tarafı 4d ile çarpıp q² ekleyince (2dn + q)² − 2d(2m)² = q² elde edilir. " +
+      "Bir aile, aynı başlangıçtan ilerleyen noktalardır. j başlangıçtan itibaren adım sayısıdır. " +
+      "Turuncu noktalar elenir, yeşiller çözüm verir.";
+  }
   alan("yonerge").textContent = konu === 2
     ? "Sₙ = n[2A + (n − 1)d]/2 = m² eşitliğinde kareyi tamamla. D = 2d, q = 2A − d, x = Dn + q ve y = 2m al. Her noktada n = (x − q)/D ve m = y/2 değerlerini kontrol et."
-    : "Solda brute force’un sınadığı indisler, sağda yöntemin son kontrol adayları var. Çubuklar toplam sayıların aynı yüzdesini gösterir. Oynatma hızı işlem süresini temsil etmez.";
+    : "Oynat’a bas. Solda brute force her indisi dener. Sağda yalnız son kontrole gelen adayları aynı indise kadar sayıyoruz. Çubuklar işlem süresini göstermez.";
   alan("grafik").hidden = true;
   alan("kumanda").hidden = true;
   acikla("Hesaplanıyor…", "", "");
@@ -196,8 +234,16 @@ function baslaDemo(no) {
     if (demoIsci !== is) return;
     if (data.sonuc) {
       veri = data;
-      sonAdim = konu === 3 ? Math.min(N, 20) - 1 : 0;
+      if (konu === 2 && !data.iz.aileler) {
+        alan("yonerge").textContent = "Bu dizinin özel yapısı daha doğrudan bir yöntem seçmemizi sağlıyor.";
+      }
+      sonAdim = 0;
+      if (konu === 3) {
+        duraklar = karsilastirmaYolu(N, data.sonuc);
+        sonAdim = duraklar.length - 1;
+      }
       if (konu === 2 && data.iz.aileler) {
+        alan("turetim").hidden = false;
         alan("yontemSec").hidden = false;
         const aileler = data.iz.aileler.map(([x, y], i) => new Option("(" + sayi(x) + ", " + sayi(y) + ")", i));
         alan("aile").replaceChildren(...aileler);

@@ -101,21 +101,20 @@ function noktalariCiz(noktalar, adim) {
 }
 
 // İki sütunda aynı ölçekle farklı türdeki kontrol sayılarının büyüklüğünü göster.
-function taramalariCiz(N, ad, adet, oran) {
+function taramalariCiz(N, ad, adet, indis, aday) {
   const { w, h, boy, kutu, yazi } = tuval();
   const ust = boy * 3;
   const yukseklik = h - 7 * boy;
   const en = w * .21;
   const enBuyuk = Math.max(N, adet);
-  function sutun(x, sayac, isim) {
-    const deger = Math.floor(sayac * oran);
+  function sutun(x, deger, isim) {
     const boyut = yukseklik * Math.log1p(deger) / Math.log1p(enBuyuk);
     kutu(x - en / 2, ust, en, yukseklik, "#eef1f4");
     kutu(x - en / 2, ust + yukseklik - boyut, en, boyut, x < w / 2 ? "#778598" : "#2466ca");
     yazi(isim, x, boy * 1.4, w * .46);
     yazi(sayi(deger), x, h - 2.8 * boy, w * .46);
   }
-  sutun(w / 4, N, "Tam tarama");
-  sutun(3 * w / 4, adet, ad);
+  sutun(w / 4, indis, "Tam tarama");
+  sutun(3 * w / 4, aday, ad);
   yazi("Kontrol sayısı · log(1 + sayı)", w / 2, h - boy);
 }

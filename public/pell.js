@@ -127,7 +127,7 @@ function coz(A, d, N, iz) {
   const noktalar = [];
   let aday = 0;
   for (const [x, y] of kaynak) {
-    if (!uygun(x, y, D, q)) continue;
+    if (x > sonX || !uygun(x, y, D, q)) continue;
     aday++;
     const n = Number((x - q) / D);
     if (iz) iz.indisler.push(n);
