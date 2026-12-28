@@ -1,0 +1,112 @@
+# Aritmetik dizilerde kare kısmi toplamlar
+
+TÜBİTAK 2204-A projemizde şu soruyu inceliyoruz. İlk terimi **A**, ortak farkı **d** olan dizinin ilk **n** terimi hangi indislerde bir tam kareye eşit olur?
+
+[Hesaplayıcıyı aç](https://pell-terminal.pages.dev/) · [Matematiksel türetim](KODU_OKU.md) · [Adım adım değişiklikler](https://github.com/PikaMutless/pell-terminal/commits/main/)
+
+Çevrimdışı kullanım için projeyi indirip arşivden çıkarın ve [site/index.html](site/index.html) dosyasını tarayıcıda açın. Aynı klasördeki CSS ve JavaScript dosyaları birlikte çalışır. Hesaplama tarayıcıda yapılır. İnternet, sunucu veya paket kurulumu gerekmez.
+
+## İlk deneme
+
+1. A = 2, d = 3, N = 1.000 yazıp **Hesapla** düğmesine basın. A ve d için −10.000 ile 10.000, N için 1 ile 100.000.000.000 arasında tam sayılar kabul edilir. Nokta binlik ayırıcıdır.
+2. **Sonraki terim** ile yedi terimlik pencereyi bir adım kaydırın. Genel terimin yanındaki küçük **n** alanına 8 yazınca sekizinci terimin 23 olduğunu görürsünüz. Bu alan tek bir terimi sorgular. Büyük **N** ise arama sınırıdır.
+3. İlk sekiz terimi toplayın. 2 + 5 + 8 + 11 + 14 + 17 + 20 + 23 = 100 = 10². İkinci çözümde 800 terimi tek tek yazmak yerine toplam formülünü kullanabilirsiniz.
+4. **Yöntem karşılaştırması** sekmesini açın. Bu örnekte 1.000 indisin tamamı ayrıca taranır ve bulunan çiftler sırayla karşılaştırılır.
+
+| İndis n | Kök m | Toplam Sₙ | (x, y) |
+| ---: | ---: | ---: | ---: |
+| 8 | 10 | 100 | (49, 20) |
+| 800 | 980 | 960.400 | (4.801, 1.960) |
+
+Kökü negatif olmayan tam sayı olarak tanımlıyoruz. 0 = 0² geçerli bir sonuçtur. N = 1.000.000 için üçüncü çözüm (78.408, 96.030) olur. Açılıştaki 100 milyar sınırında altı çözüm vardır.
+
+## Kod hangi sırayla çalışıyor?
+
+| Dosya | İlk bakılacak yer | Görevi |
+| --- | --- | --- |
+| [index.html](site/index.html) | `form`, `satirlar` | Girdileri ve sonuçların yerleşeceği tabloyu tanımlar. |
+| [stil.css](site/stil.css) | `.satir`, `@media` | Masaüstü ve telefon düzenini ayarlar. |
+| [ekran.js](site/ekran.js) | `baslat`, `calistir`, `sayfayiYaz` | Girdileri doğrular, işi başlatır ve sonuçları ekrana aktarır. |
+| [tarama.js](site/tarama.js) | `isciOlustur`, `hesapla`, `tara` | Hesaplamayı arka planda yürütür, ölçer ve karşılaştırır. |
+| [dizi.js](site/dizi.js) | `terim`, `toplam`, `kareKoku` | Terimi ve toplamı bulur, toplamın kare olup olmadığını sınar. |
+| [pell.js](site/pell.js) | `coz`, `temelCozum`, `aile` | Girdiye göre yöntemi seçer ve çözüm çiftlerini üretir. |
+
+HTML içindeki `defer` sayesinde dosyalar sayfadaki elemanlar oluşturulduktan sonra yazıldıkları sırada çalışır. Açılışta ve form gönderildiğinde `baslat()` çağrılır. `tamSayi` binlik ayırıcıları doğrular ve siler. Geçerli A, d, N değerleri `dizi` nesnesine kaydedilir.
+
+`calistir(false)` bir Web Worker başlatır. Bu, tarayıcının hesaplama sırasında düğmelere yanıt verebilmesini sağlar. Yerel dosyadan da açılabilmesi için `isciOlustur` gerekli fonksiyonların kaynak metinlerini bellekte bir Blob içinde birleştirir. Hesaplama koduna yeni bir yardımcı fonksiyon eklerseniz onu da `fonksiyonlar` listesine ekleyin.
+
+İşçi önce `coz` sonucunu ve süresini, ardından karşılaştırma sonucunu `postMessage` ile gönderir. Ana sayfa her defasında en fazla 12 satır oluşturur. Yeni bir hesaplama başladığında önceki işçi sonlandırılır. **Tam tara** seçilirse mevcut sonuçlar yeni işçiye gönderilir. **Durdur** işçiyi kapatır ve önceki tahmini gösterir.
+
+## Kâğıttaki eşitlikten programa
+
+Genel terim ve ilk n terimin toplamı şöyledir.
+
+```text
+aₙ = A + (n − 1)d
+Sₙ = n(A + aₙ)/2 = n[2A + (n − 1)d]/2
+```
+
+`toplam` çarpmadan önce değerleri `BigInt` türüne çevirir. Örneğin son varsayılan çözümün toplamı 8.163.923.913.326.692.803.600'dür. JavaScript'in normal `Number` türü bu büyüklükte ardışık tam sayıları ayıramaz. `tamKok` ilk tahmini `Math.sqrt` ile alır, ardından k² ≤ S < (k + 1)² olana kadar tam sayılarla düzeltir. `kareKoku` eşitlik varsa k, yoksa `null` verir. Kodda `0n` sıfır değerli bir BigInt'tir.
+
+### Pell dönüşümü
+
+q = 2A − d ve D = 2d yazalım. Sₙ = m² eşitliğini düzenleyip iki tarafı 4d ile çarpar, sonra q² ekleriz.
+
+```text
+dn² + qn = 2m²
+(2dn + q)² − 2d(2m)² = q²
+x² − Dy² = q²         x = Dn + q, y = 2m
+```
+
+A = 2 ve d = 3 için q = 1 ve D = 6. `temelCozum` sürekli kesirlerle u² − 6v² = 1 denkleminin en küçük pozitif çözümünü (5, 2) bulur. `ilerle` aşağıdaki kuralı uygular.
+
+```text
+yeni x = ux + Dvy
+yeni y = vx + uy
+```
+
+Bu kural x² − Dy² değerini korur. (1, 0) noktasından başlayan aileyi izleyin.
+
+| Adım | (x, y) | n = (x − 1)/6 | Karar |
+| --- | --- | --- | --- |
+| 0 | (1, 0) | 0 | Aralık dışında |
+| 1 | (5, 2) | 4/6 | Kesirli |
+| 2 | (49, 20) | 8 | m = 10 |
+| 3 | (485, 198) | 484/6 | Kesirli |
+| 4 | (4801, 1960) | 800 | m = 980 |
+
+`uygun` iki koşulu sınar. x − q sayısı D'ye bölünmeli ve y çift olmalı. İki adımın çarpanı (1 + 2Dv², 2uv) olduğundan x'in D ile bölümünden kalan ve y'nin çiftliği iki adım sonra tekrarlanır. `aile` ilk iki konumdan hangilerinin uygun olduğuna bakar. Bu örnekte doğrudan çift adımlara gider. `coz` ayrıca 1 ≤ n ≤ N ve Sₙ = m² koşullarını denetler.
+
+### Yöntem neden bazen değişiyor?
+
+- **Kapalı form** — d = 0 ise Sₙ = nA. A pozitifken A = s·r² ve s karesiz yazılır. Çözümler n = s·k² ve m = s·r·k olur. d = 2A ise Sₙ = A·n². A tam kareyse her n uygundur. `satir` gerektiğinde tek çifti üretir. Böylece A = d = 0 için 100 milyar satır belleğe yüklenmez.
+- **Azalan dizi** — d < 0 için n > 1 + 2A/|d| olduğunda toplam negatiftir. Yalnızca önceki indisler sınanır.
+- **Çarpan çiftleri** — D = t² olduğunda (x − ty)(x + ty) = q² eşitliğinin pozitif çarpan çiftleri denenir.
+- **Pell** — Pozitif, kare olmayan D için başlangıçlar 0 ≤ y < v|q| aralığındadır. Daha büyük y değerleri ters adımla azaltılabilir. Ayrıca y² ≤ 4S_N sınırı kullanılır. S_N < 0 ise pozitif d için aralıkta çözüm yoktur.
+- **Karesiz bölenler** — Başlangıç taraması 100.000 değeri aşacaksa n = s·k² biçiminde yazılır. (2m)² = 2n(dn + q) olduğundan s'nin her tek asal böleni q'yu bölmelidir. Böylece s için |2q| sayısının karesiz bölenlerini denemek yeterlidir.
+
+Başlangıç sınırının ispatı ve Python karşılıkları [KODU_OKU.md](KODU_OKU.md) dosyasındadır.
+
+## Ölçümleri nasıl yorumlarız?
+
+**Tam tarama** 1'den N'ye kadar her indisi sınar. Her isabette sıradaki (n, m) çiftini, sonda da çözüm sayısını kontrol eder. N ≤ 90.000 ise otomatik çalışır. Büyük N için baştan, ortadan ve sondan 30.000'er indis alınır. Tahmini süre, örnek süresi × N / 90.000 olarak hesaplanır. Tahmin yalnızca süreye aittir. Çözüm tablosu seçilen matematiksel yöntemle bütün aralık için hesaplanır.
+
+Süre kazancı = tarama süresi − çözüm süresi. Süre oranı = tarama süresi / çözüm süresi. Ölçümler işçi içinde yapılır. Sayfanın çizilme süresi buna dahil edilmez. Çok kısa işlemlerde tarayıcının saat çözünürlüğü sonucu etkiler. Deney raporunda A, d, N, cihaz, tarayıcı ve tekrar sayısını kaydedin. Ölçülen ve tahmin edilen süreleri ayrı gösterin.
+
+**İsabet oranları** iki farklı soruyu yanıtlar. N = 1.000, A = 2, d = 3 örneğinde eş olasılıkla bir indis seçersek başarı olasılığı 2/1.000'dir. Pell ailesinde son kontrole gelen indisler 0, 8 ve 800'dür. 0 elenir, dolayısıyla aday isabeti 2/3 olur. Bu iki oranın paydaları farklıdır.
+
+## Doğrulama ve yayın
+
+Proje klasöründe aşağıdaki komutları çalıştırabilirsiniz. Tarayıcı kodunun testleri Node.js, terminal örnekleri Python 3.10 veya üzerini kullanır.
+
+```bash
+node test.cjs
+python3 -m unittest discover -s python
+python3 python/pell.py 2 3 1000 --terim 8
+python3 python/karsilastir.py 2 3 1000000 --tam
+python3 python/aileler.py 6 25 --adim 2 --q 5
+```
+
+[test.cjs](test.cjs) küçük dizilerde terimleri tek tek toplar ve sonucu çözücüyle karşılaştırır. Ayrıca büyük tam karelerin komşularını ve son sayfayı sınar. Python uygulaması ayrı bir referanstır. Python için örnekleme sınırları [BASLA.txt](BASLA.txt) dosyasındadır.
+
+Cloudflare Pages, GitHub'daki `main` dalına gönderilen değişikliklerde `site/` klasörünü doğrudan yayımlar. Derleme komutu boştur. Python kaynakları ve çalışma notları yayın klasörünün dışındadır. Dağıtım tamamlandıktan sonra GitHub Actions içindeki [doğrulama iş akışını](https://github.com/PikaMutless/pell-terminal/actions/workflows/dogrula.yml) `main` dalında **Run workflow** ile başlatabilirsiniz. Testlerin ardından canlı dosyaları repodakilerle bayt bayt karşılaştırır.
