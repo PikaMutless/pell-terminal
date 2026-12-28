@@ -23,5 +23,5 @@ jobs:
           for dosya in site/*; do
             adres="https://pell-terminal.pages.dev/${dosya#site/}"
             echo "$adres"
-            curl --fail --silent --show-error --retry 2 --max-time 15 "$adres" | cmp "$dosya" -
+            curl --location --fail --silent --show-error --retry 2 --max-time 15 "$adres" | cmp "$dosya" -
           done
