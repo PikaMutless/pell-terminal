@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           for dosya in site/*; do
-            adres="https://pell-terminal.pages.dev/${dosya#site/}"
+            adres="https://karetoplam.pages.dev/${dosya#site/}"
             echo "$adres"
             curl --location --fail --silent --show-error --retry 2 --max-time 15 "$adres" | cmp "$dosya" -
           done

@@ -2,7 +2,7 @@
 
 TÜBİTAK 2204-A projemizde şu soruyu inceliyoruz. İlk terimi **A**, ortak farkı **d** olan dizinin ilk **n** terimi hangi indislerde bir tam kareye eşit olur?
 
-[Hesaplayıcıyı aç](https://pell-terminal.pages.dev/) · [Matematiksel türetim](KODU_OKU.md) · [Adım adım değişiklikler](https://github.com/PikaMutless/pell-terminal/commits/main/)
+[Hesaplayıcıyı aç](https://karetoplam.pages.dev/) · [Matematiksel türetim](KODU_OKU.md) · [Adım adım değişiklikler](https://github.com/PikaMutless/pell-terminal/commits/main/)
 
 ## Astro ile çalıştırma
 

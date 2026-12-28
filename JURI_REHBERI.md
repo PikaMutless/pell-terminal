@@ -1,6 +1,6 @@
 # Yöntemi keşfet · Jüri sunumu
 
-[Hesaplayıcıyı açın](https://pell-terminal.pages.dev/) ve **Yöntemi keşfet** düğmesine basın. Çevrimdışı sunumda derlenmiş `site/index.html` dosyasını açabilirsiniz. **8’den 800’e sıçrama** örneği A = 2, d = 3 ve N = 1.000 kullanır. Üç demoda da aynı diziyi izleyin. Projektör için **Tam ekran** düğmesini kullanın.
+[Hesaplayıcıyı açın](https://karetoplam.pages.dev/) ve **Yöntemi keşfet** düğmesine basın. Çevrimdışı sunumda derlenmiş `site/index.html` dosyasını açabilirsiniz. **8’den 800’e sıçrama** örneği A = 2, d = 3 ve N = 1.000 kullanır. Üç demoda da aynı diziyi izleyin. Projektör için **Tam ekran** düğmesini kullanın.
 
 ## 1. Kare oluşumu
 
