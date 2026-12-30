@@ -8,10 +8,8 @@ let adim = 0;
 let sonAdim = 7;
 let zamanlayici;
 let demoIsci;
-let veri;
 let olcum;
-let noktalar = [];
-let duraklar = [];
+
 
 function acikla(esitlik, neden, ozet) {
   alan("esitlik").textContent = esitlik;
@@ -40,138 +38,60 @@ function kareAnlat() {
   acikla(esitlik, neden, ozet);
 }
 
-// Seçili örneklerde y her zaman çift. x − q tane taşı D'li kutulara
-// ayırmak, n = (x − q) / D bir tam sayı mı sorusunu görselleştirir.
-function kutuYolu() {
-  const { iz } = veri;
-  const { D, q, u, v, sonX } = iz;
-  noktalar = [];
-  for (const baslangic of iz.aileler) {
-    let [x, y] = baslangic;
-    while (x <= sonX) {
-      if (x > q && (alan("atlama").value === "normal" || uygun(x, y, D, q))) {
-        noktalar.push({ x, y });
-      }
-      [x, y] = ilerle(x, y, u, v, D);
+function yarisAnlat(){
+  const zaman=olcum.enUzun*adim/sonAdim;
+  const liste=alan("yaris");
+  if(!liste.children.length){
+    for(const yol of olcum.yollar){
+      const sat=document.createElement("article");
+      sat.innerHTML="<strong></strong><span></span><progress max='100'></progress><small></small>";
+      sat.children[0].textContent=(yol.mod==="auto"?"Adaptif · ":"")+yol.ad;
+      sat.title=yol.neden||yol.engel;
+      liste.append(sat);
     }
   }
-  noktalar.sort((a, b) => Number(a.x - b.x));
-  sonAdim = noktalar.length - 1;
-}
+  olcum.yollar.forEach((yol,i)=>{
+    const [,durum,cubuk,bilgi]=liste.children[i].children;
+    if(yol.engel){
+      cubuk.hidden=true;
+      durum.textContent="Uygulanamadı · "+yol.engel;
+      return;
+    }
+    const bitti=zaman>=yol.sure || adim===sonAdim;
+    const kayit=bitti?yol.kayitlar.at(-1):yol.kayitlar.findLast(k=>k.t<=zaman)||yol.kayitlar[0];
+    const etiket=yol.tahmini?"Tahmini · ":"";
+    let oran=null;
+    if(bitti) oran=100;
+    else if(yol.mod==="brute") oran=100*kayit.is/(yol.tahmini?90000:girdi.N);
+    cubuk.value=100*Math.min(zaman,yol.sure)/olcum.enUzun;
 
-function pellAnlat() {
-  const { iz } = veri;
-  if (!iz.aileler) {
-    // 1, 3, 5, ... dizisinde eklenen her tek sayı kareye bir kenar ekler.
-    const n = adim + 1;
-    const S = toplam(girdi.A, girdi.d, n);
-    kareCiz(girdi.A, girdi.d, n, S, BigInt(n));
-    acikla(sayi(S) + " = " + n + " × " + n,
-      "İlk " + n + " sayıyı topladık. Hepsi bir kareye sığdı.",
-      "1, 3, 5, 7 diye giderken her yeni sayı karenin bir alt sırasını ve bir yanını tamamlar. Burada her adım kazanır!");
-    return;
-  }
-
-  const { x, y } = noktalar[adim];
-  const { D, q, u, v } = iz;
-  const tas = x - q;
-  const n = tas / D;
-  const kalan = tas % D;
-  const m = y / 2n;
-  kutulariCiz(tas, D);
-  const detay = "D = " + D + ", q = " + q + ". Kareyi tamamlayınca x² − Dy² = q² olur. " +
-    "Her başlangıçtan (x, y) → (ux + Dvy, vx + uy) kuralıyla ilerliyoruz. u = " + u + ", v = " + v + ". " +
-    "Bu adımda (x, y) = (" + sayi(x) + ", " + sayi(y) + "). Taş sayısı x − q = " + sayi(tas) + ". " +
-    "Kutu sayısı n = (x − q)/D, karenin kenarı m = y/2. Bu örneklerde y hep çift. " +
-    "Her ailede iki adım sonra bölme kalanı tekrar eder. Bu yüzden eksik kutu verecek adımları atlayabiliriz.";
-  alan("donusumMetni").textContent = detay;
-  const son = adim === sonAdim;
-  if (kalan) {
-    acikla(sayi(kalan) + " taş arttı",
-      "Son kutuda " + sayi(D - kalan) + " boş yer var. Yarım kutu sayamayız. Bu denemeyi geçiyoruz.",
-      son ? "Arama burada bitti. İlk 7 sayı içinde kare bulamadık. 8. sayıyı eklersek ne olacağını ilk örnekte görebilirsin."
-          : "İleri tuşuna bas. Bakalım sonraki taşların hepsi kutulara tam sığacak mı?");
-    return;
-  }
-  const once = noktalar.slice(0, adim).filter(p => uygun(p.x, p.y, D, q)).at(-1);
-  let ipucu = "Dolu kutu sayısı bize baştan kaç sayı toplayacağımızı söyler.";
-  if (m === 0n) ipucu = "Hiç taş kalmadı. Sıfır da bir karedir çünkü 0 × 0 = 0.";
-  else if (once) {
-    const eski = (once.x - q) / D;
-    ipucu = sayi(eski) + ". sayıdan " + sayi(n) + ". sayıya sıçradık. Aradaki " +
-      sayi(n - eski - 1n) + " toplamı tek tek denememize gerek kalmadı.";
-  }
-  acikla(sayi(n) + " kutu tam doldu!",
-    "İlk " + sayi(n) + " sayının toplamı " + sayi(toplam(girdi.A, girdi.d, n)) +
-    ". Bu bir kare çünkü " + sayi(m) + " × " + sayi(m) + " = " + sayi(m * m) + ".", ipucu);
-}
-
-// İki yöntemi aynı üst sınıra kadar, indis sırasına göre karşılaştır.
-// Çözümlerin hemen öncesini ve kendisini özellikle göster.
-function karsilastirmaYolu(N, sonuc) {
-  const yol = new Set([1, N]);
-  for (let i = 1; i < 16; i++) yol.add(Math.round(N ** (i / 16)));
-  for (let i = 0; i < Math.min(sonuc.adet, 12); i++) {
-    const [n] = satir(sonuc, i);
-    if (n > 1) yol.add(n - 1);
-    yol.add(n);
-  }
-  return [...yol].sort((a, b) => a - b);
-}
-
-function adaySayisi(n, iz) {
-  return iz.indisler.filter(i => i <= n).length;
-}
-
-function karsilastirAnlat() {
-  const { N } = girdi;
-  const { sonuc, iz } = veri;
-  const n = duraklar[adim];
-  const aday = sonuc.aday ?? 0;
-  const kontrol = adaySayisi(n, iz);
-  taramalariCiz(N, sonuc.yontem, aday, n, kontrol);
-  const bulunan = sonuc.yontem === "Kapalı form"
-    ? duzenliSonuc(girdi.A, girdi.d, n).adet
-    : (sonuc.noktalar ?? []).filter(([i]) => i <= n).length;
-  const ilk = Array.from({ length: Math.min(bulunan, 5) }, (_, i) => sayi(satir(sonuc, i)[0]));
-  const es = "n ≤ " + sayi(n) + "  ·  " + sayi(bulunan) + " çözüm" + (ilk.length ? "\nn = " + ilk.join(", ") : "") +
-    (bulunan > 5 ? ", …" : "");
-  let neden = "Tüm aralıkta tam tarama " + sayi(N) + " indisi tek tek sınar. ";
-  if (iz.aileler) {
-    neden += "Pell önce " + sayi(iz.sinir) + " başlangıç değerini tarar. " +
-      sayi(iz.aileler.length) + " aileden " + sayi(aday) + " aday son kontrole gelir";
-    neden += aday ? " (" + iz.indisler.slice(0, 5).map(sayi).join(", ") + (aday > 5 ? ", …" : "") + ")." : ".";
-  } else {
-    neden += "Bu dizide ilk n tek sayının toplamı n × n olur. Hepsini bu kuralla buluruz.";
-  }
-  let mesaj = "Cihazında süreler ölçülüyor…";
-  if (olcum) {
-    const sure = ms => ms > 0 && ms < 1 ? sayi(ms * 1000) + " µs" : sureYaz(ms);
-    mesaj = "Üç ölçümün medyanı\n" + sonuc.yontem + "  " + sure(olcum.hizli) +
-      "\nTam tarama " + (olcum.tahmini ? "(tahmin) " : "") + sure(olcum.dogrudan) +
-      (olcum.tahmini ? "\n90.000 indis örneklendi. Tüm çiftler karşılaştırılmadı." : "\nİki yöntemin tüm çözüm çiftleri eşleşti.");
-  }
-  acikla(es, neden, mesaj);
+    cubuk.setAttribute("aria-label",yol.ad+" · ortak zaman ekseni");
+    const yuzde=oran===null?"Toplam iş belirsiz":("%"+(bitti?100:Math.floor(oran)));
+    const durumMetni=yol.tahmini?"Tahmini "+yuzde+" · örnekte ":yuzde+" · ";
+    durum.textContent=durumMetni+sayi(kayit.is)+" "+kayit.asama+" · "+sayi(kayit.adet)+" çözüm";
+    bilgi.textContent=yol.baslangic+(bitti&&yol.ozet?" · "+yol.ozet:"")+" · "+etiket+"Geçen "+sureYaz(Math.min(zaman,yol.sure),yol.adim)+" / toplam "+sureYaz(yol.sure,yol.adim);
+  });
+  alan("konum").textContent=(olcum.tahmini?"Tahmini · ":"")+(adim===0?"Başlangıç":sureYaz(zaman));
 }
 
 function goster() {
-  if (sunum.hidden || (konu !== 1 && !veri)) return;
-  alan("grafik").hidden = false;
+  if (sunum.hidden || (konu !== 1 && !olcum)) return;
+  alan("grafik").hidden = konu!==1;
   alan("kumanda").hidden = sonAdim === 0;
   alan("adim").max = sonAdim;
+  if(!zamanlayici) alan("oynat").textContent=adim===sonAdim?"Yeniden başlat":"Başlat";
   alan("adim").value = adim;
   alan("konum").textContent = (adim + 1) + " / " + (sonAdim + 1);
   alan("once").disabled = adim === 0;
   alan("sonra").disabled = adim === sonAdim;
   if (konu === 1) kareAnlat();
-  if (konu === 2) pellAnlat();
-  if (konu === 3) karsilastirAnlat();
+  else yarisAnlat();
 }
 
 function dur() {
   clearInterval(zamanlayici);
   zamanlayici = null;
-  alan("oynat").textContent = "Oynat";
+  alan("oynat").textContent = adim===sonAdim?"Yeniden başlat":"Başlat";
 }
 
 function git(i) {
@@ -182,10 +102,10 @@ function git(i) {
 
 function oynat() {
   if (zamanlayici) return dur();
-  if (!sonAdim) return;
+  if (!sonAdim || (konu===2 && !olcum)) return;
   if (adim === sonAdim) git(0);
   alan("oynat").textContent = "Duraklat";
-  const bekle = [0, 1800, 3800, 300][konu];
+  const bekle = konu===1?1800:40;
   zamanlayici = setInterval(() => {
     adim++;
     if (adim === sonAdim) dur();
@@ -193,71 +113,51 @@ function oynat() {
   }, bekle / Number(alan("hiz").value));
 }
 
-const sorular = ["", "Terimler ne zaman bir kare doldurur?", "Kaç kutu tam doluyor?", "Aynı çözümlere nasıl ulaşıyoruz?"];
-
+const sorular = ["", "Terimler ne zaman bir kare doldurur?", "Aynı çözümlere nasıl ulaşıyoruz?"];
 function baslaDemo(no) {
   dur();
   demoIsci?.terminate();
   demoIsci = null;
   konu = no;
   adim = 0;
-  veri = null;
   olcum = null;
   const { A, d, N } = girdi;
   alan("uyari").textContent = "";
   alan("parametre").textContent = "A = " + sayi(A) + "   ·   d = " + sayi(d) + "   ·   N = " + sayi(N);
   for (const btn of konular) btn.setAttribute("aria-pressed", Number(btn.dataset.demo) === konu);
   alan("soru").textContent = sorular[konu];
-  alan("yontemSec").hidden = true;
-  alan("turetim").hidden = true;
-  alan("turetim").open = false;
-  alan("devam").textContent = ["", "Kutu oyununa geç →", "Yöntemleri karşılaştır →", "Kare oluşumuna dön"][konu];
+  alan("yaris").replaceChildren();
+  alan("yaris").hidden=konu===1;
+  alan("adim").setAttribute("aria-label",konu===1?"Kare adımı":"Ortak ölçüm zamanı");
+  alan("sahne").hidden=konu!==1;
+  alan("devam").textContent = konu===1?"Algoritmaları karşılaştır →":"Kare oluşumuna dön";
   if (konu === 1) {
     sonAdim = girdi.son - 1;
     alan("yonerge").textContent = "İlk " + girdi.son + " sayıyı sırayla topla. Her yeni sayı için kutucuklar ekle. Boş yer kalmazsa kare tamamlanır.";
     goster();
     return;
   }
-  alan("yonerge").textContent = konu === 2
-    ? "Pell kuralı bize kaç taş deneyeceğimizi söyler. Her kutuya " + (2 * d) +
-      " taş koy. Hiç taş artmazsa kutuları say. Dizinin başından o kadar sayı topla."
-    : "Oynat’a bas. Solda brute force her sayıyı dener. Sağda yalnız son kontrole gelen adayları aynı yere kadar sayıyoruz. Çubuklar işlem süresini göstermez.";
-  alan("grafik").hidden = true;
-  alan("kumanda").hidden = true;
-  acikla("Hesaplanıyor…", "", "");
+  alan("yonerge").textContent="Üç grubun medyanı ölçülüyor…";
+  alan("kumanda").hidden=true;
   const is = isciOlustur();
   demoIsci = is;
   is.onerror = () => {
     if (demoIsci !== is) return;
     alan("uyari").textContent = "Hesaplama tamamlanamadı. Başka bir örnek seçerek yeniden dene.";
-    if (!veri) acikla("", "", "");
-    else alan("ozet").textContent = "Karşılaştırma başarısız.";
+    alan("yonerge").textContent = "Karşılaştırma başarısız.";
     is.terminate();
   };
-  is.onmessage = ({ data }) => {
-    if (demoIsci !== is) return;
-    if (data.sonuc) {
-      veri = data;
-      if (konu === 2 && !data.iz.aileler) {
-        alan("soru").textContent = "Her seferinde bir kare yapabilir misin?";
-        alan("yonerge").textContent = "Bu kez 1, 3, 5 diye gidelim. Yeni taşları karenin altına ve sağına diz. Kutulara ayırmadan da sonucu görebilirsin.";
-      }
-      sonAdim = girdi.son - 1;
-      if (konu === 3) {
-        duraklar = karsilastirmaYolu(N, data.sonuc);
-        sonAdim = duraklar.length - 1;
-      }
-      if (konu === 2 && data.iz.aileler) {
-        alan("turetim").hidden = false;
-        alan("yontemSec").hidden = data.sonuc.adet === 0 || d === 1;
-        alan("atlama").value = "normal";
-        kutuYolu();
-      }
-    } else olcum = data;
-    if (konu === 2 || olcum) is.terminate();
+  is.onmessage=({data})=>{
+    if(demoIsci!==is || !data.yollar) return;
+    olcum=data;
+    olcum.enUzun=Math.max(...data.yollar.map(y=>y.sure||0));
+    sonAdim=300;
+    const hibrit=data.yollar[3];
+    alan("yonerge").textContent=hibrit.neden+" "+(data.tahmini?"Brute force süresi tahmini, sayaçlar 90.000 örnek indise ait. ":"Tüm çiftler eşleşti. ")+"Çubuklar aynı zaman ölçeğinde ilerler. Yüzde, toplam işi bilinen yollar içindir. İzler ayrı çalıştırılıp medyana ölçeklendi.";
+    is.terminate();
     goster();
   };
-  is.postMessage({ ...girdi, demo: konu });
+  is.postMessage({...girdi,demo:konu});
 }
 
 function sec() {
@@ -288,11 +188,7 @@ function sunumDegistir() {
 alan("kesfet").onclick = alan("don").onclick = sunumDegistir;
 alan("ornek").onchange = sec;
 for (const btn of konular) btn.onclick = () => baslaDemo(Number(btn.dataset.demo));
-alan("atlama").onchange = () => {
-  kutuYolu();
-  git(0);
-};
-alan("devam").onclick = () => baslaDemo(konu % 3 + 1);
+alan("devam").onclick = () => baslaDemo(konu % 2 + 1);
 alan("adim").oninput = e => git(Number(e.target.value));
 alan("oynat").onclick = oynat;
 alan("basa").onclick = () => git(0);

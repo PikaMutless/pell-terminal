@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "generate": "bun generate.ts",
+    "typecheck": "bun x --package typescript@5.9.3 tsc --target es2022 --strict --noEmit hybrid.ts",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node test.cjs && node tests/regression/demo.cjs",
+    "test": "node test.cjs && node tests/regression/demo.cjs && node tests/regression/routes.cjs",
     "test:browser": "node tests/browser/demo.mjs"
   },
   "dependencies": {

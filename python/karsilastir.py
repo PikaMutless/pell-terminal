@@ -12,9 +12,11 @@ ORNEK = 10_000
 
 
 def sure(ns):
-    if ns >= 1_000_000_000:
-        return f"{ns/1e9:.3f} s"
-    return f"{ns/1e6:.6f} ms"
+    if ns <= 0:
+        return "Ölçüm çözünürlüğünün altında"
+    katsayi, us = f"{ns / 1e6:.3e}".split("e")
+    ust = str(int(us)).translate(str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻"))
+    return katsayi.rstrip("0").rstrip(".").replace(".", ",") + " × 10" + ust + " ms"
 
 
 def tahmin(A: int, d: int, N: int) -> float:
@@ -37,14 +39,20 @@ def karsilastir(A: int, d: int, N: int, tam: bool = False) -> None:
     if tam and N > TAM_SINIR:
         print("Tam tarama uzun sürebilir. İptal için Ctrl+C.", flush=True)
 
-    yontemler = {"jump": ad}
+    iz = {}
+    hibrit_ad, hibrit = ara(A,d,N,"hybrid",stats=iz)
+    if hibrit != referans:
+        raise ArithmeticError("Adaptif sonuç farklı.")
+    if iz.get("source") in ("scan","lmm"):
+        hibrit_ad = ("LMM" if iz["source"]=="lmm" else "Çift y taraması") + " + modüler atlama + Chebyshev"
+    yontemler = {"jump": ad, "hybrid": "Adaptif · " + hibrit_ad}
     if ad == "Pell + atlama":
         yontemler["filter"] = "Pell + filtre"
     if not tahmini:
         yontemler["brute"] = "Brute force"
 
-    # Uzun işlemleri yalnız bir kez çalıştır. Kısa ölçümlerde sırayı döndür.
-    tekrar = 1 if (N > TAM_SINIR and (tam or ad == "Karesiz bölenler")) else TEKRAR
+    # Her grupta ilk yöntemi değiştir.
+    tekrar = TEKRAR
     sureler = {kod: [] for kod in yontemler}
     sira = list(yontemler)
     for _ in range(tekrar):
@@ -61,10 +69,10 @@ def karsilastir(A: int, d: int, N: int, tam: bool = False) -> None:
         print(f"Tahmin için {TEKRAR} × {ORNEK} indis ölçüldü. Tam tarama için --tam kullanın.")
     else:
         print("Tam tarama ile sonuçların tamamı eşleşti.")
-    print("Tek ölçüm." if tekrar == 1 else f"{tekrar} tekrarın medyanı.")
+    print(f"{tekrar} tekrarın medyanı.")
     durum = "(tahmin)" if tahmini else "(ölçüm)"
     print(f"Brute force {durum}    {sure(ortalar['brute'])}")
-    for kod in ("filter", "jump"):
+    for kod in ("filter", "jump", "hybrid"):
         if kod in ortalar:
             print(f"{yontemler[kod]} (ölçüm)    {sure(ortalar[kod])}")
     fark = ortalar["brute"] - ortalar["jump"]

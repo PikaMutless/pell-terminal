@@ -5,33 +5,20 @@
   </div>
   <nav aria-label="Yöntemi keşfet" id="konular">
     <button data-demo="1">Kare oluşumu</button>
-    <button data-demo="2">Pell ile kutu oyunu</button>
-    <button data-demo="3">İki yöntemi karşılaştır</button>
+    <button data-demo="2">Algoritmaları karşılaştır</button>
   </nav>
   <div class="ayar">
     <select id="ornek" aria-label="Örnek dizi">
       <option value="2,3,1000" data-son="8">8’den 800’e sıçrama</option>
-      <option value="2,3,7" data-son="7">İlk 7 sayıda hiç kare yok</option>
-      <option value="4,3,40" data-son="9">Üç farklı yoldan üç kare</option>
-      <option value="-1,1,10" data-son="6">Sıfır da bir kare</option>
-      <option value="1,2,100" data-son="5">Her toplam kare</option>
-      <option value="2,3,100000000000" data-son="8">100 milyarda yalnız 6 kare</option>
+      <option value="4,3,100000" data-son="9">Üç başlangıç ailesi</option>
+      <option value="1,47,100000000" data-son="3">LMM ile başlangıç arama</option>
     </select>
     <span class="mat" id="parametre"></span>
   </div>
   <p role="alert" id="uyari"></p>
   <h2 id="soru"></h2>
   <p id="yonerge"></p>
-  <div id="yontemSec" hidden>
-    <select id="atlama" aria-label="İlerleme biçimi">
-      <option value="normal">Tüm denemeleri göster</option>
-      <option value="atla">Yalnız dolu kutuları göster</option>
-    </select>
-  </div>
-  <details id="turetim" hidden>
-    <summary>Pell denklemine nasıl geçtik?</summary>
-    <p id="donusumMetni"></p>
-  </details>
+  <section id="yaris" aria-label="Ortak zaman ekseni" hidden></section>
   <div id="sahne">
     <div id="grafik">
       <canvas id="cizim" aria-labelledby="soru" aria-describedby="anlatim"></canvas>
@@ -48,7 +35,7 @@
     <div class="tuslar">
       <button id="basa">Başa dön</button>
       <button id="once" aria-label="Önceki adım">←</button>
-      <button id="oynat" class="mavi">Oynat</button>
+      <button id="oynat" class="mavi">Başlat</button>
       <button id="sonra" aria-label="Sonraki adım">→</button>
       <select id="hiz" aria-label="Oynatma hızı">
         <option value="0.5">0,5×</option><option value="1" selected>1×</option>
@@ -57,5 +44,5 @@
       <button class="metin" id="devam"></button>
     </div>
   </div>
-  <p id="ipucu">Adımları yön tuşlarıyla incele. Boşluk tuşuyla oynat veya duraklat.</p>
+  <p id="ipucu">Adımları yön tuşlarıyla incele. Boşluk tuşuyla başlat veya duraklat.</p>
 </main>

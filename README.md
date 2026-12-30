@@ -21,7 +21,7 @@ Yayın sürümünü üretmek için `npm run build`, yerel bir sunucuda denemek i
 
 ## İlk deneme
 
-**Yöntemi keşfet** bölümünde altı hazır örnek bulunur. Önce kare oluşumunu izleyin. Sonra taşları kutulara ayırarak hangi toplamları kontrol edeceğimizi keşfedin. Son bölümde iki yöntemin kontrol sayılarını karşılaştırın. Kendi değerlerinizi ana hesaplayıcıda deneyebilirsiniz. Genel terimin yanındaki n değerini değiştirince üçüncü satırda ilk n terimin toplamı güncellenir.
+**Yöntemi keşfet** üç hazır dizi içerir. Kare oluşumu ilk terimlerin nasıl toplandığını gösterir. Algoritmaları karşılaştır ekranı aynı girdiyi dört ayrı yolda çalıştırır. [Seçim tablosu, karar ağacı ve ölçümler](YONTEM_SECIM_RAPORU.md) her yolu örnekler.
 
 [Jüri rehberi](JURI_REHBERI.md) · [Test sonuçları](TEST_RAPORU.md) · [Düzeltmeler ve ekran görüntüleri](HATA_RAPORU.md)
 
@@ -48,8 +48,8 @@ Kökü negatif olmayan tam sayı olarak tanımlıyoruz. 0 = 0² geçerli bir son
 | [dizi.js](public/dizi.js) | `terim`, `toplam`, `kareKoku` | Terimi ve toplamı bulur, toplamın kare olup olmadığını sınar. |
 | [pell.js](public/pell.js) | `coz`, `temelCozum`, `aile` | Girdiye göre yöntemi seçer ve çözüm çiftlerini üretir. |
 | [Kesfet.astro](src/components/Kesfet.astro) | `sunum`, `kumanda` | Üç demonun ortak ekranını ve kontrollerini tanımlar. |
-| [demo.js](public/demo.js) | `baslaDemo`, `goster`, `kutuYolu` | Oynatma durumunu, örnek seçimini ve açıklamaları yönetir. |
-| [cizim.js](public/cizim.js) | `kareCiz`, `kutulariCiz`, `taramalariCiz` | Matematiksel verilerden Canvas çizimlerini üretir. |
+| [demo.js](public/demo.js) | `baslaDemo`, `goster`, `yarisAnlat` | Oynatma durumunu, örnek seçimini ve açıklamaları yönetir. |
+| [cizim.js](public/cizim.js) | `kareCiz` | Matematiksel verilerden Canvas çizimlerini üretir. |
 
 HTML içindeki `defer` sayesinde dosyalar sayfadaki elemanlar oluşturulduktan sonra yazıldıkları sırada çalışır. Açılışta ve form gönderildiğinde `baslat()` çağrılır. `tamSayi` binlik ayırıcıları doğrular ve siler. Geçerli A, d, N değerleri `dizi` nesnesine kaydedilir.
 
@@ -103,17 +103,17 @@ Bu kural x² − Dy² değerini korur. (1, 0) noktasından başlayan aileyi izle
 - **Azalan dizi** — d < 0 için n > 1 + 2A/|d| olduğunda toplam negatiftir. Yalnızca önceki indisler sınanır.
 - **Çarpan çiftleri** — D = t² olduğunda (x − ty)(x + ty) = q² eşitliğinin pozitif çarpan çiftleri denenir.
 - **Pell** — Pozitif, kare olmayan D için başlangıçlar 0 ≤ y < v|q| aralığındadır. Daha büyük y değerleri ters adımla azaltılabilir. Ayrıca y² ≤ 4S_N sınırı kullanılır. S_N < 0 ise pozitif d için aralıkta çözüm yoktur.
-- **Karesiz bölenler** — Başlangıç taraması 100.000 değeri aşacaksa n = s·k² biçiminde yazılır. (2m)² = 2n(dn + q) olduğundan s'nin her tek asal böleni q'yu bölmelidir. Böylece s için |2q| sayısının karesiz bölenlerini denemek yeterlidir.
+- **Karesiz bölenler** — Eski jump yolunda başlangıç taraması 100.000 değeri aşacaksa n = s·k² biçiminde yazılır. (2m)² = 2n(dn + q) olduğundan s'nin her tek asal böleni q'yu bölmelidir. Böylece s için |2q| sayısının karesiz bölenlerini denemek yeterlidir.
 
 Başlangıç sınırının ispatı ve Python karşılıkları [KODU_OKU.md](KODU_OKU.md) dosyasındadır.
 
 ## Ölçümleri nasıl yorumlarız?
 
-Üçüncü demo son kontrol adaylarını ve doğrudan tarama indislerini seçilen durağa kadar sayar. Çözüm sırası ve grafik ölçeği için [jüri rehberine](JURI_REHBERI.md) bakın. Tüm aralığın süreleri ayrı ölçülür. `medyan` kısa işlemleri gruplar, her grupta geçen zamanı tekrar sayısına böler ve üç değerin ortancasını gösterir. Büyük N için doğrudan taramada üç örnekleme tahmininin ortancası kullanılır. Demo hesaplamasında animasyon verisi toplama ile sonuç çiftlerini karşılaştırma süre ölçümünün dışında tutulur.
+İkinci demoda işçi tam taramayı, her noktayı sınayan Pell filtresini, modüler atlamayı ve adaptif yolu ayrı çalıştırır. B > 100.000 ise klasik yollar sınır gerekçesiyle durur. Adaptif satır gerçek başlangıç ve üretim yolunu yazar. [Jüri rehberi](JURI_REHBERI.md) örnekleri açıklar.
 
 **Tam tarama** 1'den N'ye kadar her indisi sınar. Her isabette sıradaki (n, m) çiftini, sonda da çözüm sayısını kontrol eder. N ≤ 90.000 ise otomatik çalışır. Büyük N için baştan, ortadan ve sondan 30.000'er indis alınır. Tahmini süre, örnek süresi × N / 90.000 olarak hesaplanır. Tahmin yalnızca süreye aittir. Çözüm tablosu seçilen matematiksel yöntemle bütün aralık için hesaplanır.
 
-Süre kazancı = tarama süresi − çözüm süresi. Süre oranı = tarama süresi / çözüm süresi. Ölçümler işçi içinde yapılır. Sayfanın çizilme süresi buna dahil edilmez. Çok kısa işlemlerde tarayıcının saat çözünürlüğü sonucu etkiler. Deney raporunda A, d, N, cihaz, tarayıcı ve tekrar sayısını kaydedin. Ölçülen ve tahmin edilen süreleri ayrı gösterin.
+Süre kazancı = tarama süresi − çözüm süresi. Kısa işlemlerde üç grubun çağrı başına ortalamalarının medyanı kullanılır. Süreler bilimsel gösterimli ms birimindedir. Her işçinin izleri ölçüm dışında toplanıp kendi medyanına ölçeklenir. Tüm satırlar aynı zaman eksenini paylaşır. Aşama sayaçları iş türüne özgüdür. Tahmini tam taramada çözümler yalnız örneklenen indisler içindir.
 
 **İsabet oranları** iki farklı soruyu yanıtlar. N = 1.000, A = 2, d = 3 örneğinde eş olasılıkla bir indis seçersek başarı olasılığı 2/1.000'dir. Pell ailesinde son kontrole gelen indisler 0, 8 ve 800'dür. 0 elenir, dolayısıyla aday isabeti 2/3 olur. Bu iki oranın paydaları farklıdır.
 
@@ -134,3 +134,10 @@ python3 python/aileler.py 6 25 --adim 2 --q 5
 Cloudflare Pages, GitHub'daki `main` dalına gönderilen değişikliklerde `npm run build` komutunu çalıştırır ve üretilen `site/` klasörünü yayımlar. Python kaynakları ve çalışma notları yayın klasörünün dışındadır. Dağıtım tamamlandıktan sonra GitHub Actions içindeki [doğrulama iş akışını](https://github.com/PikaMutless/pell-terminal/actions/workflows/dogrula.yml) `main` dalında **Run workflow** ile başlatabilirsiniz. Testlerin ardından canlı dosyaları aynı commit için üretilen Astro çıktısıyla bayt bayt karşılaştırır.
 
 [Workers adresi](https://karetoplam.ukbk1100.workers.dev/) her istekte [Pages yayınının](https://karetoplam.pages.dev/) ilgili statik dosyasını getirir. Böylece main dalındaki site güncellemeleri Pages dağıtımı tamamlanınca iki adresten de açılır. [Worker](cloudflare-worker/index.js) yalnızca GET ve HEAD isteklerini kabul eder. Hesaplama tarayıcıda gerçekleşir. Worker kodunu veya adres ayarlarını değiştirirseniz proje kökünde `npx wrangler deploy --config cloudflare-worker/wrangler.jsonc` komutuyla ayrıca yayımlayın.
+
+## Hybrid
+
+Web otomatik olarak hybrid çalıştırır. Python'da `python3 python/pell.py 1 47 100000 --method hybrid` kullanın.
+Özel durumlar önce çözülür. B ≤ 256 ise çift y taranır. B > 100000, |q| > 5000 ve N ≤ 100000 birlikte sağlanırsa karesiz bölenler doğrudan indis üretir. Diğer durumlarda LMM 3 seçilir. Otomatik modda 200000 PQa adımı yetmezse kısmi liste atılır ve karesiz bölenler denenir. Pell ailelerinde Chebyshev 1 kullanılır. Eşikler geçicidir. [Ölçümler](TEST_RAPORU.md) ve [türetim](KODU_OKU.md) ayrıntıları açıklar.
+
+Bun 1.5.0 ile `bun install --frozen-lockfile`, `bun run typecheck`, `bun run generate`, `bun run test`, `python3 tests/hybrid.py` ve `bun run build` çalıştırın. generate, pell-base.js ile hybrid.ts dosyalarını tek klasik public/pell.js kaynağına dönüştürür. Bu dosyayı elle düzenlemeyin. İşçi aynı fonksiyonları Blob'a ekler.

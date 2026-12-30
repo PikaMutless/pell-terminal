@@ -1,6 +1,10 @@
 """Tam kare kısmi toplamları bul. Örnek kullanım: python3 pell.py 2 3 1000"""
 
 import argparse
+if __package__:
+    from . import hybrid
+else:
+    import hybrid
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from math import isqrt
@@ -76,7 +80,7 @@ def dogrudan_tara(A: int, d: int, N: int) -> Sequence[Nokta]:
     return list(kokler(A, d, 1, N))
 
 
-def temel_cozum(D: int) -> Nokta:
+def temel_cozum(D: int, units=None) -> Nokta:
     """Karekökün sürekli kesriyle u² − Dv² = 1 için en küçük pozitif çözümü bul."""
     if D <= 0 or isqrt(D) ** 2 == D:
         raise ValueError("D pozitif olmalı ve tam kare olmamalı.")
@@ -90,6 +94,8 @@ def temel_cozum(D: int) -> Nokta:
     while True:
         eski_u, u = u, a * u + eski_u
         eski_v, v = v, a * v + eski_v
+        if units is not None and u*u-D*v*v == -1:
+            units.append((u,v))
         if u * u - D * v * v == 1:
             return u, v
         kalan = a * bolen - kalan
@@ -97,9 +103,9 @@ def temel_cozum(D: int) -> Nokta:
         a = (kok + kalan) // bolen
 
 
-def baslangiclar(D: int, q: int, y_sinir: int) -> Iterator[Nokta]:
+def baslangiclar(D: int, q: int, y_sinir: int, step: int = 1) -> Iterator[Nokta]:
     """Her y için x² = q² + Dy² tam kareyse bir başlangıç noktası elde edilir."""
-    for y in range(y_sinir):
+    for y in range(0, y_sinir, step):
         kare = q * q + D * y * y
         x = isqrt(kare)
         if x * x == kare:
@@ -182,14 +188,14 @@ def carpan_ciftleri(D: int, q: int) -> Iterator[Nokta]:
             yield (b+a)//2, (b-a)//(2*t)
 
 
-def ara(A: int, d: int, N: int, method: str = "jump") -> tuple[str, Sequence[Nokta]]:
+def ara(A: int, d: int, N: int, method: str = "jump", **options) -> tuple[str, Sequence[Nokta]]:
     """Yöntemi ve tüm çözümleri döndürür. n sıralı, m negatif olmayan köktür."""
     if any(type(x) is not int for x in (A, d, N)):
         raise TypeError("A, d ve N tam sayı olmalı.")
     if not (abs(A) <= 10_000 and abs(d) <= 10_000 and 1 <= N <= N_SINIR):
         raise ValueError("|A| ve |d| en çok 10000, N ise 1 ile 100000000000 arasında olmalı.")
-    if method not in ("brute", "filter", "jump"):
-        raise ValueError("Yöntem brute, filter veya jump olmalı.")
+    if method not in ("brute", "filter", "jump", "hybrid"):
+        raise ValueError("Yöntem brute, filter, jump veya hybrid olmalı.")
     if method == "brute":
         return "Brute force", dogrudan_tara(A, d, N)
 
@@ -207,11 +213,61 @@ def ara(A: int, d: int, N: int, method: str = "jump") -> tuple[str, Sequence[Nok
         ad = "Çarpan çiftleri"
         noktalar = carpan_ciftleri(D, q)
     else:
-        temel = temel_cozum(D)
+        units = []
+        temel = temel_cozum(D, units)
         _, v = temel
         # Ters adım y' = uy − vx, y ≥ v|q| için negatif olmaz ve y' < y.
         # Ayrıca x ≤ DN + q, dolayısıyla y² ≤ 4·S_N.
         sinir = min(v*abs(q), isqrt(4*kismi_toplam(A, d, N)) + 1)
+        if method == "hybrid":
+            stats = options.get("stats", {})
+            source = options.get("source","auto")
+            auto = source == "auto"
+            if auto:
+                source = "scan" if sinir <= 256 else "lmm"
+            stats.update(B=sinir, scanned=0, H=0, roots=0, steps=0, source=source, candidates=0,
+                         reason="B <= 256" if auto and source=="scan" else "B > 256" if auto else "forced")
+            def direct(reason):
+                stats.update(source="squarefree",reason=reason)
+                stats["candidates"] = sum(isqrt(N//s) for s in karesiz_bolenler(abs(2*q)))
+                return "Karesiz bölenler", karesiz_tara(A,d,N,q)
+
+            if auto and sinir>100000 and abs(q)>5000 and N<=100000:
+                return direct("B > 100000, |q| > 5000, N ≤ 100000")
+            if source=="scan":
+                if sinir > BASLANGIC_SINIRI:
+                    raise ValueError("Tarama sınırı")
+                stats["scanned"] = (sinir+1)//2
+                seeds = list(baslangiclar(D,q,sinir,2))
+            elif source=="lmm":
+                try:
+                    seeds = hybrid.starts(D,q,sinir,x_son,temel,units[0] if units else None,
+                                          ilerle,stats,options.get("limit",200000))
+                except hybrid.BudgetExceeded:
+                    if not auto:
+                        raise
+                    return direct("PQa bütçesi")
+            else:
+                raise ValueError(source)
+            stats["families"] = seeds
+            if "ready" in options:
+                options["ready"]()
+            rows = {}
+            generator = options.get("generator","cheb")
+            for seed in seeds:
+                if generator=="cheb":
+                    pairs = hybrid.cheb(seed,temel,D,q,N,ilerle,uygun_mu)
+                elif generator=="pair":
+                    pairs = (((x-q)//D,y//2) for x,y in aileyi_tara(seed,temel,D,q,x_son,True))
+                else:
+                    raise ValueError(generator)
+                for n,m in pairs:
+                    stats["candidates"] += 1
+                    if n==0:
+                        continue
+                    if not 1<=n<=N or m<0 or kismi_toplam(A,d,n)!=m*m or rows.setdefault(n,m)!=m:
+                        raise ArithmeticError("Aday")
+            return source+" + "+generator, sorted(rows.items())
         if sinir > BASLANGIC_SINIRI:
             return "Karesiz bölenler", karesiz_tara(A, d, N, q)
         ad = "Pell + atlama" if method == "jump" else "Pell + filtre"
@@ -232,8 +288,8 @@ def ara(A: int, d: int, N: int, method: str = "jump") -> tuple[str, Sequence[Nok
     return ad, sorted(bulunan)
 
 
-def solve(A: int, d: int, N: int, method: str = "jump") -> Sequence[Nokta]:
-    return ara(A, d, N, method)[1]
+def solve(A: int, d: int, N: int, method: str = "jump", **options) -> Sequence[Nokta]:
+    return ara(A, d, N, method, **options)[1]
 
 
 def olasilik(adet: int, N: int) -> str:
@@ -247,7 +303,7 @@ def main() -> None:
         p.add_argument(ad, type=int)
     p.add_argument("--terim", type=int, default=8, help="Ayrıca gösterilecek terimin indisi")
     p.add_argument("--sayfa", type=int, default=1, help="Sonuç sayfası (12 satır)")
-    p.add_argument("--method", choices=("brute", "filter", "jump"), default="jump",
+    p.add_argument("--method", choices=("brute", "filter", "jump", "hybrid"), default="jump",
                    help="brute her indisi tarar, çok büyük N için uzun sürebilir")
     args = p.parse_args()
     A, d, N, i = args.A, args.d, args.N, args.terim

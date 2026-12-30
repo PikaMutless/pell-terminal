@@ -9,6 +9,7 @@ let sonuc;
 let sayfa;
 let isci;
 let cozumSuresi;
+let cozumAdimi;
 let tahminiSure;
 
 function tamSayi(id, alt, ust) {
@@ -102,14 +103,6 @@ function sekmeSec(tablo) {
   alan("karsilastirma").hidden = tablo || !sonuc;
 }
 
-function sureYaz(ms) {
-  if (ms === 0) return "Ölçüm çözünürlüğünün altında";
-  if (ms < 1000) return sayi(ms) + " ms";
-  if (ms < 60000) return sayi(ms / 1000) + " sn";
-  if (ms < 3600000) return sayi(ms / 60000) + " dk";
-  return sayi(ms / 3600000) + " saat";
-}
-
 function isabetYaz() {
   function oran(pay, payda) {
     const yuzde = (100 * pay / payda).toLocaleString("tr-TR", { maximumFractionDigits: 12 });
@@ -121,12 +114,13 @@ function isabetYaz() {
     : "Bu hesaplamada son kontrole gelen aday yok.";
 }
 
-function sureleriYaz(tarama, tahmini) {
+function sureleriYaz(tarama, tahmini, adim) {
   if (tahmini) tahminiSure = tarama;
   alan("tur").textContent = tahmini ? "Tam tarama tahmini" : "Tam tarama";
-  alan("sure2").textContent = sureYaz(tarama);
+  alan("sure2").textContent = sureYaz(tarama,adim);
   alan("kazancAd").textContent = tahmini ? "Tahmini süre kazancı" : "Süre kazancı";
-  alan("kazanc").textContent = (tarama < cozumSuresi ? "−" : "") + sureYaz(Math.abs(tarama - cozumSuresi));
+  const fark = sureYaz(Math.abs(tarama-cozumSuresi), Math.max(adim||0,cozumAdimi||0));
+  alan("kazanc").textContent = (tarama < cozumSuresi && fark.includes("×") ? "−" : "") + fark;
   alan("oranAd").textContent = tahmini ? "Tahmini süre oranı" : "Süre oranı";
   alan("oran").textContent = cozumSuresi && tarama ? sayi(tarama / cozumSuresi) + " kat" : "—";
   alan("tara").hidden = !tahmini;
@@ -153,14 +147,17 @@ function calistir(tam) {
     if (data.sonuc) {
       sonuc = data.sonuc;
       cozumSuresi = data.sure;
+      cozumAdimi = data.adim;
       alan("durum").textContent = "";
       sayfayiYaz(1);
       sekmeSec(alan("sonuclar").getAttribute("aria-pressed") === "true");
-      alan("yontem").textContent = sonuc.yontem;
-      alan("sure").textContent = sureYaz(cozumSuresi);
+      const [ad,neden]=yontemBilgisi(sonuc);
+      alan("yontem").textContent=ad;
+      alan("gerekce").textContent=neden;
+      alan("sure").textContent = sureYaz(cozumSuresi,data.adim);
       isabetYaz();
     } else {
-      sureleriYaz(data.tarama, data.tahmini);
+      sureleriYaz(data.tarama, data.tahmini,data.adim);
       yeni.terminate();
       isci = null;
     }

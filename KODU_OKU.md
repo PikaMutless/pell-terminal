@@ -33,7 +33,7 @@ Başlangıç sınırının nedeni ters adımdır. q ≠ 0, x > 0, y ≥ 0 ve u²
 
     (uy)² − (vx)² = y² − v²q².
 
-Bu nedenle y ≥ v|q| ise y′ = uy − vx ≥ 0. Ayrıca x > √D·y ve u − 1 < v√D olduğundan y′ < y, x′ = ux − Dvy > 0 olur. Ters adımla y tam sayı olarak azalır. Sonunda 0 ≤ y < v|q| aralığında bir başlangıca ulaşılır. İleri adımda x büyür. Bu yüzden x > DN + q olan bir noktadan aralığa dönülmez. Kod bu iki sınırı birlikte kullanır. Aranacak başlangıç sayısı 100.000’i geçerse `karesiz_tara` alternatifini seçer. Burada n = s·k² ve s karesizdir. (2m)² = 2n(dn+q) olduğundan s’nin her tek asal böleni q’yu bölmelidir. Yoksa bu asal sağ tarafta tek kuvvetle kalırdı. Dolayısıyla s, 2q’yu böler. Böylece olası s değerlerinden üretilen indisleri doğrudan sınamak yeterlidir.
+Bu nedenle y ≥ v|q| ise y′ = uy − vx ≥ 0. Ayrıca x > √D·y ve u − 1 < v√D olduğundan y′ < y, x′ = ux − Dvy > 0 olur. Ters adımla y tam sayı olarak azalır. Sonunda 0 ≤ y < v|q| aralığında bir başlangıca ulaşılır. İleri adımda x büyür. Bu yüzden x > DN + q olan bir noktadan aralığa dönülmez. Kod bu iki sınırı birlikte kullanır. Eski jump yolunda sınır 100.000’i geçerse `karesiz_tara` alternatifini seçer. Burada n = s·k² ve s karesizdir. (2m)² = 2n(dn+q) olduğundan s’nin her tek asal böleni q’yu bölmelidir. Yoksa bu asal sağ tarafta tek kuvvetle kalırdı. Dolayısıyla s, 2q’yu böler. Böylece olası s değerlerinden üretilen indisleri doğrudan sınamak yeterlidir.
 
 ## 5. ilerle ve uygun_mu ile adayları izle
 
@@ -61,3 +61,23 @@ Burada yalnız çift konumlar uygundur. (5 + 2√6)² = 49 + 20√6 ile doğruda
 ## 7. Kendi değişikliğini dene
 
 A’yı 1 yap, d = 3 ve N = 1000 kalsın. q artık −1 olur. q² yine 1, fakat n = (x + 1)/6. Bu kez (5, 2) geçer ve (49, 20) elenir. Program (1, 1) ve (81, 99) döndürür. Hangi adımların atlanacağına her ailede yeniden karar vermemizin nedeni budur.
+
+## Hybrid dalı
+
+LMM 3 ve Chebyshev 1 proje seçenekleridir. Aşağıdaki kaynakların kapsam bilgisi görevde verilen bibliyografiye dayanır.
+
+**Sınıflar.** [Matthews §4–5](https://doi.org/10.5802/jtnb.358) için diskriminant 4D olur. [Mollin](https://doi.org/10.1016/S0723-0869(01)80015-3) pozitif kare olmayan D için sürekli kesir yaklaşımını ele alır. Burada D kare çarpanlarını korur. q çiftse x ve y çift olduğundan g=2, aksi halde g=1 alınır. Tek q için x tek ve D≡2 mod 4 olduğundan y çifttir. R=|q|/g, X=x/g ve Y=y/g için f=gcd(X,Y) normun karekökü R'yi böler. Her h=R/f için ilkel norm M=h² olur. h=1 başlangıcı (|q|,0) tutulur. İlkel normda s ile M'nin ortak asal böleni r'yi de bölerdi. Dolayısıyla z=r/s mod M tanımlıdır.
+
+**Projeye özgü kök kaldırma.** z=t+hk yazınca t²≡D mod h zorunlu olur. Kareyi açıp h ile bölünce 2tk≡(D−t²)/h mod h kalır. w=gcd(2t,h) sağ tarafı bölüyorsa sadeleştirilmiş denklem mod h/w tek sınıf verir. Modül 1 için k₀=0 alınır. k₀+jh/w, 0≤j<w tüm farklı değerleri verir. Her z'nin t ve k ayrışımı tek olduğundan eksik veya yinelenen kök yoktur. 2z>M ise M çıkarılır.
+
+**[Robertson teknik notu, s. 4–5 ve 15–17](https://cjhb.site/Files.php/Books/math/B3.4/pell.pdf).** PQa başlangıcı (P,Q)=(z,M), B=(1,0), G=(−z,M). Her iki dizide yeni terim a·son+önceki olur. Kare olmayan D için negatif paydada taban bölümünden önce P+⌊√D⌋ değerine 1 eklenir. P'=aQ−P ve Q'=(D−P'²)/Q tam bölünür. Aynı (P,Q) aynı geleceği verir. |Q'|=1 adımında (G,B) normu −M ise mevcut −1 birimiyle düzeltilir. Bu birim yoksa kök elenir. İlkel norm doğrulanıp gf ile ölçeklenir. İki eşlenik ayrı ayrı pozitif x yönüne çevrilir. y negatifken ileri, uy≥vx iken geri gidilir. Bundan sonra y<B ve x≤DN+q uygulanır. B=min(v|q|,⌊√(4S(N))⌋+1).
+
+**Chebyshev 1.** [Brandi ve Ricci §2](https://doi.org/10.3390/sym12050746) matris kuvvetlerini inceler. [Pletser §3](https://doi.org/10.30538/oms2026.0299) üçgensel sayılarda kare çarpansız D ile başlayan bir örnektir. Burada T² çarpanı (1+2Dv²,2uv) olduğundan x mod D ve y mod 2 korunur. İki faz da uygunsa T, tek faz uygunsa ilk uygun noktadan T² seçilir. İkisi de geçersizse aile elenir. J=[[a,Db],[b,a]] için determinant 1 ve iz 2a olduğundan J²−2aJ+I=0. x=Dn+q ve y=2m koyunca her ailede n₂=2an₁−n₀+C ve m₂=2am₁−m₀ çıkar. C=2(a−1)q/D iki adımda 4v²q olur. Tek adımda ux≡x≡q mod D olduğundan D | (u−1)q. Pay önce çarpılır. n=0 iç durumdur. x>0,y≥0,a>1 ile x artar.
+
+Python solve(...,"hybrid",source="lmm",generator="pair",stats={}) ve JS coz(A,d,N,null,{source:"scan",generator:"cheb"}) yolları bağımsız seçer. JS legacy:true eski yolu açar. H ilk kalıntı sayısıdır. PQa adımları ve kökler ayrıca sayılır. K=Σ⌊√(N/s)⌋ karesiz bölen adaylarını sayar. B, H ve K farklı işlemleri sayar.
+
+## Web ile Python kararlarını izleme
+
+Python'da `python3 python/pell.py 1 47 100000000 --method hybrid` ile başlayın. `ara` içindeki stats sözlüğünde B, scanned, roots ve steps alanlarını izleyin. `python3 python/karsilastir.py 2 3 1000` aynı girdiyi yöntemler arasında karşılaştırır. Eski jump ve filter, büyük B'de aynı yedeğe geçebildiği için komut bu durumda filtreyi ayrıca ölçmez.
+
+Web’de kararı pell-base.js verir. hybrid.ts içindeki işaretli tamsayı işlemlerini değiştirdiğinizde `bun run typecheck` ve `bun run generate` çalıştırın. public/tarama.js içindeki yontemBilgisi, karar.tip ve gerçek sayaçlardan metni üretir. yaris yalnız karşılaştırmada klasik başlangıç taramasını zorlar. İz seçenekleri ayrı koşudadır. İşçi kodu oluşturulurken global yardımcılar isciOlustur listesine eklenir. [Koşullar ve örnekler](YONTEM_SECIM_RAPORU.md).

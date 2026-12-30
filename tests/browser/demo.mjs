@@ -19,7 +19,7 @@ const byId = id => page.locator("#" + id);
 const click = id => byId(id).click();
 const read = id => byId(id).innerText();
 const fill = (id, value) => byId(id).fill(String(value));
-const waitReady = () => page.waitForFunction(() => !document.querySelector("#esitlik").textContent.includes("Hesaplanıyor"));
+const waitReady = () => page.waitForFunction(() => !document.querySelector("#kumanda").hidden);
 async function demo(n) {
   await page.locator("[data-demo='" + n + "']").click();
   await waitReady();
@@ -69,62 +69,55 @@ try {
   assert.equal(await read("toplamDegeri"), "S(800) = 960.400");
   await fill("n", 8);
   await check("hesaplayici");
+  await click("yontemler");
+  assert.match(await read("gerekce"),/B = 2 ≤ 256/);
+  assert.match(await read("sure"),/× 10.* ms|çözünürlüğünün altında/);
+  await click("sonuclar");
   await click("kesfet");
   assert.equal(await page.locator("#sunum input:not([type=range])").count(), 0);
-  assert.equal(await page.locator("#ornek option").count(), 6);
+  assert.equal(await page.locator("#ornek option").count(), 3);
   for (const [width,height] of sizes) {
     await page.setViewportSize({ width, height });
-    for (const n of [1, 2, 3]) {
+    for (const n of [1, 2]) {
       await demo(n);
       for (const f of [0,.5,1]) {
         await seek(f);
         await check(width + "-" + n + "-" + f);
       }
       if (n === 1) assert.match(await read("neden"), /10²/);
-      if (n === 2) assert.match(await read("neden"), /800.*980 × 980/);
+      if (n === 2) {
+        assert.equal(await page.locator("#yaris article").count(),4);
+        assert.match(await read("yaris"), /2 çözüm/);
+        assert.match(await read("yonerge"), /B = 2 ≤ 256/);
+      }
       if (width === 1024) {
         const box = await byId("oynat").boundingBox();
         assert.ok(box.y + box.height <= height, "Projektörde oynat düğmesi kesiliyor");
       }
-      if (n === 3) {
-        await page.waitForFunction(() => document.querySelector("#ozet").innerText.includes("eşleşti"));
-        assert.match(await read("neden"), /3 aday/);
-      }
     }
   }
-
   await page.setViewportSize({width:1024,height:768});
   await demo(2);
-  assert.match(await read("esitlik"), /4 taş arttı/);
   await click("sonra");
-  assert.match(await read("neden"), /İlk 8 sayının toplamı 100/);
-  await check("sekiz-kutu");
-  await byId("atlama").selectOption("atla");
-  assert.equal(await read("konum"), "1 / 2");
   await byId("oynat").focus();
   await page.keyboard.press("ArrowRight");
-  assert.match(await read("esitlik"), /800 kutu/);
+  assert.equal(await byId("adim").inputValue(),"2");
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await byId("adim").inputValue(),"1");
+  const totals=await page.locator("#yaris small").allTextContents();
+  await byId("hiz").selectOption("2");
+  await seek(1);
+  assert.deepEqual((await page.locator("#yaris small").allTextContents()).map(s=>s.split("toplam ")[1]),totals.map(s=>s.split("toplam ")[1]));
   await click("buyut");
   await page.waitForFunction(() => !!document.fullscreenElement);
   await check("tam-ekran");
   await click("buyut");
   await page.waitForFunction(() => !document.fullscreenElement);
-  await byId("ornek").selectOption("4,3,40");
+  await byId("ornek").selectOption("4,3,100000");
   await waitReady();
-  await byId("atlama").selectOption("atla");
-  assert.equal(await read("konum"), "1 / 3");
-  await seek(1);
-  assert.match(await read("esitlik"), /40 kutu/);
+  assert.match(await read("yonerge"), /3 aile/);
   await check("aile");
-  await byId("ornek").selectOption("2,3,7");
-  await waitReady();
-  assert.match(await read("ozet"), /kare bulamadık/);
-  await byId("ornek").selectOption("1,2,100");
-  await waitReady();
-  await seek(1);
-  assert.equal(await read("esitlik"), "25 = 5 × 5");
   await byId("ornek").selectOption("2,3,1000");
-  await waitReady();
   await demo(1);
   await byId("hiz").selectOption("4");
   await click("oynat");
@@ -132,16 +125,16 @@ try {
   await click("oynat");
   await click("basa");
   assert.equal(await read("konum"), "1 / 8");
-  await byId("ornek").selectOption("-1,1,10");
-  await check("negatif");
-  await seek(2/5);
-  assert.match(await read("neden"), /0²/);
-  await byId("ornek").selectOption("2,3,100000000000");
+  await byId("ornek").selectOption("1,47,100000000");
   await demo(2);
   await seek(1);
-  await check("buyuk-kare");
-  await demo(3);
-  await page.waitForFunction(() => document.querySelector("#ozet").innerText.includes("tahmin"));
+  assert.match(await read("yaris"),/Tahmini/);
+  assert.match(await read("yaris"),/9.947.880/);
+  assert.match(await read("yaris"),/LMM/);
+  assert.equal(await page.locator("#yaris article").count(),4);
+  assert.equal((await read("yaris")).match(/Uygulanamadı/g)?.length,2);
+  assert.match(await read("yaris"),/13 çözüm/);
+  assert.equal(await page.locator("#yaris progress:visible").count(),2);
   await check("tahmin");
   await page.setViewportSize({width:320,height:568});
   for (const [a,d,n] of [[0,0,1],[2,4,100],[-10000,1,25],[10000,-1,100000000000],
@@ -152,14 +145,19 @@ try {
     await fill("N",n);
     await page.locator("#form button").click();
     await page.waitForFunction(() => document.querySelector("#adet").textContent);
+    await click("yontemler");
+    assert.ok((await read("gerekce")).length>10);
+    if(d===47) assert.match(await read("gerekce"),/14 kök/);
+    if(d===8) assert.match(await read("gerekce"),/16 = 4²/);
+    await click("sonuclar");
     await check("form-" + a + "-" + d);
     await click("kesfet");
-    assert.match(await read("parametre"), /100.000.000.000/);
+    assert.match(await read("parametre"), /100.000.000/);
   }
   for (const option of await page.locator("#ornek option").all()) {
     const value = await option.getAttribute("value");
     await byId("ornek").selectOption(value);
-    for (const no of [1,2,3]) {
+    for (const no of [1,2]) {
       await demo(no);
       await seek(1);
       await check("ozel-" + no + "-" + value);
@@ -168,11 +166,11 @@ try {
   await byId("ornek").selectOption("2,3,1000");
   await waitReady();
   await page.evaluate(() => {
-    for (let i=0;i<15;i++) document.querySelectorAll("[data-demo]")[i%3].click();
+    for (let i=0;i<16;i++) document.querySelectorAll("[data-demo]")[i%2].click();
   });
   await waitReady();
   await seek(1);
-  assert.match(await read("esitlik"), /2 çözüm/);
+  assert.match(await read("yaris"), /2 çözüm/);
   await click("don");
   for (const invalid of ["0", "-1", "1.2", "1,5", "1e9", "100000000001"]) {
     await fill("N", invalid);
@@ -204,6 +202,13 @@ try {
   await click("geri");
   await click("yardimAc");
   await click("kapat");
+  await fill("A",1);
+  await fill("d",47);
+  await fill("N",100000);
+  await page.locator("#form button").click();
+  await page.waitForFunction(() => document.querySelector("#yontem").textContent.includes("LMM"));
+  assert.match(await byId("gerekce").textContent(), /14 kök/);
+  assert.equal(await read("adet"), "(8)");
   console.log("Helium/Chromium", browser.version(), frames, "görünüm");
   assert.deepEqual(errors, []);
 } finally {

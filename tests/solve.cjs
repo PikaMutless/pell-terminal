@@ -11,7 +11,8 @@ const lines = readline.createInterface({ input: process.stdin });
 lines.on("line", line => {
   try {
     const start = performance.now();
-    const result = coz(...JSON.parse(line));
+    const args = JSON.parse(line);
+    const result = coz(...args);
     const elapsed = performance.now() - start;
     const pairs = Array.from({ length: result.adet }, (_, i) => {
       const [n, m] = satir(result, i);
@@ -19,7 +20,7 @@ lines.on("line", line => {
       if (!Number.isSafeInteger(Number(m))) throw Error("Kök sınır dışında");
       return [n, Number(m)];
     });
-    console.log(JSON.stringify({ pairs, elapsed, method: result.yontem }));
+    console.log(JSON.stringify({ pairs, elapsed, method: result.yontem, source: result.stats?.source }));
   } catch (error) {
     console.log(JSON.stringify({ error: error.message }));
   }
