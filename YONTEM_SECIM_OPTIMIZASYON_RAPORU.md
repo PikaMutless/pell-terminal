@@ -1,10 +1,10 @@
 # Yöntem seçimi optimizasyonu
 
-Kaynak commit `47a0fa3b521ef8e0dadf17f38db8e9a36cd8efbe`, motor SHA-256 `ce8f35ac38662a54e47007f75e598dedf7392106b6b76e0925cbd3699b03f046`. Yerel değişiklik kaydı True. Koşu `db7463bbdf3b` (full), tohum 22041230.
+Kaynak commit `47a0fa3b521ef8e0dadf17f38db8e9a36cd8efbe`, motor SHA-256 `ce8f35ac38662a54e47007f75e598dedf7392106b6b76e0925cbd3699b03f046`. Bu commit üzerinde yerel deney değişiklikleri vardı. Koşu `db7463bbdf3b` (full), tohum 22041230.
 
 Intel(R) Core(TM) Ultra 7 155U, x86_64, 12 fiziksel ve 14 mantıksal çekirdek, 16189440000 bayt RAM, Linux 7.3.11-arch1-2, CPython 3.14.10. Tek hesap işçisi. 2026-12-30T11:59:22+00:00 – 2026-12-30T12:02:52+00:00. Deney 2.102e+05 ms sürdü.
 
-355 girdi, 3796 yöntem kaydı, 21987 zaman grubu, 121513 zamanlanan çağrı. Durumlar {'OK': 3141, 'LIMIT': 655}.
+355 girdi, 3796 yöntem kaydı, 21987 zaman grubu, 121513 zamanlanan çağrı. 3.141 tam kontrol geçti, 655 deneme baştan kapsam dışıydı.
 
 Bir ısıtma ve dönüşümlü sırada yedi grup kullanıldı. Grup başına çağrı sayısı donanım profilinde sabit, diğerlerinde kısa çağrılar için 512'ye kadar çıkar. Her girdinin grup medyanı bir oy alır. Süreler ms. ±max(saat çözünürlüğü, 2 MAD) bantları çakışırsa üstünlük belirsizdir. Aynı cihaz üzerinde farklı zamanlardaki yük ve frekans değişimleri giderilemez. Aşamalar, sayaçlar, Python ayırıcı tepe belleği ve referans ayrı koşulardadır. Eşler yalnız tam denetlenmiş ve tamamlanmış ölçümlerdir. LIMIT önceden konmuş kapsam sınırıdır.
 
@@ -12,7 +12,7 @@ Bir ısıtma ve dönüşümlü sırada yedi grup kullanıldı. Grup başına ça
 ## Karar
 
 Kalibrasyon sonrası adaylar {'old': ['v1', 256, 5000, 100000], 'single': ['single', 1000, 0, 0], 'tree': ['tree', 1000, 1000, 2000000], 'cost': ['cost', 0, 3, 12], 'mixed': ['mixed', 32, 3, 12]}. Doğrulama ortalamaları (ms) old 5.458e-01, single 6.208e-01, tree 4.198e-01, cost 1.678e-01, mixed 1.672e-01.
-Kilitlenen aday **mixed**, kural ['mixed', 32, 3, 12]. Doğrulama için pass = True, low_ms = 2.870e-01, high_ms = 4.673e-01, d = 18, n = 89. Nihai test için pass = True, low_ms = 2.342e-01, high_ms = 4.418e-01, d = 17, n = 85. Python uygulama kapısı **True**.
+Kilitlenen aday **mixed**, kural ['mixed', 32, 3, 12]. Doğrulama için low_ms = 2.870e-01, high_ms = 4.673e-01, d = 18, n = 89. Nihai test için low_ms = 2.342e-01, high_ms = 4.418e-01, d = 17, n = 85. Python sürümü iki kabul koşulunu da sağladı.
 
 Nihai kümede 85 eş. Eski ve yeni girdi medyanlarının ortalaması sırasıyla 5.300e-01 ve 1.892e-01 ms. Kural değişimi yalnız iki kapı geçildiğinde önerilir.
 

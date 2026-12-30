@@ -19,3 +19,7 @@ Aynı örneği hesaplayıcıda göstermek için genel terimin yanındaki n alan�
 - **A = 1, d = 47, N = 100.000.000**. B = 9.947.880. İki klasik satır tarama sınırını açıklar. LMM 14 kök bulur ve 13 sonuç döndürür. Brute force tahmini yalnız üç örnek bloğuna dayanır. Örnek çözümlerini tüm aralığın sonuçlarıyla karşılaştırmayın.
 
 Hesaplayıcıya dönün. **Yöntem karşılaştırması** sekmesinde seçimin gerekçesini görün. [Yöntem raporunda](YONTEM_SECIM_RAPORU.md) aynı girdilerle eski ve yeni yolu karşılaştırabilirsiniz.
+
+## Sürüm 2 sonuçlarını anlatırken
+
+Önce [karar kuralını](YONTEM_SECIM_OPTIMIZASYON_RAPORU.md), ardından [aynı girdilerdeki sonuçları](KAPSAMLI_TEST_RAPORU.md) gösterin. 37.092 tam eşleşme yöntem kaydıdır. Farklı girdi sayısı 5.676'dır. En hızlı yolu seçme oranında yalnız eksiksiz ve ayırt edilebilir 1.844 girdi kullanıldı. 18 kısmi kontrol ve 16 zaman aşımı tam doğruluk paydasında yoktur.

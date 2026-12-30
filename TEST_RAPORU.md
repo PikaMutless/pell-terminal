@@ -208,3 +208,9 @@ Helium/Chromium 151.0.7922.71 ile çevrimdışı `file://` testinde Playwright, 
 Gerçek oynatma, duraklatma ve zaman çizelgesinde başa, ortaya ve sona geçişler üç örnekte de denendi. Her sayaç değerinin gerçek kayıtlarda bulunması garanti edilmediğinden ayrıca yalnız test sırasında 1.000 işlemlik bir kayıt kullanıldı. Bu kayıtta 9 → 10, 99 → 100, 999 → 1.000, %9,9 → %10,0, %99,9 → %100, durum metni ve bilimsel gösterimin üs değişimleri sınandı. Bu kayıt performans ölçümüne katılmadı.
 
 Çubuklar 16 px yüksekliğinde. Ortak saat ölçülen medyan sürelere göre ilerler. Doluluk, o ana kadar kaydedilen işlem sayısının ilgili yöntemin kendi toplamına oranıdır. Büyük örnekte brute force süresi tahmindir ve sayaç 90.000 örnek indisi kapsar. Kaynak sınırını aşan yöntemler tamamlanmış gibi gösterilmez.
+
+## Sürüm 2 deneyleri · 30 Aralık 2026
+
+Yukarıdaki performans tabloları önceki koşulara aittir. [Seçim optimizasyonu](YONTEM_SECIM_OPTIMIZASYON_RAPORU.md) ve [bir saatlik doğrulama](KAPSAMLI_TEST_RAPORU.md) güncel kaynakları, karar kapılarını, ölçüm sayısını ve dışarıda kalan denemeleri açıklar. Çalıştırma için [benchmark kılavuzunu](benchmark/HOW_TO_TEST.md) kullanın.
+
+Doğrulanan motor `dc60e89` sürümüdür. `python3 tests/judge.py --full` 27.788 bağımsız referans vakasını geçti. `python3 tests/hybrid.py` ve `python3 tests/benchmark_cross.py` geçti. İkinci betik 400 girdide 2.170 farklı çalıştırmayı kontrol etti. Python'da 21 matematik ve 6 deney paketi testi, Bun tip denetimi, klasik JS üretimi, statik derleme, JS testleri ve çevrimdışı Playwright denetimleri iki tur geçti. Helium 151.0.7922.71 her turda 59 görünüm açtı. Kontrol çubuğu ve ilerleme çubuklarında ölçülen azami değişim 0 CSS piksel oldu.
