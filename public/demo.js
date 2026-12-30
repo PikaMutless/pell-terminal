@@ -58,7 +58,10 @@ function yarisAnlat(){
       return;
     }
     const bitti=zaman>=yol.sure || adim===sonAdim;
-    const kayit=bitti?yol.kayitlar.at(-1):yol.kayitlar.findLast(k=>k.t<=zaman)||yol.kayitlar[0];
+    // Kısa aşamalar aynı saat değerine yuvarlansa da başa dönünce ilk kaydı göster.
+    const kayit = adim === 0 ? yol.kayitlar[0]
+      : bitti ? yol.kayitlar.at(-1)
+      : yol.kayitlar.findLast(k => k.t <= zaman) || yol.kayitlar[0];
     const etiket=yol.tahmini?"Tahmini · ":"";
     const tamamlanan = kayit.tamamlanan;
     const toplam = yol.toplamIs;
