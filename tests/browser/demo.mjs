@@ -32,6 +32,77 @@ async function seek(fraction) {
 }
 
 let frames = 0;
+async function geometry(label) {
+  const result = await page.evaluate(async () => {
+    const original = olcum, last = sonAdim, position = adim;
+    const bars = [...document.querySelectorAll("#yaris .iz:not([hidden])")];
+    const controls = document.querySelectorAll("#kumanda,#basa,#once,#oynat,#sonra,#adim,#hiz,#devam");
+    const elements = [...controls, ...bars];
+    const rects = () => elements.map(el => {
+      const {x,y,width,height} = el.getBoundingClientRect();
+      return [x,y,width,height];
+    });
+    git(0);
+    const initial = rects();
+    let delta = 0;
+    function measure() {
+      rects().forEach((rect,i) => rect.forEach((value,j) => {
+        delta = Math.max(delta, Math.abs(value - initial[i][j]));
+      }));
+      const first = bars[0].getBoundingClientRect();
+      for (const bar of bars) {
+        const {x,width,height} = bar.getBoundingClientRect();
+        if (height < 14 || height > 18 || x !== first.x || width !== first.width)
+          throw Error("Çubuk boyutları uyuşmuyor");
+      }
+      for (const el of document.querySelectorAll("#konum,#gecen,.sayac,.zaman,#oynat"))
+        if (el.scrollWidth > el.clientWidth + 1) throw Error("Taşma: " + el.textContent);
+    }
+    try {
+      const play = [alan("oynat").textContent];
+      oynat();
+      play.push(alan("oynat").textContent);
+      measure();
+      await new Promise(resolve => setTimeout(resolve, 120));
+      measure();
+      dur();
+      for (const step of [0,1,15,150,299,300]) {
+        git(step);
+        measure();
+      }
+      // Yalnızca görünüm testi. Gerçek kayıtlarda her basamak geçişi bulunmayabilir.
+      const steps = [0,9,10,99,100,999,1000];
+      sonAdim = 1000;
+      const enUzun = 10.123;
+      const kayitlar = steps.map(n => ({
+        t: enUzun * n / sonAdim, tamamlanan:n, adet:n, asama:"Test"
+      }));
+      olcum = {enUzun, yollar: original.yollar.map(y => ({
+        ...y, sure:enUzun, toplamIs:1000, adim:0.001, kayitlar
+      }))};
+      const frames = steps.map(n => {
+        git(n);
+        measure();
+        const read = selector => document.querySelector("#yaris " + selector).textContent;
+        return [read(".sayac").split(" ")[0], read(".yuzde"), read(".asama"), alan("gecen").textContent];
+      });
+      return {delta,frames,play};
+    } finally {
+      olcum = original;
+      sonAdim = last;
+      git(position);
+    }
+  });
+  assert.deepEqual(result.play, ["Başlat","Duraklat"]);
+  assert.deepEqual(result.frames.map(f=>f[0]), ["0","9","10","99","100","999","1.000"]);
+  assert.deepEqual(result.frames.slice(3).map(f=>f[1]), ["%9,9","%10,0","%99,9","%100"]);
+  assert.deepEqual(result.frames.slice(-2).map(f=>f[2]), ["İşlem devam ediyor","Tamamlandı"]);
+  assert.match(result.frames[1][3], /10⁻²/);
+  assert.match(result.frames.at(-1)[3], /10¹/);
+  console.log(label, "maksimum değişim", result.delta, "CSS px");
+  assert.ok(result.delta <= 0.5);
+}
+
 async function check(name, capture = true) {
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
   const issues = await page.evaluate(() => {
@@ -86,6 +157,7 @@ try {
       }
       if (n === 1) assert.match(await read("neden"), /10²/);
       if (n === 2) {
+        await geometry(width);
         assert.equal(await page.locator("#yaris article").count(),4);
         assert.match(await read("yaris"), /2 çözüm/);
         assert.match(await read("yonerge"), /B = 2 ≤ 256/);
@@ -104,8 +176,8 @@ try {
   assert.equal(await byId("adim").inputValue(),"2");
   await page.keyboard.press("ArrowLeft");
   assert.equal(await byId("adim").inputValue(),"1");
-  const bars = () => page.locator("#yaris progress:visible").evaluateAll(items =>
-    items.map(el=>({width:el.getBoundingClientRect().width, max:el.max, value:el.value})));
+  const bars = () => page.locator("#yaris .iz:visible").evaluateAll(items =>
+    items.map(el=>({width:el.getBoundingClientRect().width, max:Number(el.ariaValueMax), value:Number(el.ariaValueNow)})));
   await seek(0);
   const startBars = await bars();
   assert.deepEqual(startBars.map(b=>b.max),[1000,10,8,6]);
@@ -115,7 +187,7 @@ try {
   assert.deepEqual(midBars.map(b=>b.width),startBars.map(b=>b.width));
   assert.doesNotMatch(await read("yaris"),/Toplam iş belirsiz/);
   for (const row of await page.locator("#yaris article").all()) {
-    const [value,max] = await row.locator("progress").evaluate(el=>[el.value,el.max]);
+    const [value,max] = await row.locator(".iz").evaluate(el=>[Number(el.ariaValueNow),Number(el.ariaValueMax)]);
     assert.ok((await row.innerText()).includes(value.toLocaleString("tr-TR")+" / "+max.toLocaleString("tr-TR")+" işlem"));
     if ((await row.innerText()).includes("%100")) assert.equal(value,max);
   }
@@ -125,16 +197,18 @@ try {
   const finishedBars=await bars();
   assert.deepEqual(finishedBars.map(b=>b.width),startBars.map(b=>b.width));
   assert.ok(finishedBars.every(b=>b.value===b.max));
-  assert.deepEqual((await page.locator("#yaris small").allTextContents()).map(s=>s.split("toplam ")[1]),totals.map(s=>s.split("toplam ")[1]));
+  assert.deepEqual((await page.locator("#yaris small").allTextContents()).map(s=>s.split(" / ")[1]),totals.map(s=>s.split(" / ")[1]));
   await click("buyut");
   await page.waitForFunction(() => !!document.fullscreenElement);
   await check("tam-ekran");
+  await geometry("tam-ekran");
   await click("buyut");
   await page.waitForFunction(() => !document.fullscreenElement);
   await byId("ornek").selectOption("4,3,100000");
   await waitReady();
   assert.match(await read("yonerge"), /3 aile/);
   await check("aile");
+  await geometry("üç aile");
   await byId("ornek").selectOption("2,3,1000");
   await demo(1);
   await byId("hiz").selectOption("4");
@@ -149,10 +223,11 @@ try {
   assert.match(await read("yaris"),/Tahmini/);
   assert.match(await read("yaris"),/9.947.880/);
   assert.match(await read("yaris"),/LMM/);
+  await geometry("LMM");
   assert.equal(await page.locator("#yaris article").count(),4);
   assert.equal((await read("yaris")).match(/Uygulanamadı/g)?.length,2);
   assert.match(await read("yaris"),/13 çözüm/);
-  assert.equal(await page.locator("#yaris progress:visible").count(),2);
+  assert.equal(await page.locator("#yaris .iz:visible").count(),2);
   assert.deepEqual((await bars()).map(b=>[b.value,b.max]),[[90000,90000],[253,253]]);
   await check("tahmin");
   await page.setViewportSize({width:320,height:568});

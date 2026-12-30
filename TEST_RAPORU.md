@@ -193,3 +193,18 @@ Yeniden üretmek için depo kökünde `python3 python/rapor.py` çalıştırın.
 ## İki bölümlü arayüz ve yöntem karşılaştırması
 
 Önceki ölçümler kendi dönemlerine aittir. [Yöntem seçim raporu](YONTEM_SECIM_RAPORU.md) güncel JS medyanlarını ve yol kimliklerini verir. `tests/regression/routes.cjs` biçimi, çözünürlük altı süreleri, karar ve gerekçe verilerini, dört yolun izlerini ve referans çiftlerini denetler. `tests/browser/demo.mjs` üç seçenek, iki bölüm, ileri/geri, hız, karşılaştırma, tahmin, çevrimdışı Worker, hesaplayıcı, yoğun çıktı ve geçersiz girişleri Helium'da kontrol eder. B > 100.000 olan üçüncü örnekte filtre ve atlama süreleri ölçülmez. Önceki üç bölümlü görsel test sayıları bu yapıyla karşılaştırılmamalıdır.
+
+## Karşılaştırma paneli · 30 Aralık 2026
+
+Helium/Chromium 151.0.7922.71 ile çevrimdışı `file://` testinde Playwright, kontrol panelinin, düğmelerin, kaydırıcının, hız seçicinin ve çubukların dış sınırlarını `getBoundingClientRect()` ile ölçtü. Her ekran boyutunda başlangıca göre x, y, genişlik ve yükseklik farklarının en büyüğü **0 CSS piksel** oldu. Kabul sınırı 0,5 CSS pikseldi.
+
+| Görünüm | En büyük fark (CSS px) |
+|---|---:|
+| Mobil 320×568 ve 390×844 | 0 |
+| Tablet 768×1024 | 0 |
+| Projektör 1024×768 ve aynı boyutta tam ekran | 0 |
+| Masaüstü 1366×768, 1920×1080 ve 3840×2160 | 0 |
+
+Gerçek oynatma, duraklatma ve zaman çizelgesinde başa, ortaya ve sona geçişler üç örnekte de denendi. Her sayaç değerinin gerçek kayıtlarda bulunması garanti edilmediğinden ayrıca yalnız test sırasında 1.000 işlemlik bir kayıt kullanıldı. Bu kayıtta 9 → 10, 99 → 100, 999 → 1.000, %9,9 → %10,0, %99,9 → %100, durum metni ve bilimsel gösterimin üs değişimleri sınandı. Bu kayıt performans ölçümüne katılmadı.
+
+Çubuklar 16 px yüksekliğinde. Ortak saat ölçülen medyan sürelere göre ilerler. Doluluk, o ana kadar kaydedilen işlem sayısının ilgili yöntemin kendi toplamına oranıdır. Büyük örnekte brute force süresi tahmindir ve sayaç 90.000 örnek indisi kapsar. Kaynak sınırını aşan yöntemler tamamlanmış gibi gösterilmez.

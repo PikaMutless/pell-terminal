@@ -38,44 +38,60 @@ function kareAnlat() {
   acikla(esitlik, neden, ozet);
 }
 
-function yarisAnlat(){
-  const zaman=olcum.enUzun*adim/sonAdim;
-  const liste=alan("yaris");
-  if(!liste.children.length){
-    for(const yol of olcum.yollar){
-      const sat=document.createElement("article");
-      sat.innerHTML="<strong></strong><span></span><progress max='100'></progress><small></small>";
-      sat.children[0].textContent=(yol.mod==="auto"?"Adaptif · ":"")+yol.ad;
-      sat.title=yol.neden||yol.engel;
-      liste.append(sat);
+function saatYaz(ms, hassasiyet) {
+  if (ms === 0) return "Başlangıç";
+  if (ms < hassasiyet) return "< " + sureYaz(hassasiyet);
+  return sureYaz(ms, hassasiyet);
+}
+
+function yarisKur() {
+  const liste = alan("yaris");
+  for (const yol of olcum.yollar) {
+    const satir = alan("yarisSatiri").content.firstElementChild.cloneNode(true);
+    satir.dataset.mod = yol.mod;
+    const ad = yol.mod === "filter" ? "Klasik Pell + modüler filtreleme" : yol.ad;
+    satir.querySelector(".ad").textContent = ad + (yol.tahmini ? " (Tahmini)" : "");
+    satir.title = yol.neden || yol.engel;
+    const iz = satir.querySelector(".iz");
+    if (yol.engel) {
+      satir.classList.add("engelli");
+      iz.hidden = true;
+      satir.querySelector(".asama").textContent = "Uygulanamadı · " + yol.engel;
+    } else {
+      iz.setAttribute("aria-label", ad);
+      iz.setAttribute("aria-valuemax", yol.toplamIs);
     }
+    liste.append(satir);
   }
-  olcum.yollar.forEach((yol,i)=>{
-    const [,durum,cubuk,bilgi]=liste.children[i].children;
-    if(yol.engel){
-      cubuk.hidden=true;
-      durum.textContent="Uygulanamadı · "+yol.engel;
-      return;
-    }
-    const bitti=zaman>=yol.sure || adim===sonAdim;
-    // Kısa aşamalar aynı saat değerine yuvarlansa da başa dönünce ilk kaydı göster.
+}
+
+function yarisAnlat() {
+  const zaman = olcum.enUzun * adim / sonAdim;
+  const simdi = saatYaz(zaman);
+  alan("gecen").textContent = simdi;
+  alan("konum").textContent = simdi + " / " + sureYaz(olcum.enUzun);
+  olcum.yollar.forEach((yol, i) => {
+    if (yol.engel) return;
+    const satir = alan("yaris").children[i];
+    const bitti = adim === sonAdim || zaman >= yol.sure;
     const kayit = adim === 0 ? yol.kayitlar[0]
       : bitti ? yol.kayitlar.at(-1)
-      : yol.kayitlar.findLast(k => k.t <= zaman) || yol.kayitlar[0];
-    const etiket=yol.tahmini?"Tahmini · ":"";
-    const tamamlanan = kayit.tamamlanan;
-    const toplam = yol.toplamIs;
-    const yuzde = Math.floor(100 * tamamlanan / toplam);
-    cubuk.max = toplam;
-    cubuk.value = tamamlanan;
-    cubuk.setAttribute("aria-label", yol.ad + " · işlem ilerlemesi");
-    const sayac = sayi(tamamlanan) + " / " + sayi(toplam) + " işlem";
-    cubuk.setAttribute("aria-valuetext", sayac + " · %" + yuzde);
-    const ornek = yol.tahmini ? "Örnekte " : "";
-    durum.textContent = ornek + sayac + " · %" + yuzde + " · " + sayi(kayit.adet) + " çözüm · " + kayit.asama;
-    bilgi.textContent=yol.baslangic+(bitti&&yol.ozet?" · "+yol.ozet:"")+" · "+etiket+"Geçen "+sureYaz(Math.min(zaman,yol.sure),yol.adim)+" / toplam "+sureYaz(yol.sure,yol.adim);
+      : yol.kayitlar.findLast(k => k.t <= zaman);
+    const oran = kayit.tamamlanan / yol.toplamIs;
+    const yuzde = oran === 1 ? "%100" : "%" + (Math.floor(kayit.tamamlanan * 1000 / yol.toplamIs) / 10).toFixed(1).replace(".", ",");
+    const iz = satir.querySelector(".iz");
+    iz.firstElementChild.style.transform = "scaleX(" + oran + ")";
+    iz.setAttribute("aria-valuenow", kayit.tamamlanan);
+    iz.setAttribute("aria-valuetext", yuzde);
+    satir.querySelector(".yuzde").textContent = yuzde;
+    satir.querySelector(".asama").textContent = bitti ? "Tamamlandı" : "İşlem devam ediyor";
+    const sayac = satir.querySelector(".sayac");
+    sayac.title = kayit.asama;
+    sayac.textContent = sayi(kayit.tamamlanan) + " / " + sayi(yol.toplamIs) +
+      " işlem · " + sayi(kayit.adet) + " çözüm";
+    satir.querySelector(".zaman").textContent =
+      saatYaz(Math.min(zaman, yol.sure), yol.adim) + " / " + sureYaz(yol.sure, yol.adim);
   });
-  alan("konum").textContent=(olcum.tahmini?"Tahmini · ":"")+(adim===0?"Başlangıç":sureYaz(zaman));
 }
 
 function goster() {
@@ -83,9 +99,9 @@ function goster() {
   alan("grafik").hidden = konu!==1;
   alan("kumanda").hidden = sonAdim === 0;
   alan("adim").max = sonAdim;
-  if(!zamanlayici) alan("oynat").textContent=adim===sonAdim?"Yeniden başlat":"Başlat";
+  if(!zamanlayici) alan("oynat").textContent=adim===sonAdim?"Tekrar":"Başlat";
   alan("adim").value = adim;
-  alan("konum").textContent = (adim + 1) + " / " + (sonAdim + 1);
+  if (konu === 1) alan("konum").textContent = (adim + 1) + " / " + (sonAdim + 1);
   alan("once").disabled = adim === 0;
   alan("sonra").disabled = adim === sonAdim;
   if (konu === 1) kareAnlat();
@@ -95,7 +111,7 @@ function goster() {
 function dur() {
   clearInterval(zamanlayici);
   zamanlayici = null;
-  alan("oynat").textContent = adim===sonAdim?"Yeniden başlat":"Başlat";
+  alan("oynat").textContent = adim===sonAdim?"Tekrar":"Başlat";
 }
 
 function git(i) {
@@ -132,6 +148,8 @@ function baslaDemo(no) {
   alan("soru").textContent = sorular[konu];
   alan("yaris").replaceChildren();
   alan("yaris").hidden=konu===1;
+  alan("saat").hidden=true;
+  alan("kumanda").classList.toggle("karsilastir", konu===2);
   alan("adim").setAttribute("aria-label",konu===1?"Kare adımı":"Ortak ölçüm zamanı");
   alan("sahne").hidden=konu!==1;
   alan("devam").textContent = konu===1?"Algoritmaları karşılaştır →":"Kare oluşumuna dön";
@@ -156,8 +174,11 @@ function baslaDemo(no) {
     olcum=data;
     olcum.enUzun=Math.max(...data.yollar.map(y=>y.sure||0));
     sonAdim=300;
+    yarisKur();
+    alan("saat").hidden=false;
+    alan("saat").firstChild.textContent=data.tahmini?"Ortak geçen süre (Tahmini) ":"Ortak geçen süre ";
     const hibrit=data.yollar[3];
-    alan("yonerge").textContent=hibrit.neden+" "+(data.tahmini?"Brute force süresi tahmini, sayaçlar 90.000 örnek indise ait. ":"Tüm çiftler eşleşti. ")+"Her çubuk kendi işlem sayısını gösterir. Ortak saat ayrı ölçülen medyan sürelere göre ilerler.";
+    alan("yonerge").textContent=hibrit.neden+" "+(data.tahmini?"Brute force süresi tahmini, sayaçlar 90.000 örnek indise ait. ":"Tüm çiftler eşleşti. ")+"Çubuklar tamamlanan işlem oranını gösterir.";
     is.terminate();
     goster();
   };

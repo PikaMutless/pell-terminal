@@ -18,6 +18,17 @@
   <p role="alert" id="uyari"></p>
   <h2 id="soru"></h2>
   <p id="yonerge"></p>
+  <div id="saat" hidden>Ortak geçen süre <strong id="gecen"></strong></div>
+  <template id="yarisSatiri">
+    <article>
+      <strong class="ad"></strong>
+      <b class="yuzde"></b>
+      <div class="iz" role="progressbar" aria-valuemin="0"><div></div></div>
+      <span class="asama"></span>
+      <span class="sayac"></span>
+      <small class="zaman"></small>
+    </article>
+  </template>
   <section id="yaris" aria-label="Ortak zaman ekseni" hidden></section>
   <div id="sahne">
     <div id="grafik">
@@ -38,7 +49,7 @@
       <button id="oynat" class="mavi">Başlat</button>
       <button id="sonra" aria-label="Sonraki adım">→</button>
       <select id="hiz" aria-label="Oynatma hızı">
-        <option value="0.5">0,5×</option><option value="1" selected>1×</option>
+        <option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option>
         <option value="2">2×</option><option value="4">4×</option>
       </select>
       <button class="metin" id="devam"></button>
