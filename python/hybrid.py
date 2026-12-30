@@ -41,8 +41,9 @@ def pqa(D, z, M, stats, limit):
             return G1,B1
 
 
-def starts(D,q,B,end,unit,negative,mul,stats,limit):
-    R = abs(q)//gcd(2,q)
+def starts(D,q,B,end,unit,negative,mul,stats,limit, *, reduce=True):
+    # reduce=False yalnızca karşılaştırmalı deney içindir.
+    R = abs(q)//gcd(2,q) if reduce else abs(q)
     u,v = unit
     points = {(abs(q),0)}
     for h in range(2,R+1):

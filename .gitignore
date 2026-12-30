@@ -8,3 +8,7 @@ tests/visual/output/
 .env*
 .dev.vars*
 .DS_Store
+/benchmark/results/*
+!/benchmark/results/.gitkeep
+/benchmark/engine/
+/Pell_Terminal_Benchmark.zip

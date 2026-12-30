@@ -102,3 +102,22 @@ function* chebFamily(x:bigint,y:bigint,u:bigint,v:bigint,D:bigint,q:bigint,end:b
     ;[m,k]=[k,2n*u*k-m]
   }
 }
+
+// Sürüm 1 eski karşılaştırma kuralıdır. Sürüm 2'nin katsayıları Python
+// kalibrasyonunda kilitlendi. Tarayıcıdaki eşleştirilmiş deney ayrıca yapılır.
+function kaynakSec(B:bigint,Q:bigint,N:number,version=2) {
+  if (version===1) {
+    if (B>100000n && Q>5000n && N<=100000)
+      return {source:"squarefree",reason:"B > 100000, |q| > 5000, N ≤ 100000"}
+    return B<=256n ? {source:"scan",reason:"B ≤ 256"} : {source:"lmm",reason:"B > 256"}
+  }
+  if (version!==2) throw Error("Seçim sürümü")
+  const small=32n, weight=3n, direct=12n
+  if (B<=small) return {source:"scan",reason:"B ≤ "+small,small}
+  const R=Q%2n ? Q : Q/2n
+  const scan=B<=100000n && B<=weight*R
+  const cost=scan ? B : weight*R
+  const bound=direct*tamKok(BigInt(N))
+  const source=cost>bound ? "squarefree" : scan ? "scan" : "lmm"
+  return {source,reason:cost+(cost>bound?" > ":" ≤ ")+bound,R,weight,cost,bound,direct}
+}

@@ -158,10 +158,12 @@ function cozumYolu(A,d,N,iz,options,karar) {
     }
     if (!options.legacy && !options.classic) {
       const auto = !options.source || options.source === "auto";
-      const source = auto ? (sinir <= 256n ? "scan" : "lmm") : options.source;
+      const decision = auto ? kaynakSec(sinir,mutlakQ,N,options.version) : {source:options.source,reason:"forced"};
+      const source = decision.source;
+      karar.decision=decision;
       const generator = options.generator ?? "cheb";
       const stats = { source, generator, B:sinir, H:0, roots:0, steps:0, scanned:0,
-        reason:auto ? (source==="scan" ? "B ≤ 256" : "B > 256") : "forced" };
+        reason:decision.reason };
       const aileler = [];
       function direct(reason) {
         karar.tip=reason==="PQa bütçesi"?"budget":"cost";
@@ -172,8 +174,8 @@ function cozumYolu(A,d,N,iz,options,karar) {
         if (iz) Object.assign(iz,{sinir,stats});
         return {...result,stats};
       }
-      if (auto && sinir>100000n && mutlakQ>5000n && N<=100000) {
-        return direct("B > 100000, |q| > 5000, N ≤ 100000");
+      if (source==="squarefree") {
+        return direct(decision.reason);
       }
       if (source === "scan") {
         if (sinir > 100000n) throw Error("Tarama sınırı");
@@ -369,4 +371,22 @@ function* chebFamily(x, y, u, v, D, q, end, phase) {
     [n, j] = [j, 2n * u * j - n + C];
     [m, k] = [k, 2n * u * k - m];
   }
+}
+function kaynakSec(B, Q, N, version = 2) {
+  if (version === 1) {
+    if (B > 100000n && Q > 5000n && N <= 1e5)
+      return { source: "squarefree", reason: "B > 100000, |q| > 5000, N ≤ 100000" };
+    return B <= 256n ? { source: "scan", reason: "B ≤ 256" } : { source: "lmm", reason: "B > 256" };
+  }
+  if (version !== 2)
+    throw Error("Seçim sürümü");
+  const small = 32n, weight = 3n, direct = 12n;
+  if (B <= small)
+    return { source: "scan", reason: "B ≤ " + small, small };
+  const R = Q % 2n ? Q : Q / 2n;
+  const scan = B <= 100000n && B <= weight * R;
+  const cost = scan ? B : weight * R;
+  const bound = direct * tamKok(BigInt(N));
+  const source = cost > bound ? "squarefree" : scan ? "scan" : "lmm";
+  return { source, reason: cost + (cost > bound ? " > " : " ≤ ") + bound, R, weight, cost, bound, direct };
 }

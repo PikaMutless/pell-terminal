@@ -138,6 +138,6 @@ Cloudflare Pages, GitHub'daki `main` dalına gönderilen değişikliklerde `npm 
 ## Hybrid
 
 Web otomatik olarak hybrid çalıştırır. Python'da `python3 python/pell.py 1 47 100000 --method hybrid` kullanın.
-Özel durumlar önce çözülür. B ≤ 256 ise çift y taranır. B > 100000, |q| > 5000 ve N ≤ 100000 birlikte sağlanırsa karesiz bölenler doğrudan indis üretir. Diğer durumlarda LMM 3 seçilir. Otomatik modda 200000 PQa adımı yetmezse kısmi liste atılır ve karesiz bölenler denenir. Pell ailelerinde Chebyshev 1 kullanılır. Eşikler geçicidir. [Ölçümler](TEST_RAPORU.md) ve [türetim](KODU_OKU.md) ayrıntıları açıklar.
+Özel durumlar önce çözülür. B ≤ 32 ise çift y taranır. Aksi halde R = |q|/gcd(2,q) için B ≤ 3R ve B ≤ 100000 olduğunda tarama, diğer durumlarda LMM 3 planlanır. Bu planın tahmini maliyeti (tarama için B, LMM için 3R) 12⌊√N⌋ değerini aşarsa karesiz bölenler doğrudan indis üretir. Otomatik modda 200000 PQa adımı yetmezse kısmi liste atılır ve karesiz bölenler denenir. Pell ailelerinde Chebyshev 1 kullanılır. Bu deneysel katsayılar sürüm 2 içindir. Karşılaştırma için Python’da rule=selection.V1 ve JS’de version: 1 kullanılabilir. [Ölçümler](TEST_RAPORU.md) ve [türetim](KODU_OKU.md) ayrıntıları açıklar.
 
 Bun 1.5.0 ile `bun install --frozen-lockfile`, `bun run typecheck`, `bun run generate`, `bun run test`, `python3 tests/hybrid.py` ve `bun run build` çalıştırın. generate, pell-base.js ile hybrid.ts dosyalarını tek klasik public/pell.js kaynağına dönüştürür. Bu dosyayı elle düzenlemeyin. İşçi aynı fonksiyonları Blob'a ekler.

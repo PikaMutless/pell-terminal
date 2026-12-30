@@ -2,15 +2,15 @@
 
 import argparse
 if __package__:
-    from . import hybrid
+    from . import hybrid, selection
 else:
-    import hybrid
+    import hybrid, selection
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from math import isqrt
 
 Nokta = tuple[int, int]
-BASLANGIC_SINIRI = 100_000
+BASLANGIC_SINIRI = selection.SCAN_LIMIT
 N_SINIR = 100_000_000_000
 SAYFA = 12
 
@@ -223,17 +223,18 @@ def ara(A: int, d: int, N: int, method: str = "jump", **options) -> tuple[str, S
             stats = options.get("stats", {})
             source = options.get("source","auto")
             auto = source == "auto"
+            reason = "forced"
             if auto:
-                source = "scan" if sinir <= 256 else "lmm"
+                source, reason = selection.choose(sinir, q, N, options.get("rule", selection.ACTIVE))
             stats.update(B=sinir, scanned=0, H=0, roots=0, steps=0, source=source, candidates=0,
-                         reason="B <= 256" if auto and source=="scan" else "B > 256" if auto else "forced")
+                         reason=reason)
             def direct(reason):
                 stats.update(source="squarefree",reason=reason)
                 stats["candidates"] = sum(isqrt(N//s) for s in karesiz_bolenler(abs(2*q)))
                 return "Karesiz bölenler", karesiz_tara(A,d,N,q)
 
-            if auto and sinir>100000 and abs(q)>5000 and N<=100000:
-                return direct("B > 100000, |q| > 5000, N ≤ 100000")
+            if source == "squarefree":
+                return direct(reason)
             if source=="scan":
                 if sinir > BASLANGIC_SINIRI:
                     raise ValueError("Tarama sınırı")
@@ -242,7 +243,8 @@ def ara(A: int, d: int, N: int, method: str = "jump", **options) -> tuple[str, S
             elif source=="lmm":
                 try:
                     seeds = hybrid.starts(D,q,sinir,x_son,temel,units[0] if units else None,
-                                          ilerle,stats,options.get("limit",200000))
+                                          ilerle,stats,options.get("limit",selection.PQA_LIMIT),
+                                          reduce=options.get("reduce", True))
                 except hybrid.BudgetExceeded:
                     if not auto:
                         raise

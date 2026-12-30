@@ -141,7 +141,7 @@ try {
   await fill("n", 8);
   await check("hesaplayici");
   await click("yontemler");
-  assert.match(await read("gerekce"),/B = 2 ≤ 256/);
+  assert.match(await read("gerekce"),/B = 2 ≤ 32/);
   assert.match(await read("sure"),/× 10.* ms|çözünürlüğünün altında/);
   await click("sonuclar");
   await click("kesfet");
@@ -160,7 +160,7 @@ try {
         await geometry(width);
         assert.equal(await page.locator("#yaris article").count(),4);
         assert.match(await read("yaris"), /2 çözüm/);
-        assert.match(await read("yonerge"), /B = 2 ≤ 256/);
+        assert.match(await read("yonerge"), /B = 2 ≤ 32/);
       }
       if (width === 1024) {
         const box = await byId("oynat").boundingBox();

@@ -6,8 +6,8 @@
 | Azalan dizi | Önceki dallar geçildi, d < 0 | O(L) | Negatif kuyruğu eler, ilk L toplamı sınar |
 | Negatif toplamlar | d > 0, X < ∣q∣ | O(1) | Sonuç doğrudan boş |
 | Çarpan çiftleri | D = t² | O(∣q∣) | Sonlu çarpan denemeleri, yalnız kare D |
-| Çift y taraması | Otomatik B ≤ 256 | O(B) | Kök hazırlığı az, büyük B pahalı |
-| LMM 3 | B > 256 ve doğrudan yol seçilmedi | O(R + H + P + W) | Büyük B’yi taramaz, kök ve büyük sayı maliyeti var |
+| Çift y taraması | B ≤ 32 veya maliyet seçimi | O(B) | Kök hazırlığı az, büyük B pahalı |
+| LMM 3 | B > 32 ve maliyet seçimi | O(R + H + P + W) | Büyük B’yi taramaz, kök ve büyük sayı maliyeti var |
 | Karesiz bölenler | Maliyet kuralı, PQa bütçesi veya eski sınır | O(∣q∣ + K) | Tam yedek, N ile büyür |
 | Klasik Pell + modüler filtre | Yarış, B ≤ 100.000 | O(B + F) | Her noktayı gösterir, uygunsuzları da üretir |
 | Pell + modüler atlama | Yarış, B ≤ 100.000 | O(B + a + J) | İki fazı sınar, tek uygun fazda sıçrar |
@@ -26,44 +26,47 @@ Web için sıralama `pell-base.js` içindeki `coz → cozumYolu` fonksiyonların
 4. D kare ise çarpan çiftleri.
 5. Kalan dalda u² − Dv² = 1 temel birimi ve B = min(v∣q∣, ⌊√(4Sₙ)⌋ + 1) hesaplanır. Burada karekökün içindeki toplam N’inci toplamdır.
    - Yarışta zorlanan klasik filtre ve atlama için B > 100.000 ise o satırı durdur. Eski legacy kipinde aynı eşik karesiz bölenlere götürür.
-   - Adaptif yolda önce B ≤ 256 ise tarama, diğer durumlarda LMM planlanır. B > 100.000 **ve** ∣q∣ > 5.000 **ve** N ≤ 100.000 ise başlangıç üretmeden karesiz bölenlere dön.
+   - Adaptif sürüm 2 önce B ≤ 32 ise tarama yapar. Diğer durumlarda R = ∣q∣/gcd(2,q) hesaplanır. B ≤ 100.000 ve B ≤ 3R ise tarama (maliyet B), aksi halde LMM (maliyet 3R) planlanır. Maliyet > 12⌊√N⌋ ise başlangıç üretmeden karesiz bölenlere dönülür. Sürüm 1 deney seçeneği B ≤ 256 tarama, B > 100.000 ve ∣q∣ > 5.000 ve N ≤ 100.000 karesiz kuralını korur.
    - Çift y taramasını ya da LMM’yi çalıştır. Bir sonraki PQa adımı 200.000 bütçesini aşacaksa otomatik kipte eksik aileleri at ve karesiz bölenlerle baştan çöz. Zorlanmış LMM hatayı bildirir.
    - Her aileye modüler atlama uygula. Varsayılan üretici Chebyshev, deney seçeneği doğrudan Pell çarpımıdır. Son çiftleri doğrula ve sırala.
 
-Sıfır, işaret, kare ve norm koşulları matematikseldir. 256, 5.000 ve 100.000 maliyet eşikleri geçici yazılım tercihleridir. Tarama üst sınırı ile PQa bütçesi kaynak korumasıdır. Tek bir makinedeki ölçüm bu sabitleri evrensel olarak en iyi yapmaz. Web ve Python hybrid aynı karar sırasını kullanır. Python komut satırında varsayılan jump korunur. Python brute özel yoğun dizilerde belleği sınırlamak için sonuçları aritmetik temsille karşılaştırır.
+Sıfır, işaret, kare ve norm koşulları matematikseldir. 32, 3 ve 12 deneysel katsayılardır. Tarama üst sınırı ile PQa bütçesi kaynak korumasıdır. Tek bir makinedeki ölçüm bu sabitleri evrensel olarak en iyi yapmaz. Web ve Python hybrid aynı karar sırasını kullanır. Python komut satırında varsayılan jump korunur. Python brute özel yoğun dizilerde belleği sınırlamak için sonuçları aritmetik temsille karşılaştırır.
 
 ## Doğrulanan seçimler ve ekrandaki gerekçeler
 
-Her satırda A, d, N sırasıyla verilmiştir. Kimliğin iki nokta sonrasındaki kısmı üretici seçeneğidir. default yalnızca üretici seçeneğinin atlandığını gösterir. filter, jump, legacyLimit, pair ve küçük B’de LMM satırları deney kipleridir. budget örneğinde sınır test için sıfıra indirilmiştir. Tabloda aynı girdide zorlanmış ve otomatik yollar birlikte bulunur.
+Ölçümler sürüm 2 ile yenilendi. (1,9999,100001) LMM satırı version=1 karşılaştırmasıdır. Her satırda A, d, N sırasıyla verilmiştir. Kimliğin iki nokta sonrasındaki kısmı üretici seçeneğidir. default yalnızca üretici seçeneğinin atlandığını gösterir. filter, jump, legacyLimit, pair ve küçük B’de LMM satırları deney kipleridir. budget örneğinde sınır test için sıfıra indirilmiştir. Tabloda aynı girdide zorlanmış ve otomatik yollar birlikte bulunur.
 
 | Karar | Gerçek yol | A, d, N | Çift | Medyan | Kısa açıklama |
 |---|---|---|---:|---:|---|
-| constant:default | Kapalı form | 9, 0, 100 | 10 | 2,99 × 10⁻³ ms | d = 0 olduğu için Sₙ = 9n eşitliği doğrudan çözüldü. |
-| square:default | Kapalı form | 1, 2, 100 | 100 | 3,403 × 10⁻³ ms | q = 0 olduğu için Sₙ = 1n² eşitliği doğrudan çözüldü. |
-| decreasing:default | Azalan dizi | 4, -1, 100 | 5 | 3,858 × 10⁻² ms | d = -1 olduğundan pozitif indislerde yalnız ilk 9 toplamın kontrolü gerekiyor. |
-| negative:default | Negatif toplamlar | -5, 1, 3 | 0 | 2,169 × 10⁻³ ms | Son x = -5 < &#124;q&#124; = 11 olduğu için aralıktaki tüm toplamlar negatif. |
-| factor:default | Çarpan çiftleri | 7, 8, 1000 | 0 | 7,822 × 10⁻³ ms | D = 16 = 4² olduğundan (x − 4y)(x + 4y) = 36 denkleminin çarpanları denendi. |
-| scan:default | Çift y taraması + modüler atlama + Chebyshev | 2, 3, 1000 | 2 | 2,772 × 10⁻² ms | B = 2 ≤ 256 için 1 çift y değeri incelendi. 1 aileden 3 aday üretildi. |
-| scan:default | Çift y taraması + modüler atlama + Chebyshev | 4, 3, 100000 | 8 | 6,31 × 10⁻² ms | B = 10 ≤ 256 için 5 çift y değeri incelendi. 3 aileden 9 aday üretildi. |
-| lmm:default | LMM + modüler atlama + Chebyshev | 1, 47, 100000000 | 13 | 5,069 × 10⁻¹ ms | B = 9.947.880 > 256 için 14 kök ve 119 PQa adımı incelendi. 15 aileden 13 aday üretildi. |
-| legacyLimit:default | Karesiz bölenler | 1, 47, 100000000 | 13 | 4,979 × 10¹ ms | Eski yolda B = 9.947.880 > 100.000 olduğu için doğrudan indisler sınandı. |
-| cost:default | Karesiz bölenler | 1, 9999, 100000 | 1 | 9,321 × 10⁻¹ ms | B = 699.790 > 100.000, &#124;q&#124; = 9.997 > 5.000 ve N = 100.000 ≤ 100.000 olduğu için doğrudan 712 aday sınandı. |
-| budget:default | Karesiz bölenler | 1, 47, 100000000 | 13 | 4,872 × 10¹ ms | LMM için 0 PQa adımı sınırına ulaşıldı. Kısmi liste atılıp 38.966 aday doğrudan sınandı. |
-| filter:default | Pell + modüler filtre | 2, 3, 1000 | 2 | 1,025 × 10⁻² ms | B = 2 başlangıç değeri tarandı ve her Pell noktası sınandı. |
-| jump:default | Pell + modüler atlama | 2, 3, 1000 | 2 | 8,949 × 10⁻³ ms | B = 2 başlangıç değeri tarandı ve uygun olmayan fazlar atlandı. |
-| lmm:default | LMM + modüler atlama + Chebyshev | 2, 3, 1000 | 2 | 9,663 × 10⁻³ ms | B = 2 (zorlanmış seçim) için 0 kök ve 0 PQa adımı incelendi. 1 aileden 3 aday üretildi. |
-| scan:pair | Çift y taraması + modüler atlama + Pell | 2, 3, 1000 | 2 | 1,04 × 10⁻² ms | B = 2 ≤ 256 için 1 çift y değeri incelendi. 1 aileden 3 aday üretildi. |
-| jump:default | Pell + modüler atlama | 4, 3, 100000 | 8 | 7,123 × 10⁻² ms | B = 10 başlangıç değeri tarandı ve uygun olmayan fazlar atlandı. |
-| filter:default | Pell + modüler filtre | 4, 3, 100000 | 8 | 5,302 × 10⁻² ms | B = 10 başlangıç değeri tarandı ve her Pell noktası sınandı. |
-| lmm:default | LMM + modüler atlama + Chebyshev | 1, 47, 100000 | 8 | 4,702 × 10⁻¹ ms | B = 969.532 > 256 için 14 kök ve 119 PQa adımı incelendi. 13 aileden 8 aday üretildi. |
-| lmm:default | LMM + modüler atlama + Chebyshev | 1, 9999, 100001 | 1 | 2,871 × 10⁰ ms | B = 699.790 > 256 için 8 kök ve 64 PQa adımı incelendi. 5 aileden 1 aday üretildi. |
-| lmm:default | LMM + modüler atlama + Chebyshev | 1, 9999, 100000 | 1 | 7,012 × 10⁻¹ ms | B = 699.790 (zorlanmış seçim) için 8 kök ve 64 PQa adımı incelendi. 5 aileden 1 aday üretildi. |
-| lmm:pair | LMM + modüler atlama + Pell | 1, 47, 100000000 | 13 | 1,924 × 10⁻¹ ms | B = 9.947.880 > 256 için 14 kök ve 119 PQa adımı incelendi. 15 aileden 13 aday üretildi. |
-| legacyLimit:default | Karesiz bölenler | 1, 47, 100000 | 8 | 1,608 × 10⁰ ms | Eski yolda B = 969.532 > 100.000 olduğu için doğrudan indisler sınandı. |
-| scan:pair | Çift y taraması + modüler atlama + Pell | 4, 3, 100000 | 8 | 1,921 × 10⁻² ms | B = 10 ≤ 256 için 5 çift y değeri incelendi. 3 aileden 9 aday üretildi. |
-| legacyLimit:default | Karesiz bölenler | 1, 9999, 100000 | 1 | 8,553 × 10⁻¹ ms | Eski yolda B = 699.790 > 100.000 olduğu için doğrudan indisler sınandı. |
-| lmm:pair | LMM + modüler atlama + Pell | 2, 3, 1000 | 2 | 8,823 × 10⁻³ ms | B = 2 (zorlanmış seçim) için 0 kök ve 0 PQa adımı incelendi. 1 aileden 3 aday üretildi. |
-| brute:default | Brute force | 2, 3, 1000 | 2 | 1,217 × 10⁰ ms | Her indis sırayla sınanır. |
+| constant:default | Kapalı form | 9, 0, 100 | 10 | 8,637 × 10⁻⁴ ms | d = 0 olduğu için Sₙ = 9n eşitliği doğrudan çözüldü. |
+| square:default | Kapalı form | 1, 2, 100 | 100 | 1,455 × 10⁻³ ms | q = 0 olduğu için Sₙ = 1n² eşitliği doğrudan çözüldü. |
+| decreasing:default | Azalan dizi | 4, -1, 100 | 5 | 1,481 × 10⁻² ms | d = -1 olduğundan pozitif indislerde yalnız ilk 9 toplamın kontrolü gerekiyor. |
+| negative:default | Negatif toplamlar | -5, 1, 3 | 0 | 8,133 × 10⁻⁴ ms | Son x = -5 < &#124;q&#124; = 11 olduğu için aralıktaki tüm toplamlar negatif. |
+| factor:default | Çarpan çiftleri | 7, 8, 1000 | 0 | 2,765 × 10⁻³ ms | D = 16 = 4² olduğundan (x − 4y)(x + 4y) = 36 denkleminin çarpanları denendi. |
+| scan:default | Çift y taraması + modüler atlama + Chebyshev | 2, 3, 1000 | 2 | 1,142 × 10⁻² ms | B = 2 ≤ 32 için 1 çift y değeri incelendi. 1 aileden 3 aday üretildi. |
+| scan:default | Çift y taraması + modüler atlama + Chebyshev | 4, 3, 100000 | 8 | 2,348 × 10⁻² ms | B = 10 ≤ 32 için 5 çift y değeri incelendi. 3 aileden 9 aday üretildi. |
+| lmm:default | LMM + modüler atlama + Chebyshev | 1, 47, 100000000 | 13 | 2,28 × 10⁻¹ ms | B = 9.947.880, R = 45 için tahmini maliyet 135 ≤ 120.000 (12⌊√N⌋) ve B > 3R olduğu için 14 kök ve 119 PQa adımı incelendi. 15 aileden 13 aday üretildi. |
+| legacyLimit:default | Karesiz bölenler | 1, 47, 100000000 | 13 | 5,322 × 10¹ ms | Eski yolda B = 9.947.880 > 100.000 olduğu için doğrudan indisler sınandı. |
+| cost:default | Karesiz bölenler | 1, 9999, 100000 | 1 | 9,938 × 10⁻¹ ms | B = 699.790, R = 9.997 için tahmini maliyet 29.991 > 3.792 (12⌊√N⌋) olduğu için 712 indis doğrudan sınandı. |
+| budget:default | Karesiz bölenler | 1, 47, 100000000 | 13 | 5,256 × 10¹ ms | LMM için 0 PQa adımı sınırına ulaşıldı. Kısmi liste atılıp 38.966 aday doğrudan sınandı. |
+| filter:default | Pell + modüler filtre | 2, 3, 1000 | 2 | 1,166 × 10⁻² ms | B = 2 başlangıç değeri tarandı ve her Pell noktası sınandı. |
+| jump:default | Pell + modüler atlama | 2, 3, 1000 | 2 | 8,801 × 10⁻³ ms | B = 2 başlangıç değeri tarandı ve uygun olmayan fazlar atlandı. |
+| lmm:default | LMM + modüler atlama + Chebyshev | 2, 3, 1000 | 2 | 9,43 × 10⁻³ ms | B = 2 (zorlanmış seçim) için 0 kök ve 0 PQa adımı incelendi. 1 aileden 3 aday üretildi. |
+| scan:pair | Çift y taraması + modüler atlama + Pell | 2, 3, 1000 | 2 | 1,009 × 10⁻² ms | B = 2 ≤ 32 için 1 çift y değeri incelendi. 1 aileden 3 aday üretildi. |
+| jump:default | Pell + modüler atlama | 4, 3, 100000 | 8 | 2,406 × 10⁻² ms | B = 10 başlangıç değeri tarandı ve uygun olmayan fazlar atlandı. |
+| filter:default | Pell + modüler filtre | 4, 3, 100000 | 8 | 2,275 × 10⁻² ms | B = 10 başlangıç değeri tarandı ve her Pell noktası sınandı. |
+| lmm:default | LMM + modüler atlama + Chebyshev | 1, 47, 100000 | 8 | 1,926 × 10⁻¹ ms | B = 969.532, R = 45 için tahmini maliyet 135 ≤ 3.792 (12⌊√N⌋) ve B > 3R olduğu için 14 kök ve 119 PQa adımı incelendi. 13 aileden 8 aday üretildi. |
+| lmm:default | LMM + modüler atlama + Chebyshev | 1, 9999, 100001 | 1 | 7,462 × 10⁻¹ ms | B = 699.790 > 256 için 8 kök ve 64 PQa adımı incelendi. 5 aileden 1 aday üretildi. |
+| cost:default | Karesiz bölenler | 1, 9999, 100001 | 1 | 1,016 × 10⁰ ms | B = 699.790, R = 9.997 için tahmini maliyet 29.991 > 3.792 (12⌊√N⌋) olduğu için 712 indis doğrudan sınandı. |
+| scan:default | Çift y taraması + modüler atlama + Chebyshev | 100, 1, 10000 | 9 | 1,536 × 10⁻¹ ms | B = 398, R = 199 için tahmini maliyet 398 ≤ 1.200 (12⌊√N⌋) ve B ≤ 3R olduğu için 199 çift y değeri incelendi. 3 aileden 10 aday üretildi. |
+| lmm:default | LMM + modüler atlama + Chebyshev | 1, 9999, 100000 | 1 | 6,059 × 10⁻¹ ms | B = 699.790 (zorlanmış seçim) için 8 kök ve 64 PQa adımı incelendi. 5 aileden 1 aday üretildi. |
+| lmm:pair | LMM + modüler atlama + Pell | 1, 47, 100000000 | 13 | 1,768 × 10⁻¹ ms | B = 9.947.880, R = 45 için tahmini maliyet 135 ≤ 120.000 (12⌊√N⌋) ve B > 3R olduğu için 14 kök ve 119 PQa adımı incelendi. 15 aileden 13 aday üretildi. |
+| legacyLimit:default | Karesiz bölenler | 1, 47, 100000 | 8 | 1,711 × 10⁰ ms | Eski yolda B = 969.532 > 100.000 olduğu için doğrudan indisler sınandı. |
+| scan:pair | Çift y taraması + modüler atlama + Pell | 4, 3, 100000 | 8 | 2,019 × 10⁻² ms | B = 10 ≤ 32 için 5 çift y değeri incelendi. 3 aileden 9 aday üretildi. |
+| legacyLimit:default | Karesiz bölenler | 1, 9999, 100000 | 1 | 9,647 × 10⁻¹ ms | Eski yolda B = 699.790 > 100.000 olduğu için doğrudan indisler sınandı. |
+| lmm:pair | LMM + modüler atlama + Pell | 2, 3, 1000 | 2 | 9,098 × 10⁻³ ms | B = 2 (zorlanmış seçim) için 0 kök ve 0 PQa adımı incelendi. 1 aileden 3 aday üretildi. |
+| brute:default | Brute force | 2, 3, 1000 | 2 | 1,278 × 10⁰ ms | Her indis sırayla sınanır. |
+
 
 ## Ölçülen farklar
 

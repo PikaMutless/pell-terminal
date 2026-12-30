@@ -1,0 +1,5 @@
+# Önceden belirlenen deney kuralları
+
+Her yöntem için bir ısıtma, ardından başlangıcı döndürülen yedi grup. Birim süre grup süresi / çağrı sayısıdır. Medyan çevresinde ±max(saat çözünürlüğü, 2 MAD) sağlam bir gürültü bandı kullanılır. Bu bir güven aralığı değildir. Birinci ile herhangi bir rakibinin bantları kesişirse beraberlik kaydedilir. Tüm sabit yolların (uygulanabilir deney kapsamı içinde) doğrulanmış ölçümü olmadan seçim başarısı hesaplanmaz. Kaynak sınırları dahil eksikler ayrı tutulur.
+
+Kalibrasyonda seçimlerin ölçülen sabit yol süreleriyle tahmini ortalama kaybını en aza indir. Doğrulamada eski seçimi ve her aileden bir kuralı gerçekten çalıştır. En düşük eşit girdi ağırlıklı ortalamayı sabitle. Karar için hem doğrulamada hem bir kez açılan nihai kümede eski eksi yeni sürenin d kümelerine göre eşleştirilmiş 2000 bootstrap örneğinin %2,5 yüzdeliği pozitif olmalı. En az altı d kümesi ve eksiksiz doğru eşler gerekir. Aynı kapı tarayıcıda bağımsız uygulanır. Bu, çalışılan makine ve örneklem içi bir karardır. Farklı işlemciler için genelleme yapılmaz. Nihai sonuç sonrasında yeniden ayar yapılmaz.

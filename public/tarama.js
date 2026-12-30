@@ -68,13 +68,19 @@ function yontemBilgisi(r) {
   const {tip,A,d,N,q,D,t,son,B,sonX,mutlakQ,limit,generator,auto}=r.karar;
   const s=n=>n.toLocaleString("tr-TR");
   const dogrudan="Karesiz bölenler";
+  const karar=r.karar.decision;
+  const maliyet=karar?.R===undefined ? "" :
+    "B = "+s(B)+", R = "+s(karar.R)+" için tahmini maliyet "+s(karar.cost)+
+    (karar.cost>karar.bound?" > ":" ≤ ")+s(karar.bound)+" ("+s(karar.direct)+"⌊√N⌋)";
   switch(tip){
     case "constant": return ["Kapalı form", "d = 0 olduğu için Sₙ = "+A+"n eşitliği doğrudan çözüldü."];
     case "square": return ["Kapalı form", "q = 0 olduğu için Sₙ = "+A+"n² eşitliği doğrudan çözüldü."];
     case "decreasing": return ["Azalan dizi", "d = "+d+" olduğundan pozitif indislerde yalnız ilk "+s(Math.max(0,son))+" toplamın kontrolü gerekiyor."];
     case "negative": return ["Negatif toplamlar", "Son x = "+s(sonX)+" < |q| = "+s(mutlakQ)+" olduğu için aralıktaki tüm toplamlar negatif."];
     case "factor": return ["Çarpan çiftleri","D = "+s(D)+" = "+s(t)+"² olduğundan (x − "+t+"y)(x + "+t+"y) = "+s(q*q)+" denkleminin çarpanları denendi."];
-    case "cost": return [dogrudan,"B = "+s(B)+" > 100.000, |q| = "+s(Math.abs(q))+" > 5.000 ve N = "+s(N)+" ≤ 100.000 olduğu için doğrudan "+s(r.aday)+" aday sınandı."];
+    case "cost":
+      if(maliyet) return [dogrudan,maliyet+" olduğu için "+s(r.aday)+" indis doğrudan sınandı."];
+      return [dogrudan,"B = "+s(B)+" > 100.000, |q| = "+s(Math.abs(q))+" > 5.000 ve N = "+s(N)+" ≤ 100.000 olduğu için doğrudan "+s(r.aday)+" aday sınandı."];
     case "budget": return [dogrudan,"LMM için "+s(limit)+" PQa adımı sınırına ulaşıldı. Kısmi liste atılıp "+s(r.aday)+" aday doğrudan sınandı."];
     case "legacyLimit": return [dogrudan,"Eski yolda B = "+s(B)+" > 100.000 olduğu için doğrudan indisler sınandı."];
     case "blocked": return ["Uygulanamadı","B = "+s(B)+" tarama sınırını (100.000) aşıyor."];
@@ -84,7 +90,8 @@ function yontemBilgisi(r) {
     case "lmm": {
       const lmm=tip==="lmm";
       const ad=(lmm?"LMM":"Çift y taraması")+" + modüler atlama"+(generator==="cheb"?" + Chebyshev":" + Pell");
-      const neden="B = "+s(B)+(auto?(lmm?" > 256":" ≤ 256"):" (zorlanmış seçim)");
+      const neden=maliyet ? maliyet+" ve B "+(lmm?">":"≤")+" "+s(karar.weight)+"R olduğu" :
+        "B = "+s(B)+(auto?(karar.small?" ≤ "+s(karar.small):lmm?" > 256":" ≤ 256"):" (zorlanmış seçim)");
       const is=lmm?s(r.stats.roots)+" kök ve "+s(r.stats.steps)+" PQa adımı":s(r.stats.scanned)+" çift y değeri";
       return [ad,neden+" için "+is+" incelendi. "+s(r.karar.families)+" aileden "+s(r.aday)+" aday üretildi."];
     }
@@ -197,7 +204,7 @@ function hesapla({ data }) {
 function isciOlustur() {
   const fonksiyonlar = [
     terim, toplam, tamKok, kareKoku, duzenliSonuc, satir,
-    lifted, pqa, seedsLmm, chebFamily, temelCozum, ilerle, uygun, aile, pellNoktalari, carpanCiftleri,
+    lifted, pqa, seedsLmm, chebFamily, kaynakSec, temelCozum, ilerle, uygun, aile, pellNoktalari, carpanCiftleri,
     karesizBolenler, karesizIndisler, indisleriTara, coz,
     ornekBaslangiclari, saatAdimi, cozumYolu, yontemBilgisi, yaris, tara, tahmin, medyan, demoVerisi, hesapla
   ];

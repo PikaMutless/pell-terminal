@@ -29,7 +29,7 @@ const cases=[
   [2,3,1000,"filter",{classic:"filter"}],[2,3,1000,"jump",{classic:"jump"}],
   [2,3,1000,"lmm",{source:"lmm"}],[2,3,1000,"scan",{generator:"pair"}],
   [4,3,100000,"jump",{classic:"jump"}],[4,3,100000,"filter",{classic:"filter"}],
-  [1,47,100000,"lmm"],[1,9999,100001,"lmm"],[1,9999,100000,"lmm",{source:"lmm"}],
+  [1,47,100000,"lmm"],[1,9999,100001,"lmm",{version:1}],[1,9999,100001,"cost"],[100,1,10000,"scan"],[1,9999,100000,"lmm",{source:"lmm"}],
   [1,47,100000000,"lmm",{generator:"pair"}],[1,47,100000,"legacyLimit",{legacy:true}],
   [4,3,100000,"scan",{generator:"pair"}],[1,9999,100000,"legacyLimit",{legacy:true}],
   [2,3,1000,"lmm",{source:"lmm",generator:"pair"}]
@@ -88,6 +88,6 @@ if(process.argv.includes("--measure")){
 assert.equal(ctx.coz(1,47,100000000).karar.B,9947880n);
 assert.equal(ctx.coz(1,47,100000000).stats.steps,119);
 assert.equal(ctx.coz(1,9999,100000).karar.tip,"cost");
-assert.equal(ctx.coz(1,9999,100001).karar.tip,"lmm");
+assert.equal(ctx.coz(1,9999,100001,null,{version:1}).karar.tip,"lmm");
 assert.equal(ctx.coz(2,3,1000,null,{classic:"filter"}).karar.tip,"filter");
 console.log("Karar tablosu, bağımsız çiftler, zaman ve iz denetimleri geçti.");
