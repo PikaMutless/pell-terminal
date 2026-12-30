@@ -1,4 +1,5 @@
 ---
+import benchmarks from "../data/demo-benchmarks.json";
 import Yardim from "../components/Yardim.astro";
 import Kesfet from "../components/Kesfet.astro";
 ---
@@ -14,11 +15,13 @@ import Kesfet from "../components/Kesfet.astro";
   <script is:inline src="dizi.js" defer></script>
   <script is:inline src="pell.js" defer></script>
   <script is:inline src="tarama.js" defer></script>
+  <script is:inline src="karsilastir.js" defer></script>
   <script is:inline src="ekran.js" defer></script>
   <script is:inline src="cizim.js" defer></script>
   <script is:inline src="demo.js" defer></script>
 </head>
 <body>
+  <script is:inline id="hazirVeri" type="application/json" set:html={JSON.stringify(benchmarks).replaceAll("<","\\u003c")}></script>
   <header>
     <h1>Kare Kısmi Toplamlar</h1>
     <button id="kesfet" class="metin" aria-controls="sunum" aria-expanded="false">Yöntemi keşfet</button>
@@ -99,7 +102,7 @@ import Kesfet from "../components/Kesfet.astro";
       </div>
       <div id="karsilastirma" hidden>
         <dl>
-          <dt><strong id="yontem"></strong><small id="gerekce"></small></dt><dd id="sure"></dd>
+          <dt><strong id="yontem"></strong><small id="gerekce"></small><small id="referansNotu"></small></dt><dd id="sure"></dd>
           <dt id="tur"></dt><dd id="sure2"></dd>
           <dt id="kazancAd"></dt><dd id="kazanc"></dd>
           <dt id="oranAd"></dt><dd id="oran"></dd>

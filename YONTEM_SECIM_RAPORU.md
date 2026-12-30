@@ -2,7 +2,8 @@
 
 | Yol | Koşul ya da çalışma biçimi | Ölçek (aritmetik işlem) | Temel ödünleşim |
 |---|---|---|---|
-| Kapalı form | d = 0 veya q = 0 | O(√∣A∣) veya O(1) | Satırları saklamadan üretir, yalnız özel toplamlar |
+| Sabit dizi | d = 0 | O(√∣A∣) | Kare çarpan ayrıştırması gerekir, satırlar doğrudan üretilir |
+| Karesel toplam | d ≠ 0 ve q = 0 | O(1) | A kare ise bütün indisler, aksi halde boş |
 | Azalan dizi | Önceki dallar geçildi, d < 0 | O(L) | Negatif kuyruğu eler, ilk L toplamı sınar |
 | Negatif toplamlar | d > 0, X < ∣q∣ | O(1) | Sonuç doğrudan boş |
 | Çarpan çiftleri | D = t² | O(∣q∣) | Sonlu çarpan denemeleri, yalnız kare D |
@@ -11,7 +12,11 @@
 | Karesiz bölenler | Maliyet kuralı, PQa bütçesi veya eski sınır | O(∣q∣ + K) | Tam yedek, N ile büyür |
 | Klasik Pell + modüler filtre | Yarış, B ≤ 100.000 | O(B + F) | Her noktayı gösterir, uygunsuzları da üretir |
 | Pell + modüler atlama | Yarış, B ≤ 100.000 | O(B + a + J) | İki fazı sınar, tek uygun fazda sıçrar |
-| Chebyshev 1 | Otomatik Pell aileleri | O(a + J) | Aile başına hazırlık, devamında iki skaler bağıntı |
+| Çift y + atlama + Pell | Zorlanmış, B ≤ 100.000 | O(B + a + J) | Parite taramayı kısaltır, tam çarpımlar sürer |
+| LMM + atlama + Pell | Zorlanmış, PQa bütçesi içinde | O(R + H + P + W + a + J) | Tarama yerine kök arar, tam çarpımlar sürer |
+| Çift y veya LMM + atlama + Chebyshev | Otomatik Pell aileleri | Başlangıca ek O(a + J) | Aile başına hazırlık, devamında iki skaler bağıntı |
+| Standart LMM + atlama + Chebyshev | Deney, çift q | LMM maliyeti R = ∣q∣ ile | Parite etkisini ayırır, ek kökler çıkabilir |
+| Geniş çift y + atlama + Chebyshev | Deney, 100.000 < B ≤ 1.000.000 | O(B + a + J) | Normal sınırın ötesini ölçer, daha çok kök sınar |
 | Brute force | Karşılaştırma | O(N) | Basit referans, büyük aralıkta örnekleme |
 
 Bu raporda “çift y” ifadesi 0, 2, 4, … değerlerini anlatır. “Aday” son kontrole giren indis, “aile” aynı başlangıçtan ardışık birim çarpımlarıyla üretilen dizidir. Chebyshev 1 ailenin **üretim** adımıdır. Bu adım LMM dışında küçük aralık taramasıyla da kullanılabilir.
@@ -34,7 +39,7 @@ Sıfır, işaret, kare ve norm koşulları matematikseldir. 32, 3 ve 12 deneysel
 
 ## Doğrulanan seçimler ve ekrandaki gerekçeler
 
-Ölçümler sürüm 2 ile yenilendi. (1,9999,100001) LMM satırı version=1 karşılaştırmasıdır. Her satırda A, d, N sırasıyla verilmiştir. Kimliğin iki nokta sonrasındaki kısmı üretici seçeneğidir. default yalnızca üretici seçeneğinin atlandığını gösterir. filter, jump, legacyLimit, pair ve küçük B’de LMM satırları deney kipleridir. budget örneğinde sınır test için sıfıra indirilmiştir. Tabloda aynı girdide zorlanmış ve otomatik yollar birlikte bulunur.
+Bu bölümdeki süreler sürüm 2’nin önceki Node.js deneyinden korunmuştur. Yeni tarayıcı ölçümleri [demo raporundadır](DEMO_BENCHMARK_RAPORU.md). Karar, örnekler ve açıklamalar güncel kodla yeniden sınanır. (1,9999,100001) için LMM satırı version=1 seçeneğidir. default üretici seçeneğinin atlandığını gösterir. filter, jump, legacyLimit, pair ve küçük B’de LMM satırları deney kipleridir. budget için sınır testte sıfıra indirilmiştir.
 
 | Karar | Gerçek yol | A, d, N | Çift | Medyan | Kısa açıklama |
 |---|---|---|---:|---:|---|
@@ -68,7 +73,7 @@ Sıfır, işaret, kare ve norm koşulları matematikseldir. 32, 3 ve 12 deneysel
 | brute:default | Brute force | 2, 3, 1000 | 2 | 1,278 × 10⁰ ms | Her indis sırayla sınanır. |
 
 
-## Ölçülen farklar
+## Önceki Node.js ölçümünde farklar
 
 **Üçüncü örnek** için eski otomatik yol 5,322 × 10¹ ms, adaptif LMM + Chebyshev 2,28 × 10⁻¹ ms sürdü. İkisinde de aynı 13 çift çıktı. Bu, karesiz bölenlerden LMM’ye geçişi ve üretici değişimini birlikte ölçer. Başlangıç yöntemi LMM’de sabitken doğrudan Pell çarpımı 1,768 × 10⁻¹ ms sürdü. Dolayısıyla bu ölçümde Chebyshev eklemek daha uzun sürdü. Tek çalıştırma dizisiyle küçük farklara istatistiksel anlam yüklenemez.
 
@@ -100,7 +105,7 @@ Pozitif kare olmayan D için temelCozum sürekli kesirle u,v bulur. T(x,y) = (ux
 
 ### Üretim ve karşılaştırma
 
-- **Brute force**. public/tarama.js içindeki tara her Sₙ için tam sayı karekökünü sınar. N doğrulama karşılığında başlangıç bilgisi istemez. N > 90.000 ise yarış üç ayrı 30.000’lik örnekten süre tahmini üretir. Ana ekrandaki elle tam tarama ayrıca çalıştırılabilir.
+- **Brute force**. `public/tarama.js` içindeki tara her indisi sınar. Canlı hesapta N > 90.000, hazır karşılaştırmada N > 200.000 ise üç ayrı 30.000’lik örnekten tahmin alınır. Ana ekrandaki elle tam tarama ayrıca çalıştırılabilir.
 - **Klasik filtre**. pellNoktalari her ailede x ≤ X olduğu sürece T ile tek adım ilerler. Her noktada x ≡ q mod D ve y ≡ 0 mod 2 kontrol edilir. F ziyaret edilen nokta sayısıdır. Anlatımı kolaydır, geçersiz fazlarda da çarpım yapar.
 - **Modüler atlama**. aile ve chebFamily iki fazı sınar. T² birimi (1+2Dv²,2uv) olduğu için uygunluk iki adımda tekrarlanır. İki faz da geçersizse aile elenir. İkisi uygunsa T, tek faz uygunsa ilk uygun noktadan T² seçilir. a başlangıç ailesi, J üretilen uygun nokta sayısıdır. İki faz da geçerliyse atlama kazancı sınırlıdır. filtersiz atlama Chebyshev ile de Pell ile de çalışır.
 - **Chebyshev 1**. Seçilen birim (w,z) için matrisin determinantı 1, izi 2w’dir. Her ailenin ilk iki uygun çiftinden sonra n₂ = 2wn₁ − n₀ + 2(w−1)q/D ve m₂ = 2wm₁ − m₀ kullanılır. Bu, matrisin karakteristik eşitliğinden gelir. Sabit tam bölünmeyle doğrulanır. Tek noktalı ailede yinelemeye gerek kalmaz. İki skaler bağıntı tam Pell çarpımının devam maliyetini azaltabilir. pair seçeneği aynı fazlardan tam çarpımla ilerler. Her iki başlatıcıyla zorlanabilir. Sınır ötesine geçince aile durur.
@@ -130,9 +135,11 @@ Pozitif kare olmayan D için temelCozum sürekli kesirle u,v bulur. T(x,y) = (ux
 
 ## Ölçüm ve tekrarlama
 
-Node.js 26.15.1, Linux x86_64, Intel Core Ultra 7 155U. Depo kökünde `node tests/regression/routes.cjs --measure` gerçek karar tiplerini, çözüm çiftlerini ve ekrandaki cümleleri kontrol eder. Zamanlar performans saatiyle üç grubun çağrı başına ortalamalarının medyanıdır. Her grup en az 5 × 10⁰ ms veya 10.000 çağrı sınırına kadar çalışır. Oracle, DOM, çizim ve iz maliyeti ölçüm dışındadır. Bu tablo Node VM içindir. Durum etiketleri sabit bir deneyde doğrulanmıştır. Kaynak bütçesi tükenene kadar bekleyen gerçek bir otomatik örnek yerine limit=0 ile aynı hata dalı sınanmıştır. Tarayıcı kendi işçisinde yeniden ölçer.
+Önceki tablonun ortamı Node.js 26.15.1, Linux x86_64, Intel Core Ultra 7 155U ve üç ölçüm grubuydu. Güncel `node tests/regression/routes.cjs --measure` canlı ölçümle aynı 15 gruplu yardımcıyı kullanır. Kaynak bütçesi testi limit=0 ile hata dalını tetikler.
 
-Yarışta public/tarama.js içindeki yaris dört yolu ayrı ayrı ısıtır. Aynı yedeğe geçmek yerine klasik tarama sınırı aşılırsa satır durur. İşçi ayrı iz koşusunun zaman damgalarını yolun ölçülen medyanına orantılı taşır. Ortak saat her izde hangi kaydın gösterileceğini belirler. Çubuk, o kayıttaki tamamlanmış işlem sayısının aynı yolun son işlem sayısına oranıdır. Her aşamanın kendi birikimli sayacındaki artışlar toplanır. Özet kayıtları aynı işlemi ikinci kez saymaz. İlk örnekte filtre 2 başlangıç + 5 Pell noktası + 3 aday kontrolü, atlama 2 başlangıç + 3 uygun nokta + 3 aday kontrolü, adaptif yol 1 çift y + 2 faz + 3 aday kontrolü yapar. Üçüncü örnekte 77 kalıntı + 14 kök + 119 PQa adımı + 30 faz + 13 aday = 253 işlem sayılır. Bu sayılar algoritmik kontrol ve üretim sayaçlarıdır. İşlem başına maliyetler değişir. Brute force paydası N veya tahminde 90.000 örnek indistir. İz maliyeti kısa aşamaların oranını etkileyebilir. Örnek isabetleri tam çözüm sayısı değildir.
+Hazır karşılaştırmada `public/tarama.js` içindeki yaris, 15 yolun seçeneklerini ve sınırlarını hazırlar. `scripts/demo-measure.mjs` gerçek JS çözücüsünü 17 grupta ölçer. `pell-base.js` içindeki cozumYolu zorlanmış scan ve lmm kaynaklarını aile veya `hybrid.ts` içindeki chebFamily ile birleştirir. Deneyde wide yalnız tarama korumasını genişletir. standard, seedsLmm için parite indirgemesini kapatır. Normal otomatik çözücüde bu iki seçenek açılmaz. Tek q ya da küçük B için eşdeğer seçenek ikinci kez çalıştırılmaz.
+
+`public/karsilastir.js` yalnız görünür, kullanılabilir satırları ölçekler. İşlem türleri ayrı karşılaştırılır. Otomatik karar ve gerekçe, görünür satırlardan bağımsızdır. Seçimi içeren otomatik süre ayrıca kaydedilir. [Örnekler, işlem sayaçları, belirsizlikler ve kaynak sürümü](DEMO_BENCHMARK_RAPORU.md) ayrı raporlanır.
 
 ## Kaynaklar ve sürüm
 

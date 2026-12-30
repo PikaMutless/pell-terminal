@@ -1,5 +1,30 @@
 # Doğrulama raporu
 
+## Hazır karşılaştırma ve arayüz · 31 Aralık 2026
+
+Ölçülen JavaScript kaynağı `672c0e80b1328aa8976066b507c61ec281476ceb`. [Deney raporu](DEMO_BENCHMARK_RAPORU.md) ile [ham veriler](src/data/demo-benchmarks.json) aynı koşuyu gösteriyor. Önceki süreler ve deney sayıları aşağıda kendi sürümleriyle korunmuştur.
+
+Linux x64 üzerinde Helium/Chromium 151.0.7922.71 ile iki tam yerel test turu çalıştı. Aşağıdaki sayılar tek tura aittir. İki turda aynı girdiler kullanıldı.
+
+| Kontrol | Her iki turda sonuç |
+|---|---|
+| `bun run generate`, `git diff --exit-code public/pell.js`, `bun run typecheck`, `bun run build` | Üretilen matematik kodu değişmedi. TypeScript ve Astro geçti. |
+| `bun run test` | 1.125 küçük dizi, sınırlar, seçim tablosu, sıklıklar, çiftler, süre biçimi, sayaçlar, zaman damgaları, kaynak özeti, oran ve ölçekler geçti. |
+| `python3 -m unittest discover -s python`, benchmark dizininde `python3 -m unittest` | 21 çözücü ve 6 benchmark testi geçti. |
+| `python3 tests/judge.py` ve `python3 tests/judge.py --full` | Sırasıyla 18.080 ve 27.788 karşılaştırma geçti. Kümeler örtüşür. |
+| `python3 tests/hybrid.py` ve `python3 tests/benchmark_cross.py` | Hybrid denetimi ve 400 girdide 2.170 yol karşılaştırması geçti. |
+| `BROWSER_BIN=/usr/bin/helium-browser bun run test:browser` | Her turda 85 görünüm, iki bölüm, 16 örnek, çevrimdışı Worker ve form geçişleri geçti. |
+| `BROWSER_BIN=/usr/bin/helium-browser node tests/browser/selection.mjs /tmp/pell-v2` | Her iki turda doğrulama ve nihai çift kontrolleri ile sürüm 2 performans koşulu geçti. Seçici katsayıları değiştirilmedi. |
+| `git diff --check` | Geçti. |
+
+**Yerleşim değişimi iki turda da en fazla 0 CSS px** oldu. Kabul sınırı 0,5 CSS px. 320×568, 390×844, 768×1024, 1024×768, 1366×768, 1920×1080 ve 3840×2160 görünüm alanlarında, ayrıca tam ekranda getBoundingClientRect ile x, y, genişlik ve yükseklik ölçüldü. Kontrol alanı, başa dön, ileri, geri, oynatma, sürgü, hız seçimi ve ortak kalan satırların çubukları karşılaştırıldı. Başlat, Duraklat, Tekrar, işlem durumu, başlangıç, orta, bitiş, yöntem ekleme ve çıkarma, seçim panelini açıp kapama denendi. 9 → 10, 99 → 100, 999 → 1.000, %9,9 → %10,0, %99,9 → %100 ve üs geçişleri için yalnız görünüm testinde sabit kayıt kullanıldı. Bu kayıt ölçümlere dahil edilmedi.
+
+**Deneyin sınırları.** 240 yöntem ve örnek birleşiminin 74’ü tam aralıkta zamanlandı. Bunların birinde kompakt gösterimin uzunluğu ve altı satırı denetlendi. 3 brute force süresi tahmin, 13 satır kaynak sınırı, 150 satır uygulanamaz veya aynı işlem yolu olarak ayrıldı. Bu satırlar tam karşılaştırma başarısı sayılmadı. Büyük Pell örneklerinin karesiz referansla ortak varsayımı vardır. Fiziksel telefon ve projektör denenmedi.
+
+**Düzeltmeler.** Canlı tam tarama tahmininde örneğin medyanı ve çözünürlüğü N / 90.000 ile ölçeklendi. Ayrı izdeki zaman önce süreye bölündü, ardından medyanla çarpıldı. Böylece yuvarlama son kaydın zamanını aşmadı. Erken biten başlangıç aşaması için süre bazlı ilerleme etiketlendi. Yeni hesaplama açık sekmeyi ve geçerli sayfayı koruyor. Hızlı isteklerde yalnız son işçinin sonucu gösteriliyor.
+
+## Geçmiş sürümlerin sonuçları
+
 28 Aralık 2026 · [Test edilen sürüm](https://github.com/PikaMutless/pell-terminal/commit/3c8e9a8) · Linux, Node.js 26.15.1, Python 3.14.10, Helium 0.15.1.1 (Chromium 151.0.7922.71)
 
 ## Matematiksel doğruluk
@@ -190,11 +215,11 @@ Yeniden üretmek için depo kökünde `python3 python/rapor.py` çalıştırın.
 - **Üreticinin etkisi.** Aynı girdide başlangıç taraması sabitken Pell çarpımı 18,01 µs, Chebyshev 13,98 µs sürdü. (1, 9999, 100000) için LMM sonrasında 1.256,83 ve 1.255,45 µs ölçüldü. Tek sonuç veren bu örnekte iki süre birbirine çok yakındır. Küçük farklar için ölçüm belirsizliği ayrıca hesaplanmadı.
 - **Üst sınırın etkisi.** A = 1 ve d = 9999 için N = 100.000 iken karesiz bölenler daha kısa sürdü. N = 10¹¹ olduğunda LMM + Chebyshev daha kısa sürdü. Karesiz bölenlerde her s için denenen k sayısı N ile artarken LMM’nin kök arama modülleri aynı kaldı.
 
-## İki bölümlü arayüz ve yöntem karşılaştırması
+## Önceki iki bölümlü arayüz ve yöntem karşılaştırması
 
 Önceki ölçümler kendi dönemlerine aittir. [Yöntem seçim raporu](YONTEM_SECIM_RAPORU.md) güncel JS medyanlarını ve yol kimliklerini verir. `tests/regression/routes.cjs` biçimi, çözünürlük altı süreleri, karar ve gerekçe verilerini, dört yolun izlerini ve referans çiftlerini denetler. `tests/browser/demo.mjs` üç seçenek, iki bölüm, ileri/geri, hız, karşılaştırma, tahmin, çevrimdışı Worker, hesaplayıcı, yoğun çıktı ve geçersiz girişleri Helium'da kontrol eder. B > 100.000 olan üçüncü örnekte filtre ve atlama süreleri ölçülmez. Önceki üç bölümlü görsel test sayıları bu yapıyla karşılaştırılmamalıdır.
 
-## Karşılaştırma paneli · 30 Aralık 2026
+## Önceki karşılaştırma paneli · 30 Aralık 2026
 
 Helium/Chromium 151.0.7922.71 ile çevrimdışı `file://` testinde Playwright, kontrol panelinin, düğmelerin, kaydırıcının, hız seçicinin ve çubukların dış sınırlarını `getBoundingClientRect()` ile ölçtü. Her ekran boyutunda başlangıca göre x, y, genişlik ve yükseklik farklarının en büyüğü **0 CSS piksel** oldu. Kabul sınırı 0,5 CSS pikseldi.
 

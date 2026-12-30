@@ -11,10 +11,14 @@ for (const file of ["dizi", "pell", "tarama"]) {
 
 function run(A, d, N) {
   messages.length = 0;
-  context.hesapla({ data: { A, d, N, demo: 3 } });
-  const [{ sonuc, iz }, olcum] = messages;
+  const iz = {indisler:[]};
+  const sonuc = context.coz(A,d,N,iz);
+  context.hesapla({ data: { A, d, N } });
+  const [canli, olcum] = messages;
+  assert.equal(messages.length,2);
+  assert.deepEqual(canli.sonuc,sonuc);
   assert.equal(olcum.tahmini, N > 90000);
-  assert.ok(olcum.hizli >= 0 && olcum.dogrudan >= 0);
+  assert.ok(canli.sure > 0 && olcum.tarama > 0 && olcum.adim >= 0);
   assert.ok(iz.indisler.every(n => n <= N));
   return { sonuc, iz };
 }
@@ -29,3 +33,9 @@ assert.equal(sonuc.adet, 2);
 for (const n of [89999, 90000, 90001]) run(2, 3, n);
 assert.equal(run(0, 0, 100000000000).sonuc.adet, 100000000000);
 console.log("Aday, örnekleme sınırı ve yoğun sonuç kontrolleri geçti.");
+
+// Zamanlayıcıyı belirgin bir sabitle değiştirerek ölçek çarpanını bağımsız sına.
+context.medyan=(_,olcu)=>{olcu.adim=.05;olcu.bant=.1;return 2};
+context.hesapla({data:{A:2,d:3,N:900000}});
+assert.equal(messages.at(-1).tarama,20);
+assert.equal(messages.at(-1).adim,.5);

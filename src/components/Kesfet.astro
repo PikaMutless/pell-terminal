@@ -1,3 +1,6 @@
+---
+import benchmarks from "../data/demo-benchmarks.json";
+---
 <main id="sunum" hidden>
   <div class="baslik">
     <button class="metin" id="don">← Hesaplayıcı</button>
@@ -9,27 +12,58 @@
   </nav>
   <div class="ayar">
     <select id="ornek" aria-label="Örnek dizi">
-      <option value="2,3,1000" data-son="8">8’den 800’e sıçrama</option>
-      <option value="4,3,100000" data-son="9">Üç başlangıç ailesi</option>
-      <option value="1,47,100000000" data-son="3">LMM ile başlangıç arama</option>
+      {benchmarks.cases.map(c=><option value={[c.A,c.d,c.N].join(",")} data-son={c.son}>{c.title}</option>)}
     </select>
     <span class="mat" id="parametre"></span>
   </div>
   <p role="alert" id="uyari"></p>
   <h2 id="soru"></h2>
   <p id="yonerge"></p>
-  <div id="saat" hidden>Ortak geçen süre <strong id="gecen"></strong></div>
+  <div id="deney" hidden>
+    <div id="araclar">
+      <button id="duzenle" aria-haspopup="dialog">Yöntemleri düzenle</button>
+      <label>Görünüm
+        <select id="gorunum">
+          <option value="opt">Optimize edilmiş</option>
+          <option value="all">Tüm yöntemler</option>
+          <option value="log">Tümü · logaritmik süre</option>
+        </select>
+      </label>
+      <label>İşlem
+        <select id="metrik">
+          {Object.entries(benchmarks.metrics).map(([id,ad])=><option value={id}>{ad}</option>)}
+        </select>
+      </label>
+    </div>
+    <div id="saat"><span>Ortak süre <strong id="gecen"></strong></span><span id="olcek"></span></div>
+    <div id="yaris" role="region" tabindex="0" aria-label="Karşılaştırma sonuçları ve ortak zaman ekseni"></div>
+  </div>
+  <dialog id="secici" aria-labelledby="seciciBaslik">
+    <div class="baslik"><h2 id="seciciBaslik">Yöntemleri düzenle</h2><button id="secKapat" aria-label="Kapat">×</button></div>
+    <div class="secimler">
+      <button id="hepsi">Tümünü seç</button><button id="temizle">Tümünü temizle</button><button id="varsayilan">Varsayılana dön</button>
+    </div>
+    <div class="secListe">
+      {benchmarks.groups.map((title,i)=><fieldset>
+        <legend>{title}</legend>
+        {benchmarks.methods.filter(m=>m.group===i).map(m=>
+          <label><input type="checkbox" value={m.id}/><span><b>{m.ad}</b><em></em><small>{m.description}</small></span></label>)}
+      </fieldset>)}
+    </div>
+    <div class="baslik"><span id="seciliAdet" role="status"></span><button class="mavi" id="secBitti">Bitti</button></div>
+  </dialog>
   <template id="yarisSatiri">
     <article>
-      <strong class="ad"></strong>
-      <b class="yuzde"></b>
-      <div class="iz" role="progressbar" aria-valuemin="0"><div></div></div>
-      <span class="asama"></span>
-      <span class="sayac"></span>
-      <small class="zaman"></small>
+      <div class="satirBas"><strong class="ad"></strong><span class="kat"></span></div>
+      <div class="olcumler">
+        <div class="degerBar sureBar"><span>Medyan</span><div class="cetvel"><div></div></div><b></b></div>
+        <div class="degerBar isBar"><span>İşlem</span><div class="cetvel"><div></div></div><b></b></div>
+      </div>
+      <div class="iz" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+      <div class="izBilgi"><span class="asama"></span><span class="sayac"></span><small class="zaman"></small><b class="yuzde"></b></div>
+      <div class="faz"><span></span><span></span></div>
     </article>
   </template>
-  <section id="yaris" aria-label="Ortak zaman ekseni" hidden></section>
   <div id="sahne">
     <div id="grafik">
       <canvas id="cizim" aria-labelledby="soru" aria-describedby="anlatim"></canvas>

@@ -59,26 +59,33 @@ for(const [i,[A,d,N,tip,opt={}]] of cases.entries()){
     console.log("|",tip+":"+ (opt.generator||"default"),"|",ad,"|",[A,d,N].join(", "),"|",r.adet,"|",ctx.sureYaz(ctx.medyan(run)),"|",neden.replaceAll("|","&#124;"),"|");
   }
 }
-for(const [A,d,N] of [[2,3,1000],[4,3,100000],[1,47,100000000]]){
+const data=require("../../src/data/demo-benchmarks.json");
+for(const {A,d,N,rows,auto} of data.cases.slice(0,3)){
   const ref=ctx.coz(A,d,N);
-  const rows=ctx.yaris(A,d,N,ref);
-  assert.equal(rows.length,4);
-  if(N===1000) assert.deepEqual(Array.from(rows,r=>r.toplamIs),[1000,10,8,6]);
-  if(d===47) assert.equal(rows[3].toplamIs,77+14+119+2*15+13);
-  assert.equal(rows[3].ad,ctx.yontemBilgisi(ref)[0]);
-  if(d===47) assert.equal(rows[0].kayitlar.at(-1).is,90000);
-  if(d===3) assert.notEqual(rows[1].ad,rows[2].ad);
-  assert.equal(rows[0].tahmini,N>90000);
-  assert.equal(!!rows[1].engel,d===47);
-  assert.equal(!!rows[2].engel,d===47);
+  const plan=ctx.yaris(ref);
+  assert.equal(plan.length,15);
+  const by=id=>rows.find(r=>r.id===id);
+  if(N===1000){
+    assert.equal(by("brute").counts.index,1000);
+    assert.deepEqual(["filter","jump","scan+cheb"].map(id=>by(id).counts.seed),[2,2,1]);
+    assert.deepEqual(["filter","jump","scan+cheb"].map(id=>by(id).counts.skipped),[0,2,2]);
+    assert.equal(auto.counts.pell,2);
+  }
+  if(d===47){
+    const c=auto.counts;
+    assert.deepEqual([c.residues,c.roots,c.pqa,c.families,c.modular,c.verify],[77,14,119,15,30,13]);
+    assert.equal(by("brute").kayitlar.at(-1).n,90000);
+  }
+  assert.equal(auto.actual,ctx.yolKimligi(ref));
+  assert.equal(by("brute").tahmini,N>data.info.estimateAbove);
+  for(const mod of ["filter","jump"])assert.equal(!!by(mod).engel,d===47);
   for(const row of rows.filter(r=>!r.engel)){
     assert.ok(row.sure>0);
-    assert.equal(row.kayitlar[0].tamamlanan,0);
-    assert.equal(row.kayitlar.at(-1).tamamlanan,row.toplamIs);
-    assert.ok(row.toplamIs>0);
-    assert.ok(row.kayitlar.every((k,i)=>!i||k.tamamlanan>=row.kayitlar[i-1].tamamlanan));
+    assert.equal(row.kayitlar[0].n,0);
+    assert.equal(row.kayitlar.at(-1).n,row.total);
+    assert.ok(row.kayitlar.every((k,i)=>!i||k.n===null||k.n>=row.kayitlar[i-1].n));
     assert.ok(row.kayitlar.every((k,i)=>!i||k.t>=row.kayitlar[i-1].t));
-    if(!row.tahmini)assert.equal(row.kayitlar.at(-1).adet,ref.adet);
+    if(!row.tahmini)assert.equal(row.kayitlar.at(-1).hits,ref.adet);
   }
 }
 if(process.argv.includes("--measure")){

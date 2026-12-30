@@ -12,13 +12,15 @@ Aynı örneği hesaplayıcıda göstermek için genel terimin yanındaki n alan�
 
 ## 2. Algoritmaları karşılaştır
 
-**Başlat** ile ölçülmüş izi oynatın. Duraklatıp oklarla ilerleyin. Başa dönmek veya hız değiştirmek çözümü yeniden ölçmez. Süreler bilimsel gösterimli ms birimindedir. Çubuklar her yöntemde tamamlanan işlemleri o yöntemin toplamına böler. İlk örnekte filtre 10/10, atlama 8/8 ve adaptif yol 6/6 olduğunda üç çubuk da tamamen dolar. Ortak saat geçen süreyi gösterir.
+**Yöntemleri düzenle** ile filtreyi, atlamayı ve brute force’u ekleyin. **Başlat** ile referans bilgisayardan gelen izi oynatın. Hız seçimi yalnız oynatmayı değiştirir. Üstteki kısa çubuklar medyanı ve seçilen işlem türünü gösterir. Alt çubuk ortak saatte ilerler. Süre bazlı etiket varsa yüzde, geçen sürenin toplam süreye oranıdır. Yakın süreleri ayırmak için optimize görünümü, brute force’un tamamını izlemek için tüm yöntemler görünümünü kullanın. Ölçüm bantları örtüşen satırlar benzer olarak işaretlenir.
 
 - **A = 2, d = 3, N = 1.000**. B = 2. Klasik filtre her Pell noktasını sınar. Atlamada iki faz denendikten sonra geçerli fazdan devam edilir. İç adaylar 0, 8, 800. İki pozitif sonuç var.
 - **A = 4, d = 3, N = 100.000**. Başlangıçlar (5, 0), (7, 2), (11, 4). Her aile kendi iki ilk çiftini kullanır. Sekiz sonuç elde edilir.
 - **A = 1, d = 47, N = 100.000.000**. B = 9.947.880. İki klasik satır tarama sınırını açıklar. LMM 14 kök bulur ve 13 sonuç döndürür. Brute force tahmini yalnız üç örnek bloğuna dayanır. Örnek çözümlerini tüm aralığın sonuçlarıyla karşılaştırmayın.
 
-Hesaplayıcıya dönün. **Yöntem karşılaştırması** sekmesinde seçimin gerekçesini görün. [Yöntem raporunda](YONTEM_SECIM_RAPORU.md) aynı girdilerle eski ve yeni yolu karşılaştırabilirsiniz.
+**Kısa aralıkta tam tarama** örneğinde tüm yöntemleri gösterin. Otomatik karar kare D yüzünden çarpan çiftleridir. On indisi taramak bu ölçümde daha kısa sürer. **100 milyar çözüm** örneğinde kapalı formu ekleyin. Yalnız formül ve uzunluk saklanır. Bir tabloya 100 milyar satır yazma süresi ölçülmedi.
+
+Hesaplayıcıya dönün. **Yöntem karşılaştırması** sekmesinde canlı süreleri inceleyin. Aynı sekmede yeni bir girdi deneyin. [Deney raporunda](DEMO_BENCHMARK_RAPORU.md) 16 örneği ve karşılaştırma sınırlarını bulabilirsiniz.
 
 ## Sürüm 2 sonuçlarını anlatırken
 

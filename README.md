@@ -21,7 +21,7 @@ Yayın sürümünü üretmek için `npm run build`, yerel bir sunucuda denemek i
 
 ## İlk deneme
 
-**Yöntemi keşfet** üç hazır dizi içerir. Kare oluşumu ilk terimlerin nasıl toplandığını gösterir. Algoritmaları karşılaştır ekranı aynı girdiyi dört ayrı yolda çalıştırır. [Seçim tablosu, karar ağacı ve ölçümler](YONTEM_SECIM_RAPORU.md) her yolu örnekler.
+**Yöntemi keşfet** bölümünde 16 örnek var. Kare oluşumunu izleyin veya **Algoritmaları karşılaştır** ekranında 15 yoldan istediklerinizi seçin. [Deney raporu](DEMO_BENCHMARK_RAPORU.md) ölçümleri, [karar ağacı](YONTEM_SECIM_RAPORU.md) seçim koşullarını açıklar.
 
 [Jüri rehberi](JURI_REHBERI.md) · [Test sonuçları](TEST_RAPORU.md) · [Düzeltmeler ve ekran görüntüleri](HATA_RAPORU.md)
 
@@ -47,7 +47,8 @@ Kökü negatif olmayan tam sayı olarak tanımlıyoruz. 0 = 0² geçerli bir son
 | [tarama.js](public/tarama.js) | `isciOlustur`, `hesapla`, `tara` | Hesaplamayı arka planda yürütür, ölçer ve karşılaştırır. |
 | [dizi.js](public/dizi.js) | `terim`, `toplam`, `kareKoku` | Terimi ve toplamı bulur, toplamın kare olup olmadığını sınar. |
 | [pell.js](public/pell.js) | `coz`, `temelCozum`, `aile` | Girdiye göre yöntemi seçer ve çözüm çiftlerini üretir. |
-| [Kesfet.astro](src/components/Kesfet.astro) | `sunum`, `kumanda` | Üç demonun ortak ekranını ve kontrollerini tanımlar. |
+| [Kesfet.astro](src/components/Kesfet.astro) | `sunum`, `kumanda` | İki bölümü, seçim panelini ve sabit kontrol alanını tanımlar. |
+| [karsilastir.js](public/karsilastir.js) | `karsilastir`, `ilerleme` | Görünen satırları, ölçekleri ve ortak saatteki kaydı belirler. |
 | [demo.js](public/demo.js) | `baslaDemo`, `goster`, `yarisAnlat` | Oynatma durumunu, örnek seçimini ve açıklamaları yönetir. |
 | [cizim.js](public/cizim.js) | `kareCiz` | Matematiksel verilerden Canvas çizimlerini üretir. |
 
@@ -109,11 +110,13 @@ Başlangıç sınırının ispatı ve Python karşılıkları [KODU_OKU.md](KODU
 
 ## Ölçümleri nasıl yorumlarız?
 
-İkinci demoda işçi tam taramayı, her noktayı sınayan Pell filtresini, modüler atlamayı ve adaptif yolu ayrı çalıştırır. B > 100.000 ise klasik yollar sınır gerekçesiyle durur. Adaptif satır gerçek başlangıç ve üretim yolunu yazar. [Jüri rehberi](JURI_REHBERI.md) örnekleri açıklar.
+**Yöntemleri düzenle** panelinde ilk açılıştaki beş yol, kapsamlı Python deneyindeki seçim sıklıklarından gelir. Seçimler, görünüm ve sayaç tarayıcı izin verdiğinde yerel olarak saklanır. Otomatik karar bu tercihlerden bağımsızdır. Süre çubuğu görünür medyanları, işlem çubuğu tek bir sayacı karşılaştırır. Optimize edilmiş görünümde brute force referans olarak kalır. Tüm yöntemler görünümünde doğrusal veya logaritmik süre ölçeği kullanılabilir.
 
-**Tam tarama** 1'den N'ye kadar her indisi sınar. Her isabette sıradaki (n, m) çiftini, sonda da çözüm sayısını kontrol eder. N ≤ 90.000 ise otomatik çalışır. Büyük N için baştan, ortadan ve sondan 30.000'er indis alınır. Tahmini süre, örnek süresi × N / 90.000 olarak hesaplanır. Tahmin yalnızca süreye aittir. Çözüm tablosu seçilen matematiksel yöntemle bütün aralık için hesaplanır.
+Hazır örneklerin [JavaScript ölçümleri](src/data/demo-benchmarks.json) Astro derlemesinde HTML içine alınır. Yerel dosya açıldığında ağ isteği gerekmez. Ölçülen kaynakları Git'e kaydettikten sonra `BROWSER_BIN=/usr/bin/helium-browser bun run benchmark:demo` ve `bun run build` çalıştırın. Tarayıcı yolunu sisteminize göre ayarlayın. [Jüri rehberi](JURI_REHBERI.md) sunum sırasını açıklar.
 
-Süre kazancı = tarama süresi − çözüm süresi. Kısa işlemlerde üç grubun çağrı başına ortalamalarının medyanı kullanılır. Süreler bilimsel gösterimli ms birimindedir. Her işçinin izleri ölçüm dışında toplanıp kendi medyanına ölçeklenir. Tüm satırlar aynı zaman eksenini paylaşır. Her çubuk kendi kaydındaki tamamlanan / toplam işlem oranını gösterir. Bir yöntem bittiğinde çubuğu tamamen dolar. Tahmini tam taramada çözümler yalnız örneklenen indisler içindir.
+Ana hesaplayıcıda **Tam tara** 1'den N'ye kadar çiftleri doğrudan sınar. N ≤ 90.000 için kendiliğinden çalışır. Daha büyük aralıklarda ilk, orta ve son 30.000 indisin süresi N / 90.000 ile ölçeklenir. Çözücü tüm aralığı kapsar. Hazır örneklerde tam ölçüm sınırı 200.000'dir. Tahminler en hızlı yöntem hesabına katılmaz.
+
+Canlı hesaplayıcı 15, hazır deneyler 17 grubun çağrı başına sürelerinin medyanını kullanır. Süreler bilimsel gösterimli ms birimindedir. İz ve sayaçlar ayrı koşulardan gelir. Ortak zaman ekseninde güvenilir ara sayım bulunmadığında süre bazlı ilerleme belirtilir. Seçilen sayaçların birbirinden farklı matematiksel maliyetleri tek bir işlem puanına dönüştürülmez.
 
 **İsabet oranları** iki farklı soruyu yanıtlar. N = 1.000, A = 2, d = 3 örneğinde eş olasılıkla bir indis seçersek başarı olasılığı 2/1.000'dir. Pell ailesinde son kontrole gelen indisler 0, 8 ve 800'dür. 0 elenir, dolayısıyla aday isabeti 2/3 olur. Bu iki oranın paydaları farklıdır.
 

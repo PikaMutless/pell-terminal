@@ -3,13 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "benchmark:demo": "bun run generate && node scripts/generate_demo_benchmarks.mjs",
+    "benchmark:demo": "bun run generate && node scripts/generate_demo_benchmarks.mjs && node scripts/demo-report.mjs",
     "generate": "bun generate.ts",
     "typecheck": "bun x --package typescript@5.9.3 tsc --target es2022 --strict --noEmit hybrid.ts",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node test.cjs && node tests/regression/demo.cjs && node tests/regression/routes.cjs",
+    "test": "node test.cjs && node tests/regression/demo.cjs && node tests/regression/routes.cjs && node tests/regression/benchmarks.mjs",
     "test:browser": "node tests/browser/demo.mjs"
   },
   "dependencies": {

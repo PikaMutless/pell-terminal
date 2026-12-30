@@ -2,6 +2,7 @@
 
 const alan = id => document.getElementById(id);
 const sayi = deger => deger.toLocaleString("tr-TR");
+const hazirVeri = JSON.parse(alan("hazirVeri").textContent);
 const UST_SINIR = 100000000000;
 const SATIR_ADEDI = 12;
 let dizi;
@@ -11,6 +12,9 @@ let isci;
 let cozumSuresi;
 let cozumAdimi;
 let tahminiSure;
+let cozumBandi;
+let etkinTablo = true;
+let tahminAdimi;
 
 function tamSayi(id, alt, ust) {
   const metin = alan(id).value.trim().replace("−", "-");
@@ -97,6 +101,7 @@ function sayfayiYaz(no) {
 }
 
 function sekmeSec(tablo) {
+  etkinTablo=tablo;
   alan("sonuclar").setAttribute("aria-pressed", tablo);
   alan("yontemler").setAttribute("aria-pressed", !tablo);
   alan("tablo").hidden = !tablo || !sonuc;
@@ -114,8 +119,8 @@ function isabetYaz() {
     : "Bu hesaplamada son kontrole gelen aday yok.";
 }
 
-function sureleriYaz(tarama, tahmini, adim) {
-  if (tahmini) tahminiSure = tarama;
+function sureleriYaz(tarama, tahmini, adim, bant) {
+  if (tahmini) { tahminiSure = tarama; tahminAdimi = adim; }
   alan("tur").textContent = tahmini ? "Tam tarama tahmini" : "Tam tarama";
   alan("sure2").textContent = sureYaz(tarama,adim);
   alan("kazancAd").textContent = tahmini ? "Tahmini süre kazancı" : "Süre kazancı";
@@ -123,6 +128,10 @@ function sureleriYaz(tarama, tahmini, adim) {
   alan("kazanc").textContent = (tarama < cozumSuresi && fark.includes("×") ? "−" : "") + fark;
   alan("oranAd").textContent = tahmini ? "Tahmini süre oranı" : "Süre oranı";
   alan("oran").textContent = cozumSuresi && tarama ? sayi(tarama / cozumSuresi) + " kat" : "—";
+  if(!tahmini && Math.abs(tarama-cozumSuresi)<=cozumBandi+bant){
+    alan("kazancAd").textContent="Karşılaştırma";
+    alan("kazanc").textContent="Ölçüm belirsizliği içinde";
+  }
   alan("tara").hidden = !tahmini;
   alan("tara").textContent = "Tam tara";
   alan("bilgi").textContent = tahmini
@@ -139,6 +148,7 @@ function calistir(tam) {
     alan("durum").textContent = "";
     alan("bilgi").textContent = "";
     alan("tara").hidden = true;
+    alan("hesaplayici").style.minHeight="";
     alan("hata").textContent = "Hesaplama tamamlanamadı. Girdileri kontrol edip yeniden dene.";
     yeni.terminate();
   };
@@ -149,15 +159,19 @@ function calistir(tam) {
       cozumSuresi = data.sure;
       cozumAdimi = data.adim;
       alan("durum").textContent = "";
-      sayfayiYaz(1);
+      cozumBandi=data.bant;
+      sayfayiYaz(sayfa && sayfa<=Math.ceil(sonuc.adet/SATIR_ADEDI)?sayfa:1);
       sekmeSec(alan("sonuclar").getAttribute("aria-pressed") === "true");
       const [ad,neden]=yontemBilgisi(sonuc);
       alan("yontem").textContent=ad;
       alan("gerekce").textContent=neden;
+      const kayit=hazirVeri.cases.find(x=>x.A===dizi.A && x.d===dizi.d && x.N===dizi.N);
+      alan("referansNotu").textContent=kayit?"Referans cihazda · "+demoSonucu(hazirVeri,kayit):"";
       alan("sure").textContent = sureYaz(cozumSuresi,data.adim);
       isabetYaz();
+      alan("hesaplayici").style.minHeight="";
     } else {
-      sureleriYaz(data.tarama, data.tahmini,data.adim);
+      sureleriYaz(data.tarama, data.tahmini,data.adim,data.bant);
       yeni.terminate();
       isci = null;
     }
@@ -184,10 +198,16 @@ function baslat() {
   alan("hata").textContent = "";
   alan("N").value = sayi(N);
   dizi = { A, d, N, son: 7 };
+  // İşçi sonucu beklerken açık panelin yüksekliğini koru.
+  const panel=alan(etkinTablo?"tablo":"karsilastirma");
+  const yukseklik=panel.offsetHeight;
+  if(yukseklik) alan("hesaplayici").style.minHeight=alan("hesaplayici").offsetHeight+"px";
   sonuc = null;
   alan("adet").textContent = "";
   alan("durum").textContent = "Hesaplanıyor…";
-  sekmeSec(true);
+  sekmeSec(etkinTablo);
+  for(const id of ["satirlar","sure","gerekce","referansNotu","yontem"]) alan(id).replaceChildren();
+  tahminiSure=null;
   diziyiYaz();
   alan("tara").hidden = true;
   taramaBekle();
@@ -198,7 +218,7 @@ alan("tara").onclick = () => {
   if (isci) {
     isci.terminate();
     isci = null;
-    sureleriYaz(tahminiSure, true);
+    sureleriYaz(tahminiSure, true, tahminAdimi);
     alan("bilgi").textContent = "Tarama durduruldu. Önceki süre tahmini gösteriliyor.";
   } else {
     taramaBekle();

@@ -80,7 +80,14 @@ Python solve(...,"hybrid",source="lmm",generator="pair",stats={}) ve JS coz(A,d,
 
 Python'da `python3 python/pell.py 1 47 100000000 --method hybrid` ile başlayın. `ara` içindeki stats sözlüğünde B, scanned, roots ve steps alanlarını izleyin. `python3 python/karsilastir.py 2 3 1000` aynı girdiyi yöntemler arasında karşılaştırır. Eski jump ve filter, büyük B'de aynı yedeğe geçebildiği için komut bu durumda filtreyi ayrıca ölçmez.
 
-Web’de kararı pell-base.js verir. hybrid.ts içindeki işaretli tamsayı işlemlerini değiştirdiğinizde `bun run typecheck` ve `bun run generate` çalıştırın. public/tarama.js içindeki yontemBilgisi, karar.tip ve gerçek sayaçlardan metni üretir. yaris yalnız karşılaştırmada klasik başlangıç taramasını zorlar. İz seçenekleri ayrı koşudadır. İşçi kodu oluşturulurken global yardımcılar isciOlustur listesine eklenir. [Koşullar ve örnekler](YONTEM_SECIM_RAPORU.md).
+Web’de kararı `pell-base.js` verir. `hybrid.ts` değiştiğinde `bun run typecheck` ve `bun run generate` çalıştırın. `public/tarama.js` içindeki `yontemBilgisi`, karar tipinden ve sayaçlardan metin üretir. Canlı işçinin bağımlılıkları `isciOlustur` içinde listelenir. [Koşullar ve örnekler](YONTEM_SECIM_RAPORU.md).
+
+## Hazır ölçümden ekrana
+
+1. `scripts/demo-cases.mjs` örnekleri ve yöntem kataloğunu tanımlar. `yaris(ref)` her sabit yolun uygulanabilirliğini ve koruma sınırlarını belirler. `yolKimligi` gerçekten çalışan yolu doğrular.
+2. `scripts/demo-measure.mjs` tarayıcıda özgün JavaScript kodunu zamanlar. `instrument` ayrı kopyadaki BigInt işlemlerini sayar. Üçüncü geçişte aşama kayıtları alınır. `scripts/demo-source.mjs` matematik ve ölçüm dosyalarının özetini, Python referansından da doğru çiftleri alır.
+3. `BROWSER_BIN=/usr/bin/helium-browser bun run benchmark:demo` temiz ölçüm kaynaklarından JSON ve [raporu](DEMO_BENCHMARK_RAPORU.md) üretir. `bun run test` kaynak özetini ve çiftleri denetler. Astro veriyi `index.html` içine ekler. Dosya açılırken ayrıca JSON yüklenmez.
+4. `public/karsilastir.js` süreleri ve işlem sayaçlarını ayrı ölçekler. `public/demo.js` yalnız seçili satırları hazırlar ve ortak saati ilerletir. Görsel seçimler işçiye gönderilmez. `public/ekran.js` canlı isteklerde etkin sekmeyi korur ve sonuçları yalnız güncel işçiden kabul eder.
 
 ## Seçici sürümü ve tekrar edilebilir deney
 
