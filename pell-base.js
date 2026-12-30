@@ -71,9 +71,10 @@ function* pellNoktalari(D, q, u, v, sinir, sonX, iz, mod="jump", kayit) {
   if(kayit) kayit("başlangıç değeri sınandı",Number(sinir),bulunan,"baslangic");
 }
 
-function* carpanCiftleri(t, q) {
+function* carpanCiftleri(t, q, kayit) {
   // D = t² olduğunda (x − ty)(x + ty) = q².
   for (let a = 1n; a * a <= q * q; a++) {
+    if(kayit && (a<=32n || a%128n===0n)) kayit("Çarpan deneniyor",Number(a-1n),null,"bolen");
     if (q * q % a !== 0n) continue;
     const b = q * q / a;
     if ((a + b) % 2n === 0n && (b - a) % (2n * t) === 0n) {
@@ -106,7 +107,7 @@ function indisleriTara(A, d, indisler, yontem, kayit) {
     aday++;
     const m = kareKoku(toplam(A, d, n));
     if (m !== null) noktalar.push([n, m]);
-    if(kayit && aday%128===0) kayit("İndis kontrolü",aday,noktalar.length,"aday");
+    if(kayit && (aday<=32 || aday%128===0)) kayit("İndis kontrolü",aday,noktalar.length,"aday");
   }
   noktalar.sort((a, b) => a[0] - b[0]);
   return { yontem, noktalar, adet: noktalar.length, aday };
@@ -130,7 +131,7 @@ function cozumYolu(A,d,N,iz,options,karar) {
     const son = Math.min(N, Math.floor(1 + 2 * A / -d));
     Object.assign(karar,{tip:"decreasing",son});
     const indisler = Array.from({ length: son }, (_, i) => i + 1);
-    return indisleriTara(A, d, indisler, "Azalan dizi");
+    return indisleriTara(A, d, indisler, "Azalan dizi",kayit);
   }
 
   const sonX = D * BigInt(N) + q;
@@ -145,7 +146,7 @@ function cozumYolu(A,d,N,iz,options,karar) {
   if (t !== null) {
     Object.assign(karar,{tip:"factor",t});
     yontem = "Çarpan çiftleri";
-    kaynak = carpanCiftleri(t, q);
+    kaynak = carpanCiftleri(t, q,kayit);
   } else {
     const negative = [];
     const [u, v] = temelCozum(D, negative);
@@ -178,17 +179,17 @@ function cozumYolu(A,d,N,iz,options,karar) {
         return direct(decision.reason);
       }
       if (source === "scan") {
-        if (sinir > 100000n) throw Error("Tarama sınırı");
+        if (sinir > (options.experiment==="wide" && !auto ? 1000000n : 100000n)) throw Error("Tarama sınırı");
         for (let y=0n; y<sinir; y+=2n) {
           stats.scanned++;
-          if(kayit && stats.scanned%16===0) kayit("Çift y taraması",stats.scanned,0,"tarama");
+          if(kayit && (stats.scanned<=16 || stats.scanned%128===0)) kayit("Çift y taraması",stats.scanned,0,"tarama");
           const x=kareKoku(q*q+D*y*y);
           if (x!==null) aileler.push([x,y]);
         }
       } else if (source === "lmm") {
         try {
           if(kayit) stats.trace=kayit;
-          aileler.push(...seedsLmm(D,mutlakQ,sinir,sonX,u,v,negative,stats,options.limit??200000));
+          aileler.push(...seedsLmm(D,mutlakQ,sinir,sonX,u,v,negative,stats,options.limit??200000,auto || options.experiment!=="standard"));
         } catch (err) {
           if (!auto || !(err instanceof RangeError) || err.message!=="PQa bütçesi") throw err;
           return direct(err.message);
@@ -196,6 +197,7 @@ function cozumYolu(A,d,N,iz,options,karar) {
       } else throw Error("source");
       delete stats.trace;
       Object.assign(karar,{tip:source,generator,auto,families:aileler.length});
+      if (!auto && options.experiment) karar.experiment=options.experiment;
       if(kayit) kayit(source==="scan"?"Çift y kontrolü":"PQa adımı",stats.scanned||stats.steps,0,source==="scan"?"tarama":"pqa");
       if (iz) Object.assign(iz,{u,v,D,q,sonX,sinir,aileler,stats});
       if (options.ready) options.ready(aileler.length);
@@ -250,6 +252,7 @@ function cozumYolu(A,d,N,iz,options,karar) {
     if (n < 1 || n > N) continue;
     if (toplam(A, d, n) !== m * m) throw Error("Pell dönüşümü doğrulanamadı.");
     noktalar.push([n, m]);
+    if(kayit) kayit("Son doğrulama",noktalar.length,noktalar.length,"dogrulama");
   }
   noktalar.sort((a, b) => a[0] - b[0]);
   return { yontem, noktalar, adet: noktalar.length, aday };

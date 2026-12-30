@@ -2,11 +2,12 @@
 
 const ORNEK_ADEDI = 90000;
 
-function tara(A, d, bas, son, sonuc) {
+function tara(A, d, bas, son, sonuc, liste) {
   let adet = 0;
   for (let n = bas; n <= son; n++) {
     const m = kareKoku(toplam(A, d, n));
     if (m === null) continue;
+    if (liste) liste.push([n,m]);
     if (sonuc) {
       if (adet >= sonuc.adet) throw Error("Tam taramada fazladan çözüm çıktı.");
       const [beklenenN, beklenenM] = satir(sonuc, adet);
@@ -31,26 +32,29 @@ function tahmin(A, d, N) {
   return (performance.now() - basla) * N / ORNEK_ADEDI;
 }
 
-// Çok kısa işlemleri bir grupta tekrarla, üç grubun ortanca süresini al.
+// Canlı hesap için ısınma, saat çözünürlüğüne göre gruplama ve 15 medyan grubu.
 function medyan(islem, olcu) {
-  const adim=olcu?saatAdimi():0;
+  const adim=saatAdimi();
   const sureler = [];
-  for (let tur = 0; tur < 3; tur++) {
+  islem();
+  for (let tur = 0; tur < 15; tur++) {
     const basla = performance.now();
     let tekrar = 0;
     do {
       islem();
       tekrar++;
-    } while (performance.now() - basla < 5 && tekrar < 10000);
+    } while (performance.now() - basla < Math.max(1, 20*adim) && tekrar < 50000);
     if(olcu) olcu.adim=Math.max(olcu.adim||0,adim/tekrar);
     sureler.push((performance.now() - basla) / tekrar);
   }
-  return sureler.sort((a, b) => a - b)[1];
+  sureler.sort((a,b)=>a-b);
+  if(olcu) olcu.bant=Math.max(olcu.adim,2*sureler.map(x=>Math.abs(x-sureler[7])).sort((a,b)=>a-b)[7]);
+  return sureler[7];
 }
 
 // Süreler ms. Son anlamlı basamağı saat kuantumu ve dört basamakla sınırla.
 function sureYaz(ms, hassasiyet = 0) {
-  if (!(ms > 0) || ms < hassasiyet) return "Ölçüm çözünürlüğünün altında";
+  if (!Number.isFinite(ms) || !(ms > 0) || ms < hassasiyet) return "Ölçüm çözünürlüğünün altında";
   const basamak = hassasiyet ? Math.min(3, Math.floor(Math.log10(ms/hassasiyet))) : 3;
   const [k, e] = ms.toExponential(Math.max(0,basamak)).split("e");
   const us = [...String(Number(e))].map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹⁻"["0123456789-".indexOf(c)]).join("");
@@ -99,104 +103,56 @@ function yontemBilgisi(r) {
   }
 }
 
-function yaris(A,d,N,ref) {
-  const satirlar=[];
-  for(const mod of ["brute","filter","jump","auto"]){
-    const brute=mod==="brute";
-    const tahmini=brute && N>ORNEK_ADEDI;
-    const options=mod==="auto"?{}:{classic:mod};
-    const calis=()=>brute ? (tahmini?tahmin(A,d,N):tara(A,d,1,N)) : coz(A,d,N,null,options);
-    const ilk=calis();
-    const [isim,neden]=brute?["Brute force","Her indis sırayla sınanır."]:yontemBilgisi(ilk);
-    const ad=mod==="filter"?"Pell + modüler filtre":mod==="jump"?"Pell + modüler atlama":isim;
-    if(ilk.blocked || (!brute && mod!=="auto" && ilk.karar.tip!==mod)){
-      satirlar.push({mod,ad,engel:ilk.blocked?neden:"Pell uygulanamaz. "+neden});
-      continue;
-    }
-    if(brute && !tahmini) tara(A,d,1,N,ref);
-    if(!brute){
-      if(ilk.adet!==ref.adet) throw Error("Çözüm sayıları farklı.");
-      for(let i=0;ilk.noktalar && i<ref.adet;i++){
-        const [n,m]=satir(ilk,i),[j,k]=satir(ref,i);
-        if(n!==j||m!==k) throw Error("Çözüm çiftleri farklı.");
-      }
-    }
-    // Ölçümde iz, DOM, mesajlaşma ve referans kontrolü yok.
-    const olcu={};
-    const sure=tahmini?[calis(),calis(),calis()].sort((a,b)=>a-b)[1]:medyan(calis,olcu);
-    const kayitlar=[];
-    const bas=performance.now();
-    // Her sayaç kendi aşamasında birikimlidir. Aşamalar iç içe geçebilir.
-    const sayaclar = new Map();
-    let tamamlanan = 0;
-    function trace(asama, is, adet, tur) {
-      if (tur) {
-        const onceki = sayaclar.get(tur) ?? 0;
-        if (is < onceki) throw Error("İş sayacı geriye gitti: " + tur);
-        tamamlanan += is - onceki;
-        sayaclar.set(tur, is);
-      }
-      kayitlar.push({asama, is, adet, tamamlanan, t: performance.now() - bas});
-    }
-    trace(brute?"indis kontrolü":"başlangıç kontrolü",0,0);
-    if(brute){
-      const son=tahmini?ORNEK_ADEDI:N;
-      const ornek=ORNEK_ADEDI/3;
-      const blok=tahmini?ornek/50:Math.max(1,Math.ceil(son/150));
-      const ofsetler=ornekBaslangiclari(N).map((bas,i)=>bas-1-i*ornek);
-      let adet=0;
-      for(let i=1;i<=son;i+=blok){
-        const j=Math.min(son,i+blok-1);
-        const ofset = tahmini ? ofsetler[Math.floor((i-1)/ornek)] : 0;
-        adet+=tara(A,d,i+ofset,j+ofset);
-        trace(tahmini?"Örnek indis":"İndis kontrolü",j,adet,"indis");
-      }
-    }else{
-      coz(A,d,N,null,{...options,trace});
-    }
-    const son=kayitlar.at(-1);
-    trace(tahmini?"örnek indis tarandı":brute?"indis tarandı":"aday doğrulandı",brute?son.is:ilk.aday,tahmini?son.adet:ref.adet,brute?null:"aday");
-    const toplam=kayitlar.at(-1).t;
-    for(const k of kayitlar) k.t=toplam?sure*k.t/toplam:sure;
-    kayitlar[0].t=0;
-    kayitlar.at(-1).t=sure;
-    const baslangic=brute?"Doğrudan tarama":ilk.karar.B===undefined?"Pell gerekmiyor":
-      ilk.stats?.source==="squarefree"?"Doğrudan adaylar":"B = "+ilk.karar.B.toLocaleString("tr-TR");
-    const ozet=brute?"":ilk.stats?.source==="lmm"
-      ? ilk.stats.roots+" kök · "+ilk.stats.steps+" PQa adımı"
-      : ilk.stats?.source==="scan"?ilk.stats.scanned+" çift y":ilk.karar.B===undefined||ilk.stats?.source==="squarefree"?"":ilk.karar.B+" başlangıç değeri";
-    satirlar.push({mod,ad,neden,sure,adim:olcu.adim,tahmini,kayitlar,baslangic,ozet,toplamIs:tamamlanan});
+// Hazır deneylerin planı. Seçim ile ölçüm farklıdır. Özel dalların önceliği
+// doğrudan çözücünün yapılandırılmış kararından gelir.
+function yaris(ref) {
+  const {tip,B,q}=ref.karar;
+  const pell=B!==undefined;
+  const rows=[];
+  function ekle(id,options={},uygun=true,limit=false,neden="Bu girdi farklı bir matematiksel dalda.") {
+    const durum=!uygun?"inapplicable":limit?"limit":"pending";
+    rows.push({id,options,durum,engel:durum==="pending"?null:neden});
   }
-  return satirlar;
+  for(const key of ["constant","square","decreasing","negative","factor"])
+    ekle(key,{},tip===key);
+  for(const mod of ["filter","jump"])
+    ekle(mod,{classic:mod},pell,B>100000n,pell?"B, 100.000 tarama sınırını aşıyor.":"Pell dalı gerekmiyor.");
+  for(const source of ["scan","lmm"])
+    for(const generator of ["pair","cheb"])
+      ekle(source+"+"+generator,{source,generator},pell,source==="scan" && B>100000n,
+        pell?"B, 100.000 tarama sınırını aşıyor.":"Pell dalı gerekmiyor.");
+  ekle("squarefree",{source:"squarefree"},pell);
+  ekle("standard",{source:"lmm",generator:"cheb",experiment:"standard"},pell && q%2===0,false,
+    pell?"Tek q için indirgemeli LMM ile aynı yol.":"Pell dalı gerekmiyor.");
+  ekle("wide",{source:"scan",generator:"cheb",experiment:"wide"},pell && B>100000n,B>1000000n,
+    !pell?"Pell dalı gerekmiyor.":B<=100000n?"Normal çift y taramasıyla aynı yol.":"B, deney sınırı 1.000.000 değerini aşıyor.");
+  ekle("brute");
+  return rows;
 }
 
-function demoVerisi(A,d,N,karsilastir) {
-  const iz = {indisler:[]};
-  const sonuc = coz(A,d,N,iz);
-  postMessage({sonuc,iz});
-  if (!karsilastir) return;
-  const yollar=yaris(A,d,N,sonuc);
-  postMessage({yollar,hizli:yollar[3].sure,dogrudan:yollar[0].sure,tahmini:yollar[0].tahmini});
+function yolKimligi(r) {
+  if (r.karar.experiment) return r.karar.experiment;
+  if (!r.stats) return r.karar.tip;
+  return r.stats.source==="squarefree" ? "squarefree" : r.stats.source+"+"+r.stats.generator;
 }
 
 function hesapla({ data }) {
   const { A, d, N, tam } = data;
-  if (data.demo) return demoVerisi(A, d, N, data.demo >= 2);
   let sonuc = data.sonuc;
   if (!tam) {
     sonuc = coz(A,d,N);
     const olcu={};
     const sure = medyan(()=>coz(A,d,N),olcu);
-    postMessage({ sonuc, sure,adim:olcu.adim });
+    postMessage({ sonuc, sure,...olcu });
   }
   if (!tam && N > ORNEK_ADEDI) {
-    postMessage({ tarama: [tahmin(A,d,N),tahmin(A,d,N),tahmin(A,d,N)].sort((a,b)=>a-b)[1], tahmini: true });
+    postMessage({ tarama: medyan(()=>tahmin(A,d,N)), tahmini: true });
     return;
   }
   tara(A,d,1,N,sonuc);
   const olcu={};
   const tarama=medyan(()=>tara(A,d,1,N),olcu);
-  postMessage({tarama,adim:olcu.adim,tahmini:false});
+  postMessage({tarama,...olcu,tahmini:false});
 }
 
 // Dosyaya çift tıklayınca da çalışması için işçi kodunu bellekte oluştur.
@@ -206,7 +162,7 @@ function isciOlustur() {
     terim, toplam, tamKok, kareKoku, duzenliSonuc, satir,
     lifted, pqa, seedsLmm, chebFamily, kaynakSec, temelCozum, ilerle, uygun, aile, pellNoktalari, carpanCiftleri,
     karesizBolenler, karesizIndisler, indisleriTara, coz,
-    ornekBaslangiclari, saatAdimi, cozumYolu, yontemBilgisi, yaris, tara, tahmin, medyan, demoVerisi, hesapla
+    ornekBaslangiclari, saatAdimi, cozumYolu, tara, tahmin, medyan, hesapla
   ];
   const kod = [
     '"use strict";',

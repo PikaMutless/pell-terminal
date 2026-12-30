@@ -47,8 +47,9 @@ function pqa(D:bigint,z:bigint,M:bigint,stats:Stats,limit:number):Point|null {
 }
 
 function seedsLmm(D:bigint,Q:bigint,B:bigint,end:bigint,u:bigint,v:bigint,
-                  negative:Point[],stats:Stats,limit:number){
-  const R=Q%2n?Q:Q/2n
+                  negative:Point[],stats:Stats,limit:number,reduce=true){
+  // İndirgemesiz sürüm yalnızca sabit deney yolunda çalışır.
+  const R=!reduce || Q%2n ? Q : Q/2n
   const points=new Map<bigint,Point>([[0n,[Q,0n]]])
   for(let h=2n;h<=R;h++){
     if(R%h) continue

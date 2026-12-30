@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "benchmark:demo": "bun run generate && node scripts/generate_demo_benchmarks.mjs",
     "generate": "bun generate.ts",
     "typecheck": "bun x --package typescript@5.9.3 tsc --target es2022 --strict --noEmit hybrid.ts",
     "dev": "astro dev",
