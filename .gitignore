@@ -11,4 +11,3 @@ tests/visual/output/
 /benchmark/results/*
 !/benchmark/results/.gitkeep
 /benchmark/engine/
-/Pell_Terminal_Benchmark.zip

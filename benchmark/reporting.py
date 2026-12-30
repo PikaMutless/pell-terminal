@@ -183,6 +183,22 @@ def plot(path, title, xlabel, ylabel, series, logx=True, logy=True):
     path.write_text("".join(out) + "</g></svg>", encoding="utf8")
 
 
+def rule_text(rule):
+    mode, b, w, k = rule
+    if mode in ("cost", "mixed"):
+        return {
+            "scan+cheb": f"B≤{b} veya B≤min(100000,{w}R,{k}⌊√N⌋)",
+            "lmm+cheb": f"B>{b}, (B>{w}R veya B>100000), {w}R≤{k}⌊√N⌋",
+            "squarefree": f"B>{b}, min(B′,{w}R)>{k}⌊√N⌋ (B′=B, B>100000 ise ∞)",
+        }
+    direct = f"B>100000, |q|>{w}, N≤{k}" if mode != "single" else "yalnız PQa bütçesi"
+    return {
+        "scan+cheb": f"B≤{b}",
+        "lmm+cheb": f"B>{b}, doğrudan koşul yok",
+        "squarefree": direct,
+    }
+
+
 def optimization(e):
     rows = list(e.rows())
     export(e, rows)
@@ -216,6 +232,14 @@ def optimization(e):
                 continue
             first = sum(diff(x, y) < -band(x, y) for x, y in pts)
             second = sum(diff(x, y) > band(x, y) for x, y in pts)
+
+            def side(items):
+                n1 = sum(diff(x, y) < -band(x, y) for x, y in items)
+                n2 = sum(diff(x, y) > band(x, y) for x, y in items)
+                if not items:
+                    return ""
+                return f"{a} {n1}, {b} {n2}, belirsiz {len(items) - n1 - n2}"
+
             comparisons.append(
                 {
                     "Yöntem 1": a,
@@ -226,7 +250,9 @@ def optimization(e):
                     else "B>100000, |q|>5000, N≤100000"
                     if b == "squarefree"
                     else "sabit deney",
-                    "Öneri": str(tuple(rule))
+                    "Alt bölge": side([(x, y) for x, y in data if x["B"] <= low]),
+                    "Üst bölge": side([(x, y) for x, y in data if x["B"] > high]),
+                    "Öneri": rule_text(rule)["lmm+cheb"]
                     if b in ("squarefree", "lmm+cheb")
                     and a != "standard+cheb"
                     and a != "lmm+pair"
@@ -276,15 +302,18 @@ def optimization(e):
             grouped[r["gercek"]].append(r)
     summary = []
     used = rule if meta["onay"] else selection.V1
-    for name, items in grouped.items():
+    for name, condition in rule_text(used).items():
+        items = grouped[name]
         summary.append(
             {
-                "Matematiksel koşul": "Pell, " + name,
+                "Matematiksel koşul": "d>0, q≠0, X≥|q|, D kare değil",
                 "Seçilen yöntem": name,
-                "Geçiş sınırı": str(tuple(used)),
-                "Seçim gerekçesi": "Doğrulama ve nihai karar kapısı"
-                if meta["onay"]
-                else "v1 korundu",
+                "Geçiş sınırı": condition,
+                "Seçim gerekçesi": {
+                    "lmm+cheb": "Başlangıç taramasından kaçın",
+                    "scan+cheb": "Kısa çift y araması",
+                    "squarefree": "İndisleri doğrudan dene",
+                }[name],
                 "Ortalama süre (ms)": fmt(avg(r["medyan_ms"] for r in items)),
                 "Ortalama aday sayısı": avg(r["aday"] for r in items),
                 "Test sayısı": len(items),
@@ -344,6 +373,18 @@ def optimization(e):
             f"{k} = {fmt(v) if k.endswith('_ms') else v}" for k, v in data.items()
         )
 
+    scores = Counter(ranking(g)[0] for g in final)
+    fair = [
+        g
+        for g in final
+        if ranking(g)[0] not in ("eksik", "belirsiz") and ok(g["new"]) and ok(g["old"])
+    ]
+    wins = {
+        m: sum(g[m]["gercek"] == ranking(g)[0] for g in fair) for m in ("old", "new")
+    }
+    eq = list(paired(final, "old", "new"))
+    better = sum(diff(x, y) > band(x, y) for x, y in eq)
+    worse = sum(diff(x, y) < -band(x, y) for x, y in eq)
     out = f"""# Yöntem seçimi optimizasyonu
 
 {intro(e, rows)}
@@ -354,6 +395,8 @@ Kalibrasyon sonrası adaylar {meta["alternatif"]}. Doğrulama ortalamaları (ms)
 Kilitlenen aday **{meta["kilit"]}**, kural {rule}. Doğrulama için {stats(meta["dogrulama"])}. Nihai test için {stats(meta["nihai"])}. Python uygulama kapısı **{meta["onay"]}**.
 
 Nihai kümede {len(changes)} eş. Eski ve yeni girdi medyanlarının ortalaması sırasıyla {fmt(avg(x["medyan_ms"] for x, y in paired(final, "old", "new")))} ve {fmt(avg(y["medyan_ms"] for x, y in paired(final, "old", "new")))} ms. Kural değişimi yalnız iki kapı geçildiğinde önerilir.
+
+Girdi bazında yeni yöntem {better}, eski yöntem {worse} kez ayırt edilebilir ölçüde hızlıydı. {len(eq) - better - worse} eş belirsizdi. Sabit yöntem yarışında {scores["eksik"]} eksik ve {scores["belirsiz"]} belirsiz vaka vardı. {len(fair)} eksiksiz ve ayırt edilebilir girdide eski kural {wins["old"]}, yeni kural {wins["new"]} kez en hızlı yolu seçti. Bu iki başarı sayısı ortalama süre iyileşmesinden farklı bir soruyu yanıtlar. 00_04 yalnız nihai girdileri özetler. Örnek sayısı sıfır olduğunda ortalama hücreleri boş kalır.
 
 {(ROOT / "protocol.md").read_text(encoding="utf8")}
 
@@ -533,6 +576,21 @@ def normal(e):
         ],
         reverse=True,
     )[:5]
+    stages = [
+        "| Sabit yol | Arama | Üretim | Modüler kontrol | Son doğrulama |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for (m,), items in grouped((r for r in rows if ok(r)), "istenen").items():
+        stages.append(
+            "| "
+            + m
+            + " | "
+            + " | ".join(
+                fmt(mean_field(items, k + "_ms"))
+                for k in ("arama", "uretim", "moduler", "dogrulama")
+            )
+            + " |"
+        )
     report = f"""# Pell Terminal kapsamlı deney raporu
 
 {intro(e, rows)}
@@ -558,9 +616,15 @@ Eski ve güncel seçicinin {len(paired_auto)} eşinde süre ortalamaları {fmt(a
 
 ## Yöntem seçimi
 
-Etkin kural {e.meta["kural"]}. Tam denetimde seçimler {dict(conditions)}. Klasik filtre ve atlama sabit karşılaştırmalardır. Otomatik seçim özel eşitliklerden sonra çift y veya LMM ile aileleri bulur, geçerli fazları Chebyshev ile üretir. Karesiz yol indisleri doğrudan dener. Kural ayrıntıları model.md dosyasındadır.
+{chr(10).join("- " + name + " için " + cond for name, cond in rule_text(e.meta["kural"]).items())}
+
+Etkin kural {e.meta["kural"]}. Tam denetimde seçimler {dict(conditions)}. Klasik filtre ve atlama sabit karşılaştırmalardır. Otomatik seçim özel eşitliklerden sonra çift y veya LMM ile aileleri bulur, geçerli fazları Chebyshev ile üretir. Karesiz yol indisleri doğrudan dener. Özel dallar sırasıyla d=0 veya q=0, d<0, X<|q| ve kare D koşullarındadır.
 
 En hızlı sabit yolu seçme başarısı {successes}/{eligible} ({100 * successes / eligible if eligible else "tanımsız"} %). Bantları örtüşen {ranks["belirsiz"]}, eksik {ranks["eksik"]} vaka paydaya girmez. Karşılaştırılabilen {len(losses)} girdide adaptif medyan / en küçük sabit medyan oranının medyanı {st.median(losses) if losses else "tanımsız"}. En büyük ayırt edilebilir kayıplar (oran, girdi, seçilen, kazanan) {worst}.
+
+## Ayrı tanı koşularındaki süreler (ms)
+
+{chr(10).join(stages)}
 
 ## Yorum ve kısıtlar
 

@@ -141,3 +141,9 @@ Web otomatik olarak hybrid çalıştırır. Python'da `python3 python/pell.py 1 
 Özel durumlar önce çözülür. B ≤ 32 ise çift y taranır. Aksi halde R = |q|/gcd(2,q) için B ≤ 3R ve B ≤ 100000 olduğunda tarama, diğer durumlarda LMM 3 planlanır. Bu planın tahmini maliyeti (tarama için B, LMM için 3R) 12⌊√N⌋ değerini aşarsa karesiz bölenler doğrudan indis üretir. Otomatik modda 200000 PQa adımı yetmezse kısmi liste atılır ve karesiz bölenler denenir. Pell ailelerinde Chebyshev 1 kullanılır. Bu deneysel katsayılar sürüm 2 içindir. Karşılaştırma için Python’da rule=selection.V1 ve JS’de version: 1 kullanılabilir. [Ölçümler](TEST_RAPORU.md) ve [türetim](KODU_OKU.md) ayrıntıları açıklar.
 
 Bun 1.5.0 ile `bun install --frozen-lockfile`, `bun run typecheck`, `bun run generate`, `bun run test`, `python3 tests/hybrid.py` ve `bun run build` çalıştırın. generate, pell-base.js ile hybrid.ts dosyalarını tek klasik public/pell.js kaynağına dönüştürür. Bu dosyayı elle düzenlemeyin. İşçi aynı fonksiyonları Blob'a ekler.
+
+## Taşınabilir deney paketi
+
+[Dağıtım ZIP’i](Pell_Terminal_Benchmark.zip) Python 3.10 ve üzeriyle çevrimdışı çalışır. [Kılavuz](benchmark/HOW_TO_TEST.md) menüyü, kontrol noktalarını ve donanım karşılaştırmasını anlatır. Depoda `cd benchmark` ardından `python3 run_benchmark.py` komutunu kullanın. Başka bilgisayarlarla aynı iş yükünü ölçmek için `--profile hardware` seçin.
+
+[Optimizasyon raporu](YONTEM_SECIM_OPTIMIZASYON_RAPORU.md) sürüm 2'nin nereden geldiğini, [kapsamlı deney](KAPSAMLI_TEST_RAPORU.md) sabitlenen kuralın farklı girdilerdeki sonuçlarını gösterir. Deney ZIP'leri yerel results dizinindedir. Program bunları yüklemez.

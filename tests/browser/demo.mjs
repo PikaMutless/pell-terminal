@@ -303,6 +303,13 @@ try {
   await page.waitForFunction(() => document.querySelector("#yontem").textContent.includes("LMM"));
   assert.match(await byId("gerekce").textContent(), /14 kök/);
   assert.equal(await read("adet"), "(8)");
+  await fill("d",9999);
+  await fill("N",100001);
+  await page.locator("#form button").click();
+  await page.waitForFunction(() => document.querySelector("#yontem").textContent.includes("Karesiz"));
+  assert.match(await read("gerekce"),/29\.991 > 3\.792/);
+  assert.match(await read("gerekce"),/712 indis/);
+  assert.equal(await read("adet"), "(1)");
   console.log("Helium/Chromium", browser.version(), frames, "görünüm");
   assert.deepEqual(errors, []);
 } finally {

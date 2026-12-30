@@ -81,3 +81,9 @@ Python solve(...,"hybrid",source="lmm",generator="pair",stats={}) ve JS coz(A,d,
 Python'da `python3 python/pell.py 1 47 100000000 --method hybrid` ile başlayın. `ara` içindeki stats sözlüğünde B, scanned, roots ve steps alanlarını izleyin. `python3 python/karsilastir.py 2 3 1000` aynı girdiyi yöntemler arasında karşılaştırır. Eski jump ve filter, büyük B'de aynı yedeğe geçebildiği için komut bu durumda filtreyi ayrıca ölçmez.
 
 Web’de kararı pell-base.js verir. hybrid.ts içindeki işaretli tamsayı işlemlerini değiştirdiğinizde `bun run typecheck` ve `bun run generate` çalıştırın. public/tarama.js içindeki yontemBilgisi, karar.tip ve gerçek sayaçlardan metni üretir. yaris yalnız karşılaştırmada klasik başlangıç taramasını zorlar. İz seçenekleri ayrı koşudadır. İşçi kodu oluşturulurken global yardımcılar isciOlustur listesine eklenir. [Koşullar ve örnekler](YONTEM_SECIM_RAPORU.md).
+
+## Seçici sürümü ve tekrar edilebilir deney
+
+Python'da `selection.choose`, web işçisinde `kaynakSec` R=|q|/gcd(2,q) ve tam karekök ile karar verir. B≤32 hızlı tarama, aksi halde tarama ve LMM için B ve 3R vekil maliyetleri kullanılır. Tarama 100.000 üstünde kapalıdır. Seçilen maliyet 12⌊√N⌋ üstünde ise doğrudan karesiz yöntem çalışır. V1 eski seçimi sınamak içindir. [Deneysel dayanak](YONTEM_SECIM_OPTIMIZASYON_RAPORU.md) iki çalışma ortamını ayrı değerlendirir.
+
+`benchmark/core.py` uygulanabilir yöntemleri ve bağımsız referansı, `measure.py` süre ve kaynak gözetimini, `diagnostics.py` yalnız ayrı sayaç geçişinde oluşturulan kodu içerir. `experiment.py` kontrol noktaları ve ZIP, `reporting.py` tablolar, `merge_results.py` ortak girdi kesişimiyle ilgilenir. `python3 benchmark/package.py` güncel matematik kaynaklarını yerel paket içine kopyalar. `python3 tests/benchmark_cross.py` bağımsız referans, Python ve JS çiftlerini çaprazlar.

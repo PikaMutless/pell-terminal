@@ -1,0 +1,4 @@
+﻿Matematiksel koşul,Seçilen yöntem,Geçiş sınırı,Seçim gerekçesi,Ortalama süre (ms),Ortalama aday sayısı,Test sayısı
+"d>0, q≠0, X≥|q|, D kare değil",scan+cheb,"B≤32 veya B≤min(100000,3R,12⌊√N⌋)",Kısa çift y araması,,,0
+"d>0, q≠0, X≥|q|, D kare değil",lmm+cheb,"B>32, (B>3R veya B>100000), 3R≤12⌊√N⌋",Başlangıç taramasından kaçın,9.956e-02,1.9166666666666667,36
+"d>0, q≠0, X≥|q|, D kare değil",squarefree,"B>32, min(B′,3R)>12⌊√N⌋ (B′=B, B>100000 ise ∞)",İndisleri doğrudan dene,2.550e-01,925.1632653061224,49

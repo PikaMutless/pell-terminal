@@ -14,6 +14,12 @@ lines.on("line", line => {
     const args = JSON.parse(line);
     const result = coz(...args);
     const elapsed = performance.now() - start;
+    if(result.adet>10000 && args[4]?.sampleLarge){
+      const count=result.adet;
+      const samples=[0,1,Math.floor(count/3),Math.floor(count/2),count-2,count-1].map(i=>[i,satir(result,i).map(Number)]);
+      console.log(JSON.stringify({count,samples,elapsed,method:result.yontem}));
+      return;
+    }
     const pairs = Array.from({ length: result.adet }, (_, i) => {
       const [n, m] = satir(result, i);
       // Girdi sınırlarında kök ve indis güvenli tam sayıdır.

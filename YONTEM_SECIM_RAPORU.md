@@ -70,9 +70,9 @@ Sıfır, işaret, kare ve norm koşulları matematikseldir. 32, 3 ve 12 deneysel
 
 ## Ölçülen farklar
 
-**Üçüncü örnek** için eski otomatik yol 4,979 × 10¹ ms, adaptif LMM + Chebyshev 5,069 × 10⁻¹ ms sürdü. İkisinde de aynı 13 çift çıktı. Bu, karesiz bölenlerden LMM’ye geçişi ve üretici değişimini birlikte ölçer. Başlangıç yöntemi LMM’de sabitken doğrudan Pell çarpımı 1,924 × 10⁻¹ ms sürdü. Dolayısıyla bu ölçümde Chebyshev eklemek daha uzun sürdü. Tek çalıştırma dizisiyle küçük farklara istatistiksel anlam yüklenemez.
+**Üçüncü örnek** için eski otomatik yol 5,322 × 10¹ ms, adaptif LMM + Chebyshev 2,28 × 10⁻¹ ms sürdü. İkisinde de aynı 13 çift çıktı. Bu, karesiz bölenlerden LMM’ye geçişi ve üretici değişimini birlikte ölçer. Başlangıç yöntemi LMM’de sabitken doğrudan Pell çarpımı 1,768 × 10⁻¹ ms sürdü. Dolayısıyla bu ölçümde Chebyshev eklemek daha uzun sürdü. Tek çalıştırma dizisiyle küçük farklara istatistiksel anlam yüklenemez.
 
-**İkinci örnekte** B = 10. Klasik filtre 5,302 × 10⁻² ms, klasik atlama 7,123 × 10⁻² ms, adaptif yol 6,31 × 10⁻² ms sürdü. Tamamı sekiz çift buldu. Bu örneğin amacı üç ayrı ailenin korunmasıdır.
+**İkinci örnekte** B = 10. Klasik filtre 2,275 × 10⁻² ms, klasik atlama 2,406 × 10⁻² ms, adaptif yol 2,348 × 10⁻² ms sürdü. Tamamı sekiz çift buldu. Bu örneğin amacı üç ayrı ailenin korunmasıdır.
 
 **Maliyet kuralı** (1, 9999, 100000) girdisinde doğrudan yolu seçti. Bu koşuda zorlanmış LMM daha kısa sürdü. Eşiklerin yeniden kalibrasyonunda bu örnek dikkate alınmalıdır.
 
@@ -114,7 +114,7 @@ Pozitif kare olmayan D için temelCozum sürekli kesirle u,v bulur. T(x,y) = (ux
 | Azalan, negatif, çarpan | pell-base.js, cozumYolu, indisleriTara, carpanCiftleri | ara, dogrudan_tara, carpan_ciftleri |
 | Yedek | karesizBolenler, karesizIndisler | karesiz_bolenler, karesiz_tara |
 | Filtre ve atlama | pellNoktalari, aile, uygun, ilerle | baslangiclar, aileyi_tara, uygun_mu, ilerle |
-| Hybrid | cozumYolu, hybrid.ts, seedsLmm ve chebFamily | ara, python/hybrid.py |
+| Hybrid | cozumYolu, hybrid.ts, kaynakSec, seedsLmm ve chebFamily | ara, python/selection.py, python/hybrid.py |
 | Tam tarama | public/tarama.js, tara ve tahmin | kokler, python/karsilastir.py |
 
 ## Sekiz karar sorusunun sonuçları
@@ -139,4 +139,4 @@ Yarışta public/tarama.js içindeki yaris dört yolu ayrı ayrı ısıtır. Ayn
 - [K. Matthews, 2002, §4–5](https://www.numdam.org/item/JTNB_2002__14_1_257_0/) · İlkel sınıflar ve sürekli kesirler. Bu projede diskriminant 4D.
 - [J. P. Robertson, teknik not, PQa ve LMM](https://cjhb.site/Files.php/Books/math/B3.4/pell.pdf) · Görevde verilen teknik kaynak.
 - [P. Brandi ve P. E. Ricci, 2020, §2](https://doi.org/10.3390/sym12050746) · Matris kuvvetleri ve Chebyshev.
-- Yerel depoda doğrulanan kod dayanağı HEAD `ade7a14812d1261e7b490a694d6e785327996fc8`. Ölçümler bu commit üzerine yerel hibrit ve arayüz değişiklikleri uygulanmış çalışma ağacına aittir.
+- Sürüm 2 karar kodu `dc60e89f6b6778f471de41f57f836ec47cdff9bc`. [Kalibrasyon ve bağımsız tarayıcı deneyi](YONTEM_SECIM_OPTIMIZASYON_RAPORU.md) ayrı ölçümlerdir.
