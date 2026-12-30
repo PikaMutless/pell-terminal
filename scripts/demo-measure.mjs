@@ -207,7 +207,7 @@ export function measure({sample,ref,counted}) {
       if(keyOf[unit]?.includes(event.kind))done=event.n
       if(event.hits!==null && event.kind!=="baslangic")hits=Math.max(hits,event.hits)
       if(i%stride===0 || i===log.length-1 || event.kind!==log[i+1]?.kind)
-        entries.push({t:duration?row.sure*event.t/duration:row.sure,n:done,hits,phase:event.phase})
+        entries.push({t:duration?row.sure*(event.t/duration):row.sure,n:done,hits,phase:event.phase})
     }
     entries.push({t:row.sure,n:row.total,hits:row.adet,phase:"Sonuç"})
     // Sayılan aşama erken bitiyorsa toplam ilerleme için ortak süreyi kullan.
