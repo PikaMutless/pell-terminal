@@ -81,7 +81,10 @@ export function measure({sample,ref,counted}) {
       }
       return
     }
-    const expected=compact?starts.flatMap(a=>Array.from({length:size},(_,i)=>[a+i,2*(a+i)]))
+    const expected=compact?starts.flatMap(a=>Array.from({length:size},(_,i)=>{
+      if(d!==2*A || !Number.isInteger(Math.sqrt(A)))throw Error("Örnek için bağımsız formül gerekli")
+      return [a+i,Math.sqrt(A)*(a+i)]
+    }))
       :sampled?ref[1].filter(([n])=>range(n)):ref[1]
     if(r.adet!==expected.length)throw Error("Adet "+row.id)
     r.noktalar.forEach(([n,m],i)=>{
@@ -207,7 +210,9 @@ export function measure({sample,ref,counted}) {
         entries.push({t:duration?row.sure*event.t/duration:row.sure,n:done,hits,phase:event.phase})
     }
     entries.push({t:row.sure,n:row.total,hits:row.adet,phase:"Sonuç"})
-    row.linear=row.tahmini || !row.total || !entries.some(k=>k.t>0&&k.t<row.sure&&k.n>0&&k.n<row.total)
+    // Sayılan aşama erken bitiyorsa toplam ilerleme için ortak süreyi kullan.
+    row.linear=row.tahmini || !row.total || entries.some(k=>k.n===row.total&&k.t<row.sure)
+      || !entries.some(k=>k.t>0&&k.t<row.sure&&k.n>0&&k.n<row.total)
     row.kayitlar=entries
   }
   const eligible=plan.filter(r=>r.durum==="ok" && !r.tahmini)

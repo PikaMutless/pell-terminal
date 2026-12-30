@@ -27,9 +27,7 @@ function ornekBaslangiclari(N) {
 function tahmin(A, d, N) {
   const blok = ORNEK_ADEDI / 3;
   const baslangiclar = ornekBaslangiclari(N);
-  const basla = performance.now();
   for (const bas of baslangiclar) tara(A, d, bas, bas + blok - 1);
-  return (performance.now() - basla) * N / ORNEK_ADEDI;
 }
 
 // Canlı hesap için ısınma, saat çözünürlüğüne göre gruplama ve 15 medyan grubu.
@@ -146,7 +144,10 @@ function hesapla({ data }) {
     postMessage({ sonuc, sure,...olcu });
   }
   if (!tam && N > ORNEK_ADEDI) {
-    postMessage({ tarama: medyan(()=>tahmin(A,d,N)), tahmini: true });
+    const olcu={};
+    const oran=N/ORNEK_ADEDI;
+    const tarama=medyan(()=>tahmin(A,d,N),olcu)*oran;
+    postMessage({tarama,adim:olcu.adim*oran,bant:olcu.bant*oran,tahmini:true});
     return;
   }
   tara(A,d,1,N,sonuc);
