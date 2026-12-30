@@ -113,7 +113,7 @@ Başlangıç sınırının ispatı ve Python karşılıkları [KODU_OKU.md](KODU
 
 **Tam tarama** 1'den N'ye kadar her indisi sınar. Her isabette sıradaki (n, m) çiftini, sonda da çözüm sayısını kontrol eder. N ≤ 90.000 ise otomatik çalışır. Büyük N için baştan, ortadan ve sondan 30.000'er indis alınır. Tahmini süre, örnek süresi × N / 90.000 olarak hesaplanır. Tahmin yalnızca süreye aittir. Çözüm tablosu seçilen matematiksel yöntemle bütün aralık için hesaplanır.
 
-Süre kazancı = tarama süresi − çözüm süresi. Kısa işlemlerde üç grubun çağrı başına ortalamalarının medyanı kullanılır. Süreler bilimsel gösterimli ms birimindedir. Her işçinin izleri ölçüm dışında toplanıp kendi medyanına ölçeklenir. Tüm satırlar aynı zaman eksenini paylaşır. Aşama sayaçları iş türüne özgüdür. Tahmini tam taramada çözümler yalnız örneklenen indisler içindir.
+Süre kazancı = tarama süresi − çözüm süresi. Kısa işlemlerde üç grubun çağrı başına ortalamalarının medyanı kullanılır. Süreler bilimsel gösterimli ms birimindedir. Her işçinin izleri ölçüm dışında toplanıp kendi medyanına ölçeklenir. Tüm satırlar aynı zaman eksenini paylaşır. Her çubuk kendi kaydındaki tamamlanan / toplam işlem oranını gösterir. Bir yöntem bittiğinde çubuğu tamamen dolar. Tahmini tam taramada çözümler yalnız örneklenen indisler içindir.
 
 **İsabet oranları** iki farklı soruyu yanıtlar. N = 1.000, A = 2, d = 3 örneğinde eş olasılıkla bir indis seçersek başarı olasılığı 2/1.000'dir. Pell ailesinde son kontrole gelen indisler 0, 8 ve 800'dür. 0 elenir, dolayısıyla aday isabeti 2/3 olur. Bu iki oranın paydaları farklıdır.
 

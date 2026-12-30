@@ -12,7 +12,7 @@ Aynı örneği hesaplayıcıda göstermek için genel terimin yanındaki n alan�
 
 ## 2. Algoritmaları karşılaştır
 
-**Başlat** ile ölçülmüş izi oynatın. Duraklatıp oklarla ilerleyin. Başa dönmek veya hız değiştirmek çözümü yeniden ölçmez. Süreler bilimsel gösterimli ms birimindedir. Çubukların tamamı aynı süre eksenini kullanır. Mevcut aşaması görünen bir Pell ailesinin toplam işini baştan bilmediğimiz için tamamlanana kadar yüzde vermiyoruz.
+**Başlat** ile ölçülmüş izi oynatın. Duraklatıp oklarla ilerleyin. Başa dönmek veya hız değiştirmek çözümü yeniden ölçmez. Süreler bilimsel gösterimli ms birimindedir. Çubuklar her yöntemde tamamlanan işlemleri o yöntemin toplamına böler. İlk örnekte filtre 10/10, atlama 8/8 ve adaptif yol 6/6 olduğunda üç çubuk da tamamen dolar. Ortak saat geçen süreyi gösterir.
 
 - **A = 2, d = 3, N = 1.000**. B = 2. Klasik filtre her Pell noktasını sınar. Atlamada iki faz denendikten sonra geçerli fazdan devam edilir. İç adaylar 0, 8, 800. İki pozitif sonuç var.
 - **A = 4, d = 3, N = 100.000**. Başlangıçlar (5, 0), (7, 2), (11, 4). Her aile kendi iki ilk çiftini kullanır. Sekiz sonuç elde edilir.

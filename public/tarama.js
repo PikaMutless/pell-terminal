@@ -119,8 +119,17 @@ function yaris(A,d,N,ref) {
     const sure=tahmini?[calis(),calis(),calis()].sort((a,b)=>a-b)[1]:medyan(calis,olcu);
     const kayitlar=[];
     const bas=performance.now();
-    function trace(asama,is,adet){
-      kayitlar.push({asama,is,adet,t:performance.now()-bas});
+    // Her sayaç kendi aşamasında birikimlidir. Aşamalar iç içe geçebilir.
+    const sayaclar = new Map();
+    let tamamlanan = 0;
+    function trace(asama, is, adet, tur) {
+      if (tur) {
+        const onceki = sayaclar.get(tur) ?? 0;
+        if (is < onceki) throw Error("İş sayacı geriye gitti: " + tur);
+        tamamlanan += is - onceki;
+        sayaclar.set(tur, is);
+      }
+      kayitlar.push({asama, is, adet, tamamlanan, t: performance.now() - bas});
     }
     trace(brute?"indis kontrolü":"başlangıç kontrolü",0,0);
     if(brute){
@@ -133,13 +142,13 @@ function yaris(A,d,N,ref) {
         const j=Math.min(son,i+blok-1);
         const ofset = tahmini ? ofsetler[Math.floor((i-1)/ornek)] : 0;
         adet+=tara(A,d,i+ofset,j+ofset);
-        trace(tahmini?"Örnek indis":"İndis kontrolü",j,adet);
+        trace(tahmini?"Örnek indis":"İndis kontrolü",j,adet,"indis");
       }
     }else{
       coz(A,d,N,null,{...options,trace});
     }
     const son=kayitlar.at(-1);
-    trace(tahmini?"örnek indis tarandı":brute?"indis tarandı":"aday doğrulandı",brute?son.is:ilk.aday,tahmini?son.adet:ref.adet);
+    trace(tahmini?"örnek indis tarandı":brute?"indis tarandı":"aday doğrulandı",brute?son.is:ilk.aday,tahmini?son.adet:ref.adet,brute?null:"aday");
     const toplam=kayitlar.at(-1).t;
     for(const k of kayitlar) k.t=toplam?sure*k.t/toplam:sure;
     kayitlar[0].t=0;
@@ -149,7 +158,7 @@ function yaris(A,d,N,ref) {
     const ozet=brute?"":ilk.stats?.source==="lmm"
       ? ilk.stats.roots+" kök · "+ilk.stats.steps+" PQa adımı"
       : ilk.stats?.source==="scan"?ilk.stats.scanned+" çift y":ilk.karar.B===undefined||ilk.stats?.source==="squarefree"?"":ilk.karar.B+" başlangıç değeri";
-    satirlar.push({mod,ad,neden,sure,adim:olcu.adim,tahmini,kayitlar,baslangic,ozet});
+    satirlar.push({mod,ad,neden,sure,adim:olcu.adim,tahmini,kayitlar,baslangic,ozet,toplamIs:tamamlanan});
   }
   return satirlar;
 }

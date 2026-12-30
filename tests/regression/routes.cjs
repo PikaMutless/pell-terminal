@@ -63,6 +63,8 @@ for(const [A,d,N] of [[2,3,1000],[4,3,100000],[1,47,100000000]]){
   const ref=ctx.coz(A,d,N);
   const rows=ctx.yaris(A,d,N,ref);
   assert.equal(rows.length,4);
+  if(N===1000) assert.deepEqual(Array.from(rows,r=>r.toplamIs),[1000,10,8,6]);
+  if(d===47) assert.equal(rows[3].toplamIs,77+14+119+2*15+13);
   assert.equal(rows[3].ad,ctx.yontemBilgisi(ref)[0]);
   if(d===47) assert.equal(rows[0].kayitlar.at(-1).is,90000);
   if(d===3) assert.notEqual(rows[1].ad,rows[2].ad);
@@ -71,6 +73,10 @@ for(const [A,d,N] of [[2,3,1000],[4,3,100000],[1,47,100000000]]){
   assert.equal(!!rows[2].engel,d===47);
   for(const row of rows.filter(r=>!r.engel)){
     assert.ok(row.sure>0);
+    assert.equal(row.kayitlar[0].tamamlanan,0);
+    assert.equal(row.kayitlar.at(-1).tamamlanan,row.toplamIs);
+    assert.ok(row.toplamIs>0);
+    assert.ok(row.kayitlar.every((k,i)=>!i||k.tamamlanan>=row.kayitlar[i-1].tamamlanan));
     assert.ok(row.kayitlar.every((k,i)=>!i||k.t>=row.kayitlar[i-1].t));
     if(!row.tahmini)assert.equal(row.kayitlar.at(-1).adet,ref.adet);
   }

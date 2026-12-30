@@ -46,7 +46,7 @@ function* aile(x, y, u, v, D, q, sonX) {
 function* pellNoktalari(D, q, u, v, sinir, sonX, iz, mod="jump", kayit) {
   let adim=0, bulunan=0;
   for (let y = 0n; y < sinir; y++) {
-    if(kayit && y%128n===0n) kayit("Başlangıç taraması",Number(y),bulunan);
+    if(kayit && (sinir<=128n || y%128n===0n)) kayit("Başlangıç taraması",Number(y),bulunan,"baslangic");
     const x = kareKoku(q * q + D * y * y);
     if (x === null) continue;
     if (iz) iz.aileler.push([x, y]);
@@ -57,18 +57,18 @@ function* pellNoktalari(D, q, u, v, sinir, sonX, iz, mod="jump", kayit) {
           if(j>q) bulunan++;
           yield [j,k];
         }
-        if(kayit) kayit("Pell noktası sınandı",++adim,bulunan);
+        if(kayit) kayit("Pell noktası sınandı",++adim,bulunan,"pel");
         [j,k]=ilerle(j,k,u,v,D);
       }
     } else {
       for(const nokta of aile(x,y,u,v,D,q,sonX)){
         if(nokta[0]>q) bulunan++;
         yield nokta;
-        if(kayit) kayit("atlamalı Pell noktası",++adim,bulunan);
+        if(kayit) kayit("atlamalı Pell noktası",++adim,bulunan,"pel");
       }
     }
   }
-  if(kayit) kayit("başlangıç değeri sınandı",Number(sinir),bulunan);
+  if(kayit) kayit("başlangıç değeri sınandı",Number(sinir),bulunan,"baslangic");
 }
 
 function* carpanCiftleri(t, q) {
@@ -106,7 +106,7 @@ function indisleriTara(A, d, indisler, yontem, kayit) {
     aday++;
     const m = kareKoku(toplam(A, d, n));
     if (m !== null) noktalar.push([n, m]);
-    if(kayit && aday%128===0) kayit("İndis kontrolü",aday,noktalar.length);
+    if(kayit && aday%128===0) kayit("İndis kontrolü",aday,noktalar.length,"aday");
   }
   noktalar.sort((a, b) => a[0] - b[0]);
   return { yontem, noktalar, adet: noktalar.length, aday };
@@ -179,7 +179,7 @@ function cozumYolu(A,d,N,iz,options,karar) {
         if (sinir > 100000n) throw Error("Tarama sınırı");
         for (let y=0n; y<sinir; y+=2n) {
           stats.scanned++;
-          if(kayit && stats.scanned%16===0) kayit("Çift y taraması",stats.scanned,0);
+          if(kayit && stats.scanned%16===0) kayit("Çift y taraması",stats.scanned,0,"tarama");
           const x=kareKoku(q*q+D*y*y);
           if (x!==null) aileler.push([x,y]);
         }
@@ -194,7 +194,7 @@ function cozumYolu(A,d,N,iz,options,karar) {
       } else throw Error("source");
       delete stats.trace;
       Object.assign(karar,{tip:source,generator,auto,families:aileler.length});
-      if(kayit) kayit(source==="scan"?"Çift y kontrolü":"PQa adımı",stats.scanned||stats.steps,0);
+      if(kayit) kayit(source==="scan"?"Çift y kontrolü":"PQa adımı",stats.scanned||stats.steps,0,source==="scan"?"tarama":"pqa");
       if (iz) Object.assign(iz,{u,v,D,q,sonX,sinir,aileler,stats});
       if (options.ready) options.ready(aileler.length);
       const rows=new Map();
@@ -202,7 +202,7 @@ function cozumYolu(A,d,N,iz,options,karar) {
       let fazSayisi=0;
       function faz(cift,tek){
         fazSayisi+=2;
-        kayit("faz kontrolü ("+Number(cift)+" + "+Number(tek)+" uygun)",fazSayisi,rows.size);
+        kayit("faz kontrolü ("+Number(cift)+" + "+Number(tek)+" uygun)",fazSayisi,rows.size,"faz");
       }
       for (const [x,y] of aileler) {
         const pair=generator==="pair";
@@ -215,10 +215,13 @@ function cozumYolu(A,d,N,iz,options,karar) {
           const n=Number(index);
           aday++;
           if(iz) iz.indisler.push(n);
-          if(!n) continue;
+          if(!n) {
+            if(kayit) kayit("İç başlangıç kontrolü",aday,rows.size,"aday");
+            continue;
+          }
           if(toplam(A,d,n)!==m*m || (rows.has(n)&&rows.get(n)!==m)) throw Error("Aday");
           rows.set(n,m);
-          if(kayit) kayit("Üretim ve doğrulama",aday,rows.size);
+          if(kayit) kayit("Üretim ve doğrulama",aday,rows.size,"aday");
         }
       }
       const noktalar=[...rows].sort((a,b)=>a[0]-b[0]);
@@ -284,7 +287,7 @@ function pqa(D, z, M, stats, limit) {
       throw new RangeError("PQa bütçesi");
     stats.steps++;
     if (stats.trace && stats.steps % 16 === 0)
-      stats.trace("PQa adımı", stats.steps, 0);
+      stats.trace("PQa adımı", stats.steps, 0, "pqa");
     const num = P + tamKok(D) + (Q < 0n ? 1n : 0n);
     const a = num / Q - (num % Q && num < 0n != Q < 0n ? 1n : 0n);
     [B0, B1] = [B1, a * B1 + B0];
@@ -304,10 +307,10 @@ function seedsLmm(D, Q, B, end, u, v, negative, stats, limit) {
     if (R % h)
       continue;
     stats.H += Number(h);
-    stats.trace?.("Kök arama modülü", Number(h), 0);
     const M = h * h;
     for (const z of lifted(D, h)) {
       stats.roots++;
+      stats.trace?.("Kök sınandı", stats.roots, 0, "kok");
       const point = pqa(D, z, M, stats, limit);
       if (!point)
         continue;
@@ -337,6 +340,7 @@ function seedsLmm(D, Q, B, end, u, v, negative, stats, limit) {
       }
     }
   }
+  stats.trace?.("Kalıntı sınandı", stats.H, 0, "kalinti");
   return [...points.values()].sort((a, b) => a[1] < b[1] ? -1 : 1);
 }
 function* chebFamily(x, y, u, v, D, q, end, phase) {

@@ -60,15 +60,16 @@ function yarisAnlat(){
     const bitti=zaman>=yol.sure || adim===sonAdim;
     const kayit=bitti?yol.kayitlar.at(-1):yol.kayitlar.findLast(k=>k.t<=zaman)||yol.kayitlar[0];
     const etiket=yol.tahmini?"Tahmini · ":"";
-    let oran=null;
-    if(bitti) oran=100;
-    else if(yol.mod==="brute") oran=100*kayit.is/(yol.tahmini?90000:girdi.N);
-    cubuk.value=100*Math.min(zaman,yol.sure)/olcum.enUzun;
-
-    cubuk.setAttribute("aria-label",yol.ad+" · ortak zaman ekseni");
-    const yuzde=oran===null?"Toplam iş belirsiz":("%"+(bitti?100:Math.floor(oran)));
-    const durumMetni=yol.tahmini?"Tahmini "+yuzde+" · örnekte ":yuzde+" · ";
-    durum.textContent=durumMetni+sayi(kayit.is)+" "+kayit.asama+" · "+sayi(kayit.adet)+" çözüm";
+    const tamamlanan = kayit.tamamlanan;
+    const toplam = yol.toplamIs;
+    const yuzde = Math.floor(100 * tamamlanan / toplam);
+    cubuk.max = toplam;
+    cubuk.value = tamamlanan;
+    cubuk.setAttribute("aria-label", yol.ad + " · işlem ilerlemesi");
+    const sayac = sayi(tamamlanan) + " / " + sayi(toplam) + " işlem";
+    cubuk.setAttribute("aria-valuetext", sayac + " · %" + yuzde);
+    const ornek = yol.tahmini ? "Örnekte " : "";
+    durum.textContent = ornek + sayac + " · %" + yuzde + " · " + sayi(kayit.adet) + " çözüm · " + kayit.asama;
     bilgi.textContent=yol.baslangic+(bitti&&yol.ozet?" · "+yol.ozet:"")+" · "+etiket+"Geçen "+sureYaz(Math.min(zaman,yol.sure),yol.adim)+" / toplam "+sureYaz(yol.sure,yol.adim);
   });
   alan("konum").textContent=(olcum.tahmini?"Tahmini · ":"")+(adim===0?"Başlangıç":sureYaz(zaman));
@@ -153,7 +154,7 @@ function baslaDemo(no) {
     olcum.enUzun=Math.max(...data.yollar.map(y=>y.sure||0));
     sonAdim=300;
     const hibrit=data.yollar[3];
-    alan("yonerge").textContent=hibrit.neden+" "+(data.tahmini?"Brute force süresi tahmini, sayaçlar 90.000 örnek indise ait. ":"Tüm çiftler eşleşti. ")+"Çubuklar aynı zaman ölçeğinde ilerler. Yüzde, toplam işi bilinen yollar içindir. İzler ayrı çalıştırılıp medyana ölçeklendi.";
+    alan("yonerge").textContent=hibrit.neden+" "+(data.tahmini?"Brute force süresi tahmini, sayaçlar 90.000 örnek indise ait. ":"Tüm çiftler eşleşti. ")+"Her çubuk kendi işlem sayısını gösterir. Ortak saat ayrı ölçülen medyan sürelere göre ilerler.";
     is.terminate();
     goster();
   };

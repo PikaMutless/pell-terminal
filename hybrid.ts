@@ -1,5 +1,5 @@
 type Point = [bigint,bigint]
-type Stats = {H:number, roots:number, steps:number, trace?:(phase:string,count:number,hits:number)=>void}
+type Stats = {H:number, roots:number, steps:number, trace?:(phase:string,count:number,hits:number,kind:string)=>void}
 declare function tamKok(x:bigint):bigint
 declare function ilerle(x:bigint,y:bigint,u:bigint,v:bigint,D:bigint):Point
 declare function uygun(x:bigint,y:bigint,D:bigint,q:bigint):boolean
@@ -34,7 +34,7 @@ function pqa(D:bigint,z:bigint,M:bigint,stats:Stats,limit:number):Point|null {
     seen.add(key)
     if(stats.steps>=limit) throw new RangeError("PQa bütçesi")
     stats.steps++
-    if(stats.trace && stats.steps%16===0) stats.trace("PQa adımı",stats.steps,0)
+    if(stats.trace && stats.steps%16===0) stats.trace("PQa adımı",stats.steps,0,"pqa")
     const num=P+tamKok(D)+(Q<0n?1n:0n)
     const a=num/Q-(num%Q && (num<0n)!=(Q<0n)?1n:0n)
     ;[B0,B1]=[B1,a*B1+B0]
@@ -53,10 +53,10 @@ function seedsLmm(D:bigint,Q:bigint,B:bigint,end:bigint,u:bigint,v:bigint,
   for(let h=2n;h<=R;h++){
     if(R%h) continue
     stats.H+=Number(h)
-    stats.trace?.("Kök arama modülü",Number(h),0)
     const M=h*h
     for(const z of lifted(D,h)){
       stats.roots++
+      stats.trace?.("Kök sınandı",stats.roots,0,"kok")
       const point=pqa(D,z,M,stats,limit)
       if(!point) continue
       let [r,s]=point
@@ -77,6 +77,7 @@ function seedsLmm(D:bigint,Q:bigint,B:bigint,end:bigint,u:bigint,v:bigint,
       }
     }
   }
+  stats.trace?.("Kalıntı sınandı",stats.H,0,"kalinti")
   return [...points.values()].sort((a,b)=>a[1]<b[1]?-1:1)
 }
 

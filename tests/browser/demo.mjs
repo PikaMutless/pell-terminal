@@ -104,9 +104,27 @@ try {
   assert.equal(await byId("adim").inputValue(),"2");
   await page.keyboard.press("ArrowLeft");
   assert.equal(await byId("adim").inputValue(),"1");
+  const bars = () => page.locator("#yaris progress:visible").evaluateAll(items =>
+    items.map(el=>({width:el.getBoundingClientRect().width, max:el.max, value:el.value})));
+  await seek(0);
+  const startBars = await bars();
+  assert.deepEqual(startBars.map(b=>b.max),[1000,10,8,6]);
+  assert.ok(startBars.every(b=>b.value===0));
+  await seek(.5);
+  const midBars = await bars();
+  assert.deepEqual(midBars.map(b=>b.width),startBars.map(b=>b.width));
+  assert.doesNotMatch(await read("yaris"),/Toplam iş belirsiz/);
+  for (const row of await page.locator("#yaris article").all()) {
+    const [value,max] = await row.locator("progress").evaluate(el=>[el.value,el.max]);
+    assert.ok((await row.innerText()).includes(value.toLocaleString("tr-TR")+" / "+max.toLocaleString("tr-TR")+" işlem"));
+    if ((await row.innerText()).includes("%100")) assert.equal(value,max);
+  }
   const totals=await page.locator("#yaris small").allTextContents();
   await byId("hiz").selectOption("2");
   await seek(1);
+  const finishedBars=await bars();
+  assert.deepEqual(finishedBars.map(b=>b.width),startBars.map(b=>b.width));
+  assert.ok(finishedBars.every(b=>b.value===b.max));
   assert.deepEqual((await page.locator("#yaris small").allTextContents()).map(s=>s.split("toplam ")[1]),totals.map(s=>s.split("toplam ")[1]));
   await click("buyut");
   await page.waitForFunction(() => !!document.fullscreenElement);
@@ -135,6 +153,7 @@ try {
   assert.equal((await read("yaris")).match(/Uygulanamadı/g)?.length,2);
   assert.match(await read("yaris"),/13 çözüm/);
   assert.equal(await page.locator("#yaris progress:visible").count(),2);
+  assert.deepEqual((await bars()).map(b=>[b.value,b.max]),[[90000,90000],[253,253]]);
   await check("tahmin");
   await page.setViewportSize({width:320,height:568});
   for (const [a,d,n] of [[0,0,1],[2,4,100],[-10000,1,25],[10000,-1,100000000000],

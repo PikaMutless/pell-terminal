@@ -118,9 +118,9 @@ header { flex-wrap: wrap; }
   #sunum #ornek { width: 100%; }
 }
 #gerekce { display:block; color:var(--soluk); font-size: .9em; margin-top:6px; }
-#yaris article { padding:10px 14px; display:grid; grid-template-columns:1fr 1fr; gap:5px 14px; border:1px solid var(--cizgi); border-bottom:0; }
+#yaris article { padding:10px 14px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 14px; border:1px solid var(--cizgi); border-bottom:0; }
 #yaris article:last-child { background:#f2f7ff; color:#144fa6; }
-#yaris progress { width:100%; align-self:center; accent-color:#2466ca; height:14px; }
+#yaris progress { width:100%; min-width:0; align-self:center; accent-color:#2466ca; height:14px; }
 #yaris small, #yaris span { font-size:14px; font-variant-numeric:tabular-nums; }
 #yaris progress::-webkit-progress-bar { background:#e5ebf2; border-radius:5px; }
 #yaris progress::-webkit-progress-value { background:#235ac2; border-radius:5px; }
