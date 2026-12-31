@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {execFileSync} from "node:child_process";
 import {hash,oracle,source} from "../../scripts/demo-source.mjs";
 import {cases,methods} from "../../scripts/demo-cases.mjs";
 
@@ -14,18 +13,8 @@ assert.deepEqual(methods,data.methods);
 assert.deepEqual([0,1,2,3].map(g=>methods.filter(m=>m.group===g).length),[8,4,1,2]);
 assert.equal(data.cases.length,cases.length);
 const ids=methods.map(m=>m.id);
-const frequency=JSON.parse(execFileSync("python3",["-c",`
-import csv,json,glob,collections
-c=collections.Counter()
-with open(glob.glob("benchmark/evidence/03_*")[0], encoding="utf-8-sig") as f:
-    rows=csv.reader(f)
-    next(rows)
-    for r in rows:
-        c[({"d=0":"constant","q=0":"square"}[r[0]] if r[2]=="closed" else r[2])]+=int(r[4])
-print(json.dumps(c))
-`]));
-assert.deepEqual(data.frequency,frequency);
-assert.deepEqual(data.defaults,Object.keys(frequency).sort((a,b)=>frequency[b]-frequency[a]).slice(0,5));
+assert.equal(data.info.groups,31);
+assert.equal(data.info.version,3);
 const refs=oracle(cases);
 const measured=new Set(), automatic=new Set();
 let ok=0,limits=0,na=0,estimates=0;
@@ -100,10 +89,11 @@ for(const [i,s] of data.cases.entries()){
   const exact=s.rows.filter(r=>r.durum==="ok"&&!r.tahmini);
   const best=exact.reduce((a,b)=>a.sure<b.sure?a:b);
   assert.deepEqual(s.winners,exact.filter(r=>r.sure-r.band<=best.sure+best.band).map(r=>r.id));
-  for(const selection of [[],["brute"],data.defaults,ids,ids.slice(8,12)]){
+  for(const selection of [[],["brute"],[s.auto.actual,"brute"],ids,ids.slice(8,12)]){
     for(const metric of Object.keys(data.metrics)){
       for(const mode of ["opt","all","log"]){
         const {yollar,enUzun}=karsilastir(s,selection,mode!=="opt",mode==="log",metric);
+        assert.deepEqual(yollar.map(y=>y.id),selection.filter(id=>s.rows.some(r=>r.id===id&&r.durum==="ok")));
         const pool=yollar.filter(y=>mode!=="opt"||y.id!=="brute");
         assert.equal(enUzun,Math.max(0,...pool.map(y=>y.sure)));
         const max=Math.max(0,...pool.map(y=>y.counts[metric]??0));
@@ -120,5 +110,5 @@ for(const [i,s] of data.cases.entries()){
   }
 }
 assert.deepEqual(measured,new Set(ids));
-assert.deepEqual(automatic,new Set(Object.keys(frequency)));
+assert.deepEqual(automatic,new Set(methods.filter(m=>m.group===0).map(m=>m.id)));
 console.log(data.cases.length,"örnek,",measured.size,"yol,",ok,"kayıt (",estimates,"tahmin dahil),",limits,"sınır,",na,"uygulanamaz / aynı yol");

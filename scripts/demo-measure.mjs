@@ -37,7 +37,14 @@ export function measure({sample,ref,counted,rounds}) {
   const op=(key,x)=>{if(typeof x==="bigint")counts[key]++;return x}
   const instrumented=Function("counts","op",counted+"\nreturn {coz,tara,satir}")(counts,op)
   const api={coz,tara,satir}
-  const auto=coz(A,d,N)
+  // Katalog ve beklenen çiftler JSON üzerinden gelir. Ana işçiyle aynı BigInt yolunu ölç.
+  function safe(x){
+    const n=Number(x)
+    if(!Number.isSafeInteger(n) || BigInt(n)!==BigInt(x))throw RangeError("Hazır örnek sayı sınırı")
+    return n
+  }
+  const [a0,d0,n0]=[A,d,N].map(x=>BigInt(safe(x)))
+  const auto=coz(a0,d0,n0)
   const plan=yaris(auto)
   const actual=yolKimligi(auto)
   const compact=ref[0]==="kısmi"
@@ -55,7 +62,7 @@ export function measure({sample,ref,counted,rounds}) {
       for(const start of starts){
         for(let i=0;i<size;i+=stride){
           const n=Math.min(size-i,stride)
-          engine.tara(A,d,start+i,start+i+n-1,null,noktalar)
+          engine.tara(a0,d0,BigInt(start+i),BigInt(start+i+n-1),null,noktalar)
           done+=n
           trace?.("İndis kontrolü",done,noktalar.length,"indis")
         }
@@ -63,9 +70,9 @@ export function measure({sample,ref,counted,rounds}) {
       return {noktalar,adet:noktalar.length}
     }
     const opts=trace?{...row.options,trace}:row.options
-    const result=engine.coz(A,d,N,iz,opts)
+    const result=engine.coz(a0,d0,n0,iz,opts)
     if(!compact && !result.noktalar){
-      result.noktalar=Array.from({length:result.adet},(_,i)=>engine.satir(result,i))
+      result.noktalar=Array.from({length:safe(result.adet)},(_,i)=>engine.satir(result,i))
     }
     return result
   }
@@ -74,22 +81,22 @@ export function measure({sample,ref,counted,rounds}) {
       throw Error("Farklı yola geçildi "+row.id)
     const sampled=row.id==="brute" && estimated
     if(compact && !sampled){
-      if(r.adet!==ref[1][0])throw Error("Kapalı form uzunluğu")
+      if(safe(r.adet)!==ref[1][0])throw Error("Kapalı form uzunluğu")
       for(const [i,[n,m]] of Object.entries(ref[1][1])){
         const [j,k]=satir(r,Number(i))
-        if(j!==n || k!==BigInt(m))throw Error("Kapalı form satırı")
+        if(j!==BigInt(n) || k!==BigInt(m))throw Error("Kapalı form satırı")
       }
       return
     }
     const expected=compact?starts.flatMap(a=>Array.from({length:size},(_,i)=>{
       const root=kareKoku(BigInt(A))
       if(d!==2*A || root===null)throw Error("Örnek için bağımsız formül gerekli")
-      return [a+i,Number(root*BigInt(a+i))]
+      return [a+i,safe(root*BigInt(a+i))]
     }))
       :sampled?ref[1].filter(([n])=>range(n)):ref[1]
-    if(r.adet!==expected.length)throw Error("Adet "+row.id)
+    if(safe(r.adet)!==expected.length)throw Error("Adet "+row.id)
     r.noktalar.forEach(([n,m],i)=>{
-      if(n!==expected[i][0]||m!==BigInt(expected[i][1])||n<1||n>N||m<0n||toplam(A,d,n)!==m*m)
+      if(n!==BigInt(expected[i][0])||m!==BigInt(expected[i][1])||n<1||n>N||m<0n||toplam(A,d,n)!==m*m)
         throw Error("Çift "+row.id)
     })
   }
@@ -101,7 +108,7 @@ export function measure({sample,ref,counted,rounds}) {
       const first=compute(row)
       verify(row,first)
       row.actual=row.id==="brute"?"brute":yolKimligi(first)
-      row.adet=first.adet
+      row.adet=safe(first.adet)
       row.tahmini=row.id==="brute" && estimated
       row.scope=row.tahmini?"sample":compact?"compact":"pairs"
       row.multiplier=row.tahmini?N/ORNEK_ADEDI:1
@@ -162,14 +169,14 @@ export function measure({sample,ref,counted,rounds}) {
     }else if(key==="factor"){
       c.factor=Math.abs(2*A-d)
       c.modular=counts.modular
-      c.verify=r.adet
+      c.verify=safe(r.adet)
     }
     if(r.karar?.B!==undefined)c.cf=counts.cf
     if(iz.aileler){
       c.families=iz.aileler.length
       c.modular=counts.modular
       c.pell=counts.pell
-      c.verify=r.adet
+      c.verify=safe(r.adet)
       c.skipped=0
       if(key!=="filter"){
         for(let [x,y] of iz.aileler){
@@ -183,7 +190,7 @@ export function measure({sample,ref,counted,rounds}) {
       if(stats?.source==="lmm"){
         c.residues=stats.H;c.roots=stats.roots;c.pqa=stats.steps
         row.R=Math.abs(2*A-d)/(key==="standard"||d%2?1:2)
-      } else c.seed=stats?.scanned??Number(iz.sinir)
+      } else c.seed=stats?.scanned??safe(iz.sinir)
     }
     if(row.id==="auto")continue
     // Ayrı geçiş, zaman örneklerinin hiçbiri iz kaydı içermez.
@@ -199,7 +206,7 @@ export function measure({sample,ref,counted,rounds}) {
     const keyOf={index:["indis","aday"],factor:["bolen"],seed:["baslangic","tarama"],pqa:["pqa"]}
     const labels={index:"indis",factor:"çarpan",seed:"y",pqa:"PQa"}
     row.label=labels[unit]
-    row.baslangic=unit==="seed"?"B = "+Number(auto.karar.B).toLocaleString("tr-TR"):
+    row.baslangic=unit==="seed"?"B = "+safe(auto.karar.B).toLocaleString("tr-TR"):
       c.pqa!==undefined?c.roots+" kök · "+c.pqa+" PQa":"Doğrudan"
     let done=0,hits=0
     const entries=[{t:0,n:0,hits:0,phase:"Başlangıç"}]
@@ -220,6 +227,6 @@ export function measure({sample,ref,counted,rounds}) {
   const best=eligible.reduce((x,y)=>x.sure<y.sure?x:y)
   const winners=eligible.filter(r=>r.sure-r.band<=best.sure+best.band).map(r=>r.id)
   const {D,q,B}=auto.karar
-  return {...sample,D,q,B:B===undefined?null:Number(B),R:B===undefined?null:Math.abs(q)/(q%2?1:2),
+  return {...sample,D,q,B:B===undefined?null:safe(B),R:B===undefined?null:Math.abs(q)/(q%2?1:2),
     auto:adaptive,reasonAuto:yontemBilgisi(auto)[1],resolution,verification:ref[0],winners,rows:plan}
 }

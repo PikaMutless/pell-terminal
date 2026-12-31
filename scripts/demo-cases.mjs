@@ -1,6 +1,3 @@
-// Seçim sıklıkları. Yalnızca be4ca1539243 koşusunun tam doğrulanmış auto kayıtları.
-export const frequency = {"squarefree":1533,"lmm+cheb":1505,"scan+cheb":775,negative:431,
-  factor:363,square:358,decreasing:354,constant:351}
 export const groups = ["Otomatik çözüm yöntemleri","Klasik ve geliştirilmiş Pell yöntemleri","Referans yöntemler","Deneysel yöntemler"]
 export const methods = [
   ["scan+cheb",0,"Çift y taraması · Atlama · Chebyshev","Çift y değerlerinden aileleri bulur ve geçerli fazlarda bağıntı kullanır."],
@@ -40,5 +37,5 @@ export const cases = [
   [4,8,100000000000,8,"100 milyar çözüm","Bütün satırları saklamadan n ve 2n üreten kapalı form."],
   [4,-1,100,10,"Azalan dizi ve sıfır","Dokuzuncu toplam sıfır, ardından toplamlar negatif."],
   [-5,1,3,3,"Negatif toplamları eleme","Aralıktaki her toplam negatif. Boş sonuç geçerlidir."],
-  [10000,-1,100000,1,"Azalan dizide aday eleme","20.001 olası indisi karesiz bölenlerle daraltır. Son toplam sıfırdır."]
+  [10000,-1,100000,6,"Azalan dizide aday eleme","20.001 olası indisi karesiz bölenlerle daraltır. Son toplam sıfırdır."]
 ].map(([A,d,N,son,title,reason])=>({A,d,N,son,title,reason}))
