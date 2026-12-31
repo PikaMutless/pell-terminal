@@ -30,7 +30,7 @@ export function instrument(source) {
 
 // Bu kod sayfada, gerçek tarayıcı motorunda çalışır. Zamanlanan yol için
 // global kaynaklar, sayaç koşusu için ayrı bir kopya kullanılır.
-export function measure({sample,ref,counted}) {
+export function measure({sample,ref,counted,rounds}) {
   const {A,d,N}=sample
   const clock=()=>performance.now()
   const counts={sqrt:0,mul:0,div:0,mod:0,cf:0,pell:0,modular:0,cheb:0}
@@ -82,8 +82,9 @@ export function measure({sample,ref,counted}) {
       return
     }
     const expected=compact?starts.flatMap(a=>Array.from({length:size},(_,i)=>{
-      if(d!==2*A || !Number.isInteger(Math.sqrt(A)))throw Error("Örnek için bağımsız formül gerekli")
-      return [a+i,Math.sqrt(A)*(a+i)]
+      const root=kareKoku(BigInt(A))
+      if(d!==2*A || root===null)throw Error("Örnek için bağımsız formül gerekli")
+      return [a+i,Number(root*BigInt(a+i))]
     }))
       :sampled?ref[1].filter(([n])=>range(n)):ref[1]
     if(r.adet!==expected.length)throw Error("Adet "+row.id)
@@ -121,14 +122,14 @@ export function measure({sample,ref,counted}) {
     return clock()-t
   }
   for(const r of running){
-    for(let i=0;i<4;i++)compute(r)
+    for(let i=0;i<6;i++)compute(r)
     for(;;){
       const elapsed=batch(r)
-      if(elapsed>=Math.max(5,resolution*200)||r.loops>=131072)break
+      if(elapsed>=Math.max(8,resolution*400)||r.loops>=131072)break
       r.loops*=2
     }
   }
-  for(let i=0;i<17;i++){
+  for(let i=0;i<rounds;i++){
     for(let j=0;j<running.length;j++){
       const r=running[(i+(i%2?-j:j)+running.length)%running.length]
       const time=batch(r)/r.loops*r.multiplier

@@ -12,7 +12,7 @@ const refs=oracle(cases)
 const counted=instrument(source)
 const browser=await chromium.launch({executablePath:process.env.BROWSER_BIN,headless:true})
 try{
-  const info={version:1,commit:git("rev-parse","HEAD"),hash:hash(),groups:17,
+  const info={version:2,commit:git("rev-parse","HEAD"),hash:hash(),groups:31,
     cpu:os.cpus()[0].model,os:os.platform()+" "+os.arch(),browser:browser.version(),
     timestamp:new Date().toISOString(),sampleSize:90000,estimateAbove:200000}
   const defaults=Object.keys(frequency).sort((a,b)=>frequency[b]-frequency[a]).slice(0,5)
@@ -24,7 +24,7 @@ try{
   await page.goto("https://demo.invalid/")
   await page.addScriptTag({content:source})
   for(const [i,sample] of cases.entries()){
-    const result=await page.evaluate(measure,{sample,ref:refs[i],counted})
+    const result=await page.evaluate(measure,{sample,ref:refs[i],counted,rounds:info.groups})
     console.log(sample.title,result.auto.actual,result.winners)
     data.cases.push(result)
   }
