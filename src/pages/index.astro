@@ -35,16 +35,17 @@ import Kesfet from "../components/Kesfet.astro";
       </div>
       <form id="form" autocomplete="off">
         <label>İlk terim
-          <span><var>A</var> = <input id="A" value="2" inputmode="text" required></span>
+          <span><var>A</var> = <input id="A" value="2" inputmode="text" aria-describedby="kurallar" required></span>
         </label>
         <label>Ortak fark
-          <span><var>d</var> = <input id="d" value="3" inputmode="text" required></span>
+          <span><var>d</var> = <input id="d" value="3" inputmode="text" aria-describedby="kurallar" required></span>
         </label>
         <label>Üst sınır
-          <span><var>N</var> = <input id="N" value="100.000.000.000" inputmode="numeric" required></span>
+          <span><var>N</var> = <input id="N" value="100.000.000.000" inputmode="text" aria-describedby="kurallar" required></span>
         </label>
         <button class="mavi">Hesapla <span aria-hidden="true">↵</span></button>
       </form>
+      <p class="bilgi" id="kurallar">A ve d için −10.000 ile 10.000 arası · N için 1 ile 10<sup>1000</sup> arası. 1e1000 biçimini de kullanabilirsin. <button id="ust" class="metin">N = 10<sup>1000</sup> kullan</button></p>
       <p id="hata" role="alert"></p>
       <div id="ifadeler">
         <div class="satir">
@@ -56,7 +57,7 @@ import Kesfet from "../components/Kesfet.astro";
           <span>Genel terim</span>
           <div class="mat"><var>a</var>ₙ = <span id="formul"></span></div>
           <label id="sorgu" class="mat">
-            <var>n</var> = <input id="n" aria-label="Terim indisi" inputmode="numeric" value="8">
+            <var>n</var> = <input id="n" aria-label="Terim indisi" inputmode="text" value="8">
             <output id="deger"></output>
           </label>
         </div>
@@ -79,8 +80,9 @@ import Kesfet from "../components/Kesfet.astro";
         <button class="metin" aria-controls="karsilastirma" aria-pressed="false" id="yontemler">Yöntem karşılaştırması</button>
         <span class="mat" id="sinir"></span>
       </div>
-      <p role="status" id="durum"></p>
+      <div class="baslik"><p role="status" id="durum"></p><button id="iptal" hidden>İptal et</button></div>
       <div id="tablo">
+        <div class="baslik" id="temsil"><p class="bilgi" id="kapsam"></p><button id="indir">Sayfayı indir · JSON</button></div>
         <table aria-label="Kısmi toplamı tam kare olan indisler">
           <thead>
             <tr>
@@ -94,10 +96,12 @@ import Kesfet from "../components/Kesfet.astro";
         </table>
         <p id="bos" hidden>Bu aralıkta tam kare kısmi toplam bulunamadı.</p>
         <nav id="sayfalar" aria-label="Sonuç sayfaları" hidden>
+          <button id="ilk">İlk</button>
           <button id="geri" aria-label="Önceki sayfa">←</button>
-          <label>Sayfa <input id="sayfa" inputmode="numeric" value="1"></label>
+          <label>Sayfa <input id="sayfa" inputmode="text" value="1"></label>
           <span id="sonSayfa"></span>
           <button id="ileri" aria-label="Sonraki sayfa">→</button>
+          <button id="son">Son</button>
         </nav>
       </div>
       <div id="karsilastirma" hidden>

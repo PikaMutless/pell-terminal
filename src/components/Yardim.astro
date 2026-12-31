@@ -7,15 +7,17 @@
     <var>n</var> değerlerinde tam kare elde ederiz?</p>
   <p class="mat">Sₙ = n [2A + (n − 1)d] / 2 = m²</p>
   <p>İlk terimi ve ortak farkı −10.000 ile 10.000 arasında seç.
-    Üst sınır 1 ile 100 milyar arasında olabilir. Tüm değerler tam sayı olmalı.</p>
+    Üst sınır 1 ile 10<sup>1000</sup> arasında olabilir. Tüm değerler tam sayı olmalı.</p>
   <p>Örneğin A = 2 ve d = 3 için ilk sekiz terimin toplamı
     2 + 5 + 8 + 11 + 14 + 17 + 20 + 23 = 100 = 10² olur.
     Tabloda bu yüzden n = 8 ve m = 10 görürsün. Sıfır da tam karedir.</p>
   <p>Ortak fark pozitifse x = 2dn + 2A − d ve y = 2m dönüşümüyle
     x² − 2dy² = (2A − d)² elde edilir. Uygun çözümler ilk eşitlikte doğrulanır.</p>
-  <p>Yöntem karşılaştırmasında her indisi tek tek sınayabilirsin.
+  <p>Ortak fark negatifse son olası indis hesaplanır. En az 96 indis kaldığında karesiz bölenler hangi indislerin inceleneceğini daraltır. Sıfır toplam korunur.
     Pell ailelerini bulmak için küçük aralıklarda çift y değerleri taranır. LMM köklerden başlangıç bulur. Chebyshev her ailede ilk iki çiftten sonrakileri üretir. Karesiz bölenler doğrudan indisleri sınar.
-    Büyük aralıklarda tam tarama saatler sürebilir. Durdur düğmesi taramayı keser.</p>
-  <p>Yöntemi keşfet ekranında 16 örneğin süreleri referans bilgisayardaki 17 ölçüm grubunun medyanıdır. Yöntemleri düzenle ile satırları seçebilirsin. Otomatik karar her zaman gösterilir. Benzer etiketi, en düşük medyanın belirsizlik aralığıyla örtüşmeyi gösterir.</p>
+  </p>
+  <p>İlk ve son sayfalara doğrudan geçebilirsin. Uzun sayılara dokunarak tam değeri açabilir, bir sayfanın kesin değerlerini JSON olarak indirebilirsin.</p>
+  <p>Karşılaştırma için 90.000 indise kadar bütün indisler sınanır. Daha yukarıda ilk, orta ve son bloklar ölçülür. Yalnız tam taramanın süresi ve bu süreden türetilen oranlar tahminidir. 1.000.000 indise kadar elle tam tarama başlatabilirsin. İptal et düğmesi işçiyi durdurur.</p>
+  <p>Yöntemi keşfet ekranında 17 örneğin süreleri referans bilgisayardaki 31 ölçüm grubunun medyanıdır. Yöntemleri düzenle yalnız ilgili örnekte çalıştırılan yolları gösterir. Seçim her örnek için ayrı saklanır. Otomatik karar her zaman gösterilir. Benzer etiketi, en düşük medyanın belirsizlik aralığıyla örtüşmeyi gösterir.</p>
   <p>Medyan ve seçtiğin sayaç ayrı ölçeklenir. Optimize edilmiş görünümde brute force zaman eksenini belirlemez. Süre bazlı ilerleme, o anki sürenin toplam süreye oranıdır. Tahmini satırlarda sayaçlar yalnızca örneklenen indisleri kapsar.</p>
 </dialog>

@@ -1,39 +1,46 @@
 """Örnek: python3 karsilastir.py 4 3 100000000000 [--tam]"""
 
 import argparse
+from decimal import Decimal
 from statistics import median
 from time import perf_counter_ns
 
-from pell import ara, kokler, olasilik
+from pell import ara, kokler, olasilik, adet, tamsayi
 
 TEKRAR = 7
 TAM_SINIR = 200_000
 ORNEK = 10_000
 
 
-def sure(ns):
-    if ns <= 0:
+def bilimsel(x, birim):
+    if x <= 0:
         return "Ölçüm çözünürlüğünün altında"
-    katsayi, us = f"{ns / 1e6:.3e}".split("e")
+    katsayi, us = f"{x:.3e}".split("e")
     ust = str(int(us)).translate(str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻"))
-    return katsayi.rstrip("0").rstrip(".").replace(".", ",") + " × 10" + ust + " ms"
+    return katsayi.rstrip("0").rstrip(".").replace(".", ",") + " × 10" + ust + birim
 
 
-def tahmin(A: int, d: int, N: int) -> float:
+def sure(ns):
+    return bilimsel(Decimal(ns) / 1_000_000, " ms")
+
+
+def tahmin(A: int, d: int, N: int, boy: int) -> Decimal:
     """Farklı büyüklüklerdeki sayılar için aralığa yayılmış blokları zamanla."""
     ornekler = []
     for i in range(TEKRAR):
-        bas = 1 + i * (N - ORNEK) // (TEKRAR - 1)
+        bas = 1 + i * (N - boy) // (TEKRAR - 1)
         t = perf_counter_ns()
-        list(kokler(A, d, bas, bas+ORNEK-1))
+        list(kokler(A, d, bas, bas+boy-1))
         ornekler.append(perf_counter_ns()-t)
-    return median(ornekler) * N / ORNEK
+    return Decimal(median(ornekler)) * N / boy
 
 
 def karsilastir(A: int, d: int, N: int, tam: bool = False) -> None:
+    if tam and N > 1_000_000:
+        raise ValueError("--tam en çok 1.000.000 indis için kullanılabilir.")
     ad, referans = ara(A, d, N)
     print(f"A = {A}    d = {d}    N = {N}")
-    print(olasilik(len(referans), N))
+    print(olasilik(adet(referans), N))
     # Aynı aralığı eksiksiz tarayan yöntemler için sonuç olasılığı değişmez.
     tahmini = N > TAM_SINIR and not tam
     if tam and N > TAM_SINIR:
@@ -65,8 +72,9 @@ def karsilastir(A: int, d: int, N: int, tam: bool = False) -> None:
         sira = sira[1:] + sira[:1]
     ortalar = {kod: median(grup) for kod, grup in sureler.items()}
     if tahmini:
-        ortalar["brute"] = tahmin(A, d, N)
-        print(f"Tahmin için {TEKRAR} × {ORNEK} indis ölçüldü. Tam tarama için --tam kullanın.")
+        boy = 64 if N>10**100 else ORNEK
+        ortalar["brute"] = tahmin(A, d, N, boy)
+        print(f"Tahmin için {TEKRAR} × {boy} indis ölçüldü.")
     else:
         print("Tam tarama ile sonuçların tamamı eşleşti.")
     print(f"{tekrar} tekrarın medyanı.")
@@ -79,13 +87,13 @@ def karsilastir(A: int, d: int, N: int, tam: bool = False) -> None:
     sonuc = "kazanç" if fark >= 0 else "ek süre"
     print(f"{ad} için {sonuc} {durum}    {sure(abs(fark))}")
     if ortalar["jump"] > 0:
-        print(f"Brute force / {ad} {durum}    {ortalar['brute']/ortalar['jump']:.5g}×")
+        print(f"Brute force / {ad} {durum}", bilimsel(Decimal(ortalar["brute"]) / ortalar["jump"], " kat"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Doğrudan tarama ile hızlı yöntemi karşılaştır.")
-    parser.add_argument("girdi", nargs="*", type=int, metavar="SAYI", help="A d N (varsayılan 4 3 100000)")
-    parser.add_argument("--tam", action="store_true", help="Büyük N için de tam brute force çalıştır.")
+    parser.add_argument("girdi", nargs="*", type=tamsayi, metavar="SAYI", help="A d N (varsayılan 4 3 100000)")
+    parser.add_argument("--tam", action="store_true", help="En çok 1.000.000 indis için tam tarama çalıştır.")
     args = parser.parse_args()
     if len(args.girdi) not in (0, 3):
         parser.error("A d N değerlerinin üçünü de gir veya varsayılanı kullanmak için boş bırak.")

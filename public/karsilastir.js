@@ -15,12 +15,13 @@ function karsilastir(deney, secim, tumu, log, metrik) {
   const satirlar=hazir.map(y=>{
     const dahil=ortak.includes(y);
     const oran=dahil && !y.tahmini ? y.sure/enKisa : null;
+    const oranAdimi=oran===null?null:oran*Math.max(y.adim/y.sure,taban.adim/enKisa);
     const olcek=dahil ? (tumu && log ? Math.log1p(y.sure/alt)/Math.log1p(enUzun/alt) : y.sure/enUzun) : null;
     const sayac=y.counts[metrik];
     const is=dahil && Number.isFinite(sayac) ? (enCok?sayac/enCok:0) : null;
-    return {...y,oran,olcek,is,sayac,benzer:yakin.length>1 && yakin.includes(y)};
+    return {...y,oran,oranAdimi,olcek,is,sayac,benzer:yakin.length>1 && yakin.includes(y)};
   });
-  return {yollar:satirlar,enUzun,engelli:yollar.filter(y=>y.durum!=="ok")};
+  return {yollar:satirlar,enUzun};
 }
 
 function ilerleme(y,zaman) {

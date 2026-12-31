@@ -1,5 +1,7 @@
 # Pell Terminal deney kılavuzu
 
+Bu paket sabit donanım iş yükünü korur. Ayrı üç saatlik sınır deneyini çalıştırmak için kaynak depodaki `deney/uc_saat.py` kullanılır.
+
 ## Python kuruluysa üç adım
 
 1. [Pell_Terminal_Benchmark.zip](https://github.com/PikaMutless/pell-terminal/raw/refs/heads/main/Pell_Terminal_Benchmark.zip) dosyasını indirin ve içindeki klasörü yazılabilir bir konuma çıkarın.

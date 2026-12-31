@@ -219,7 +219,6 @@ header { flex-wrap: wrap; }
 .faz { display:grid; grid-template-columns:1fr 1fr; font-size:13px; }
 .faz span:last-child { text-align:right; }
 #yaris p { background:#f9fafc; padding:12px 14px; border-bottom:1px solid var(--cizgi); }
-#yaris .engelli { color:var(--soluk); font-size:13px; }
 #secici[open] {
   display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:12px;
   width:min(92%,720px); height:min(86dvh,735px); padding:18px;
@@ -292,3 +291,17 @@ header { flex-wrap: wrap; }
   .sayac { white-space:normal; min-height:38px; }
 }
 .secListe em:not(:empty) { display:inline-block; margin-left:8px; color:#155a47; font-size:13px; font-style:normal; }
+
+#konular:has([data-demo="3"]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#ders { max-width:76ch; margin:28px auto; line-height:1.65; }
+#ders h2, #ders h3 { margin:1.5em 0 .6em; color:#174e95; }
+#ders p { margin:.85em 0; }
+#ders details { border-bottom:1px solid var(--cizgi); margin:0; padding:12px 0; font-size:inherit; }
+#ders summary { font-weight:600; color:#243c56; cursor:pointer; }
+#ders details[open] summary { color:var(--mavi); }
+#ders .mat { padding:.6em .9em; background:var(--zemin); border-left:3px solid var(--mavi); }
+#ders details p:last-child { margin-bottom:0; }
+@media(max-width:600px){
+  #konular:has([data-demo="3"]) button { font-size:13px; line-height:1.3; }
+  #yaris .satirBas { grid-template-columns:1fr; gap:2px; }
+}

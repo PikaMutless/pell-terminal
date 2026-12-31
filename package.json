@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "node test.cjs && node tests/regression/demo.cjs && node tests/regression/routes.cjs && node tests/regression/benchmarks.mjs",
-    "test:browser": "node tests/browser/demo.mjs"
+    "test:browser": "node tests/browser/demo.mjs && node tests/browser/limits.mjs"
   },
   "dependencies": {
     "astro": "7.5.3"

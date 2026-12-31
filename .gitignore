@@ -11,3 +11,7 @@ tests/visual/output/
 /benchmark/results/*
 !/benchmark/results/.gitkeep
 /benchmark/engine/
+
+# Üç saatlik deney sırasında oluşan yerel kontrol noktaları
+/deney/ham/
+/deney/sonuclar/*.tmp

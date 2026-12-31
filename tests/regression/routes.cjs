@@ -22,6 +22,7 @@ assert.match(ctx.sureYaz(0),/altında/);
 assert.match(ctx.sureYaz(.001,.01),/altında/);
 const cases=[
   [9,0,100,"constant"],[1,2,100,"square"],[4,-1,100,"decreasing"],
+  [10000,-1,95,"decreasing"],[10000,-1,96,"descendingFree"],[10000,-1,100000,"descendingFree"],
   [-5,1,3,"negative"],[7,8,1000,"factor"],[2,3,1000,"scan"],
   [4,3,100000,"scan"],[1,47,100000000,"lmm"],
   [1,47,100000000,"legacyLimit",{legacy:true}],
@@ -40,7 +41,9 @@ sys.path.insert(0,"tests")
 from oracle.reference import expected
 print(json.dumps([expected(a,d,n) for a,d,n in json.load(sys.stdin)]))
 `],{input:JSON.stringify(cases.map(c=>c.slice(0,3)))}));
-const report=fs.readFileSync("YONTEM_SECIM_RAPORU.md","utf8");
+const report=fs.readFileSync("yontem_fark.md","utf8");
+const data=require("../../src/data/demo-benchmarks.json");
+for(const m of data.methods)assert.ok(report.includes("| "+m.id+" | "+m.ad+" |"),m.id);
 for(const [i,[A,d,N,tip,opt={}]] of cases.entries()){
   const run=()=>ctx.coz(A,d,N,null,opt);
   const r=run();
@@ -49,17 +52,16 @@ for(const [i,[A,d,N,tip,opt={}]] of cases.entries()){
   const [ad,neden]=ctx.yontemBilgisi(r);
   assert.ok(neden.length>10);
   if(r.karar.B && tip!=="budget") assert.ok(neden.includes(r.karar.B.toLocaleString("tr-TR")));
-  if(!process.argv.includes("--measure")){
+  if(!process.argv.includes("--table")){
     const actual=report.split("\n").some(line=>line.startsWith("| "+tip+":") &&
       line.includes("| "+[A,d,N].join(", ")+" | "+r.adet+" |") &&
       line.includes(neden.replaceAll("|","&#124;")));
     assert.ok(actual,"Açıklama veya örnek farklı "+[tip,A,d,N]);
   }
-  if(process.argv.includes("--measure")){
-    console.log("|",tip+":"+ (opt.generator||"default"),"|",ad,"|",[A,d,N].join(", "),"|",r.adet,"|",ctx.sureYaz(ctx.medyan(run)),"|",neden.replaceAll("|","&#124;"),"|");
+  if(process.argv.includes("--table")){
+    console.log("|",tip+":"+ (opt.generator||"default"),"|",ad,"|",[A,d,N].join(", "),"|",r.adet,"|",neden.replaceAll("|","&#124;"),"|");
   }
 }
-const data=require("../../src/data/demo-benchmarks.json");
 for(const {A,d,N,rows,auto} of data.cases.slice(0,3)){
   const ref=ctx.coz(A,d,N);
   const plan=ctx.yaris(ref);
@@ -88,10 +90,6 @@ for(const {A,d,N,rows,auto} of data.cases.slice(0,3)){
     if(!row.tahmini)assert.equal(row.kayitlar.at(-1).hits,ref.adet);
   }
 }
-if(process.argv.includes("--measure")){
-  console.log("| brute:default | Brute force | 2, 3, 1000 |",ctx.tara(2,3,1,1000),"|",ctx.sureYaz(ctx.medyan(()=>ctx.tara(2,3,1,1000))),"| Her indis sırayla sınanır. |");
-}
-
 assert.equal(ctx.coz(1,47,100000000).karar.B,9947880n);
 assert.equal(ctx.coz(1,47,100000000).stats.steps,119);
 assert.equal(ctx.coz(1,9999,100000).karar.tip,"cost");

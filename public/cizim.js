@@ -59,7 +59,7 @@ function kareCiz(A, d, n, S, kenar) {
       kutu(sol + j % k * hucre, ust + Math.floor(j / k) * hucre, hucre - 1, hucre - 1, renk);
     }
   } else {
-    const oran = Number(S) / Number(kenar ** 2n);
+    const oran = Number(S * 1_000_000n / (kenar ** 2n)) / 1_000_000;
     kutu(sol, ust, en, en * oran, "#2466ca");
   }
   yazi(sayi(kenar) + " × " + sayi(kenar) + (kenar > 30n ? " · ölçekli" : ""), w / 2, h - boy);

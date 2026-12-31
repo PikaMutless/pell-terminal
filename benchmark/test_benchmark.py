@@ -43,6 +43,16 @@ class TestBenchmark(unittest.TestCase):
             selection.choose(100001, 5001, 100001, selection.V2)[0], "squarefree"
         )
 
+    def test_decreasing(self):
+        rules={"auto":selection.V2}
+        for n,method,checks in [(95,"decreasing",95),(96,"descendingFree",25),
+                                (100000,"descendingFree",464)]:
+            c=(10000,-1,n)
+            f=features(c)
+            self.assertEqual(f["dal"],method)
+            r=diagnostics(c,"auto",rules,f,oracle(c))
+            self.assertEqual((r["gercek"],r["indis"]),(method,checks))
+
     def test_known_counts(self):
         rules = {"auto": selection.V2}
         for c in [

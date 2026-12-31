@@ -30,6 +30,7 @@ SPECIAL = {
     "Kapalı form": "closed",
     "Tüm toplamlar negatif": "negative",
     "Azalan dizi": "decreasing",
+    "Azalan dizi · Karesiz bölenler": "descendingFree",
     "Çarpan çiftleri": "factor",
 }
 NAMES = {
@@ -107,7 +108,9 @@ def features(c):
     if not d or not q:
         return dict(f, dal="closed", kosul="d=0" if not d else "q=0")
     if d < 0:
-        return dict(f, dal="decreasing", kosul="d<0")
+        t=max(0,min(n,1+2*a//(-d)))
+        return dict(f, dal="descendingFree" if t>=96 else "decreasing",
+                    kosul="d<0, T≥96" if t>=96 else "d<0, T<96")
     if D * n + q < abs(q):
         return dict(f, dal="negative", kosul="Xmax<|q|")
     if math.isqrt(D) ** 2 == D:

@@ -1,0 +1,322 @@
+<h2>Bir kare toplam nasıl bulunur?</h2>
+<p>Örneğimiz 2, 5, 8, 11, … dizisi olsun. Sekizinci terime kadar toplam 100 eder.
+  İkinci kare toplama ulaşmak için 792 terim daha gerekir. Aradaki hiçbir çözümü
+  kaçırmadan doğrudan 800’e nasıl gidebiliriz? Aşağıdaki adımları sırayla açabilir
+  veya ilgilendiğin başlıktan başlayabilirsin.</p>
+
+<h3>1 · Problemi küçültmek</h3>
+<details open>
+  <summary>Terim, toplam, indis ve kök</summary>
+  <p>İlk terim A, ardışık iki terimin farkı d olsun. Birinci terime hiç d eklemeyiz.
+    n’inci terime ulaşmak için n − 1 kez d ekleriz. Bu yüzden aₙ = A + (n − 1)d.
+    İlk n terimi bir düz bir ters yazıp alt alta topladığımızda her sütun aynı değeri verir.</p>
+  <p class="mat">2Sₙ = n[2A + (n − 1)d] = n(dn + q), &nbsp; q = 2A − d.</p>
+  <p>İki ardışık sayıdan biri çifttir. n çiftse ilk çarpan, n tekse köşeli
+    parantezin içi çifttir. Böylece ikiye bölme tamdır. Aradığımız satırın indisi
+    1 ≤ n ≤ N, kökü m ≥ 0 ve toplamı Sₙ = m² olmalıdır. Sıfırın yalnız bir
+    negatif olmayan kökü vardır. Aynı n için iki farklı m bulmak bir hesap hatasıdır.</p>
+  <p>Örnekte q = 1 ve S₈ = 8(24 + 1)/2 = 100. Sonuç satırı (8, 10) olur.
+    Üst sınırı 7 yaparsan bu satırı göremezsin. Sınırı 8 yaptığında satır dahil edilir.</p>
+</details>
+<details>
+  <summary>Tam tarama ve tam sayı karekökü</summary>
+  <p>Tam taramada her n için Sₙ bulunur. Negatif bir toplamı hemen eleriz. Kalan
+    sayılarda r = ⌊√Sₙ⌋ hesaplanır ve sadece r² = Sₙ ise satır eklenir.
+    Bu yol kontrol için değerlidir çünkü her indise bakar. N büyüdükçe, az sayıda
+    çözüm olması yapılan kök denemelerini kendiliğinden azaltmaz.</p>
+  <p>Bir tamsayının bilgisayardaki yaklaşık karekökü, özellikle ardışık iki büyük
+    tam sayı aynı kayan noktalı değere yuvarlandığında ayırt edici olmayabilir.
+    x ≥ 2 için ikili basamak sayısı b olsun. r = 2<sup>⌈b/2⌉</sup> üst sınırından
+    başlayıp r yerine ⌊(r + ⌊x/r⌋)/2⌋ koyarız. Yeni değer küçülmüyorsa önceki r
+    tam sayı kareköküdür. Bu, Newton yönteminin tam sayı biçimidir.</p>
+  <p>Örneğin x = 99 için değerler 16, 11, 10, 9 olur. 9’dan sonraki deneme
+    10’a döner. 9² = 81 olduğu için 99’u eleriz. x = 100 için son değer 10’dur
+    ve karesini aldığımızda tam olarak 100 buluruz. Sıfır ile bir doğrudan döner.</p>
+</details>
+<details>
+  <summary>Sabit dizi ve karesel toplam için iki kapalı form</summary>
+  <p>d = 0 ise Sₙ = An. A negatifse hiç çözüm yoktur. A = 0 ise her pozitif
+    indisin kökü sıfırdır. Pozitif A’yı s·r² biçiminde yazalım. Karesiz s sayısında
+    hiçbir asalın karesi çarpan olarak kalmaz. An’nin kare olması için n’nin tek
+    kuvvetli asal çarpanları tam olarak s’nin asalları olmalıdır.</p>
+  <p class="mat">n = s·j², &nbsp; m = s·r·j, &nbsp; 1 ≤ j ≤ ⌊√⌊N/s⌋⌋.</p>
+  <p>A = 12 ise s = 3 ve r = 2’dir. İlk üç çift (3, 6), (12, 12) ve (27, 18)
+    olur. Aradaki indisleri denemek gerekmez.</p>
+  <p>d ≠ 0 ve q = 0 durumunda d = 2A olur. Buradan Sₙ = An² çıkar. A bir tam
+    kareyse her n uygundur ve m = n√A olur. A negatifse veya bir asalın kuvveti
+    tekse n² ile çarpmak sorunu gideremez. Hiç çözüm yoktur. İlk koşulun önce
+    sınanması, A = d = 0 kesişimini de kapsar.</p>
+</details>
+<details>
+  <summary>Azalan dizide son terim ile son toplamı ayırmak</summary>
+  <p>d negatifken ilk negatif terimde durmak hatalıdır. Daha önce biriktirdiğimiz
+    toplam, birkaç negatif terime rağmen pozitif kalabilir. n pozitif olduğundan
+    Sₙ’nin işaretini 2A − (n − 1)|d| belirler. Bu ifade sürekli azalır.</p>
+  <p class="mat">T = min(N, max(0, 1 + ⌊2A/|d|⌋)).</p>
+  <p>A = 4, d = −1 için altıncı terim −1’dir ama o ana kadarki toplam 9’dur.
+    Dokuzuncu toplam tam sıfır olur. Onuncu ve sonraki toplamlar negatiftir.
+    Bu yüzden n = 9’u tutarız. T = 0 ise pozitif indis kalmaz.</p>
+  <p>Önce aralığı T’de keseriz. T &lt; 96 ise tamamını deneriz. T ≥ 96 ise aynı
+    aralıktaki karesiz bölen adaylarını deneriz. 96 ölçülen bir geçiş tercihidir.
+    İki yol da T’yi içerebilir. |A| ≤ 10.000 altında T en çok 20.001 olabilir.</p>
+</details>
+<details>
+  <summary>Karesiz bölenlerle hangi indisler kesin olarak elenir?</summary>
+  <p>Her n için tek bir n = s·k² yazımı vardır. s karesizdir. n(dn + q) = 2m²
+    eşitliğinin iki yanını 2 ile çarpalım. Sol tarafta 2n(dn + q), sağ tarafta
+    (2m)² bulunur. s’nin her p asalı n’de tek kuvvete sahiptir. Eşitliğin sağlanması
+    için p aynı zamanda 2(dn + q) sayısını bölmelidir. p zaten n’yi böldüğünden
+    p, 2q’yu böler. Böylece s, |2q|’nun bir bölenidir.</p>
+  <p>Sıfır toplamda dn + q = 0 olduğu için aynı bölünebilirlik doğrudan geçerlidir.
+    q = 0 durumu ise kapalı formda daha önce ele alınır. Aday olmak yeterli değildir.
+    Her s için k = 1’den ⌊√⌊T/s⌋⌋ veya ⌊√⌊N/s⌋⌋ değerine kadar ilerler ve
+    orijinal toplamı sınarız. Her n tek biçimde yazıldığı için farklı s’ler çakışmaz.</p>
+  <p>Örneğin A = 4, d = −1 için |2q| = 18. Karesiz bölenler 1, 2, 3, 6’dır.
+    İlk dokuz indisten yalnız 1, 2, 3, 4, 6, 8, 9 adaydır. Bunların içinde
+    1, 3, 6, 8 ve 9 çözümdür. Hazırlık gideri yüzünden bu kadar kısa bir aralıkta
+    otomatik yol yine dokuz indisin tamamına bakar.</p>
+</details>
+<h3>2 · Toplamları Pell denklemine taşımak</h3>
+<details>
+  <summary>İleri ve geri dönüşüm, negatif toplamlar</summary>
+  <p>d pozitif ve q sıfırdan farklı olsun. D = 2d, x = Dn + q ve y = 2m
+    seçelim. x² − q² = Dn(Dn + 2q) = 4DSₙ olduğu için kare toplam şartı
+    aşağıdaki norm eşitliğini verir.</p>
+  <p class="mat">x² − Dy² = q², &nbsp; n = (x − q)/D, &nbsp; m = y/2.</p>
+  <p>n pozitifse x &gt; q. Toplam negatif değilse x² ≥ q², dolayısıyla x ≥ |q|.
+    x artan bir fonksiyon olduğundan DN + q &lt; |q| ise aralıktaki tüm toplamlar
+    negatiftir. Eşitlikte son toplam sıfır olabilir. Örneğin A = −2, d = 1 için
+    q = −5. N = 4’te x en çok 3 olur. N = 5’te x = 5 ve (5, 0) bir çözümdür.</p>
+  <p>Norm eşitliği tek başına yeterli değildir. x − q sayısı D’ye bölünmeli, y çift
+    olmalı ve n doğru aralıkta kalmalıdır. Geri dönüşte q’nun işaretini kaybetmek
+    negatif q’lu dizilerde indisleri değiştirir.</p>
+</details>
+<details>
+  <summary>Kare D için çarpan çiftleri</summary>
+  <p>D = t² ise (x − ty)(x + ty) = q². q ≠ 0, x pozitif ve y negatif olmayan
+    bir sayı olduğundan iki çarpan da pozitiftir. Küçük çarpana a, büyük çarpana b
+    diyelim. a ≤ |q| sınırı yeterlidir. a, q²’yi bölerse b = q²/a bulunur.</p>
+  <p class="mat">x = (a + b)/2, &nbsp; y = (b − a)/(2t).</p>
+  <p>Önce her iki bölmenin tam olduğuna, sonra geri dönüşün tamlığına bakılır.
+    A = 7, d = 8 için D = 16 ve q = 6. a = b = 6 çifti x = 6, y = 0 üretir.
+    Bu n = 0’a karşılık gelir ve sonuçtan çıkar. Diğer çarpanlar da aynı denetimden
+    geçer. Tümünü denediğimizde çözüm çıkmaması da geçerli bir sonuçtur.</p>
+</details>
+<details>
+  <summary>Temel birim ve sürekli kesir yakınsakları</summary>
+  <p>D pozitif ve kare değilken √D irrasyoneldir. u² − Dv² = 1 sağlayan
+    en küçük pozitif çözüm, ε = u + v√D temel birimini verir. Tam kısmı bulup
+    kesirli kısmın tersine geçme işlemini kökü yaklaşık hesaplamadan yapabiliriz.</p>
+  <p>Başlangıçta P = 0, Q = 1, a = ⌊√D⌋ alınır. Her adımda iki önceki
+    yakınsağın pay ve paydalarına ayrı ayrı aynı kural uygulanır. Yeni değer,
+    öncekinin a katı ile iki öncekinin toplamıdır. Payların başlangıcı 0, 1,
+    paydalarınki 1, 0’dır. Sonra P′ = aQ − P ve Q′ = (D − P′²)/Q hesaplanır.
+    Sıradaki a, (P′ + √D)/Q′ ifadesinin tabanıdır.</p>
+  <p>D = 6 için ilk yakınsaklar 2/1 ve 5/2’dir. İkincide 25 − 6·4 = 1 elde ederiz.
+    Normu −1 olan bir yakınsak çıkarsa onu da saklarız. Bazı başlangıçların
+    işaretini düzeltmekte işimize yarar. Temel birimin büyüklüğü her zaman D ile
+    aynı oranda artmaz. Bu yüzden sadece D’ye bakarak süre söyleyemeyiz.</p>
+</details>
+<details>
+  <summary>Aile, ters adım ve B sınırı</summary>
+  <p>x + y√D ifadesini ε ile çarpmak, normu q² olan bir ifadeyi yine aynı norma
+    taşır. Bu dönüşümü T ile gösterelim. Ters yönde ε’nin eşleniği kullanılır.</p>
+  <p class="mat">T(x, y) = (ux + Dvy, vx + uy)<br/>
+    T⁻¹(x, y) = (ux − Dvy, uy − vx).</p>
+  <p>x pozitif ve y ≥ 0 iken uy ≥ vx eşitsizliğinin karesini alabiliriz.
+    u² = 1 + Dv² ve x² = q² + Dy² koyarsak eşitsizlik y² ≥ v²q² olur.
+    Yani y ≥ v|q| ise geri dönmek mümkündür. Geri adım y’yi küçültür ve x’i
+    pozitif tutar. Birkaç adımdan sonra artık geriye gidemediğimiz bir başlangıç
+    noktasına erişiriz. Aynı başlangıçtan gelen noktalar bir aile oluşturur.</p>
+  <p>Ek olarak x ≤ DN + q olduğundan y² = 4Sₙ ifadesi 4S<sub>N</sub> değerini
+    aşamaz. Başlangıç için 0 ≤ y &lt; B yeterlidir.</p>
+  <p class="mat">B = min(v|q|, ⌊√(4S<sub>N</sub>)⌋ + 1).</p>
+  <p>İkinci terimdeki bir, tam sınırdaki kareyi korur. İlk terimin karesi zaten
+    4S<sub>N</sub> değerinden küçükse büyük bir karekök hesabını atlayabiliriz.
+    B bir üst sınırdır. LMM seçildiğinde B kadar deneme yapıldığı söylenemez.</p>
+</details>
+<details>
+  <summary>Bütün y değerleri mi, sadece çift olanlar mı?</summary>
+  <p>Klasik başlangıç taraması y = 0, 1, …, B − 1 için q² + Dy² bir kare mi diye sorar.
+    Çift y taraması yalnızca y = 0, 2, 4, … değerlerini dener. Geçerli bir noktanın
+    x’i tek q için tektir. Bu durumda d tek, D ≡ 2 (mod 4) ve norm eşitliğinde y
+    zaten çift olmalıdır. q çiftse geçerli bir noktanın x’i ve y’si birlikte çifttir.
+    İleri ve geri Pell çarpımları bu ortak çarpanı korur.</p>
+  <p>Sonuçta her geçerli ailenin başlangıç y’si de çifttir. Bir başlangıcın x’i
+    ilk anda yanlış kalıntıda olabilir. Ailede bir sonraki nokta uygun çıkabileceği
+    için başlangıcı hemen elersek çözüm kaçırırız. Örneğin A = 4, d = 3 için
+    (5, 0), (7, 2), (11, 4) ayrı ailelerin başlangıçlarıdır.</p>
+</details>
+<h3>3 · LMM ile başlangıç aileleri bulmak</h3>
+<details>
+  <summary>Ortak çarpanı ayırmak ve bütün norm sınıflarını gezmek</summary>
+  <p>LMM, genelleştirilmiş Pell denkleminin çözüm sınıflarından temsilciler
+    bulmaya yarar. Uzun bir y aralığını tek tek denemeye gerek bırakabilir.
+    Burada normun q² biçiminde olması işlemleri sadeleştirir.</p>
+  <p>q çiftse g = 2, tekse g = 1 alırız. X = x/g, Y = y/g ve R = |q|/g ile
+    X² − DY² = R² olur. D’nin kendi içindeki kare çarpanları koruruz.
+    İndirgemesiz deney seçeneği, q çiftken bile g = 1 alarak aynı fikrin
+    ne kadar ek iş gerektirdiğini ölçer.</p>
+  <p>f = EBOB(X,Y) ise f², R²’yi böler. Dolayısıyla f, R’yi böler. X = fr,
+    Y = fs ve h = R/f yazınca EBOB(r,s) = 1 ve r² − Ds² = h² elde edilir.
+    R’nin her pozitif h bölenine bakmak gerekir. h = 1 ailesini (|q|,0)
+    ile başlatırız. Bu noktayı erken silmek, ileride geçerli olacak bütün
+    bir zinciri silebilir.</p>
+</details>
+<details>
+  <summary>Modüler kökleri küçük modülden büyük modüle kaldırmak</summary>
+  <p>M = h² &gt; 1 için ilkel bir çözümde s ile M aralarında asaldır. Ortak bir
+    asal olsaydı norm eşitliği o asalın r’yi de böldüğünü gösterirdi.
+    O halde s’nin mod M tersi vardır. z ≡ r·s⁻¹ alırsak z² ≡ D (mod M) elde ederiz.
+    Bu koşul hangi sürekli kesir hesaplarını deneyeceğimizi belirler.</p>
+  <p>Önce t = 0, …, h − 1 arasında t² ≡ D (mod h) koşulunu sağlayanları buluruz.
+    z = t + hk ifadesini açınca h²k² terimi kaybolur. Kalan eşitliği h’ye bölünce</p>
+  <p class="mat">2t·k ≡ (D − t²)/h &nbsp; (mod h)</p>
+  <p>elde edilir. w = EBOB(2t,h) sağ tarafı bölmüyorsa çözüm yoktur. Bölüyorsa
+    w ile sadeleştirip mod h/w içinde tek bir k buluruz. Genişletilmiş Öklid
+    algoritması, sadeleşen katsayının tersini verir. h/w = 1 özel halinde
+    temsilci 0’dır. h/w kadar aralıklı w değerin tamamını kullanırız.</p>
+  <p>D = 12, h = 2 için t = 0’dır. w = 2, sağ taraf 6. k hem 0 hem 1 olabilir.
+    Mod 4’te z = 0 ve z = 2 birlikte tutulur. İşlem sonunda kökleri
+    −M/2 &lt; z ≤ M/2 aralığına taşırız. Yalnızca tek kökü almak başka bir aileyi
+    kaçırabilir. Toplam ilk deneme sayısı H, h &gt; 1 bölenlerinin toplamıdır.</p>
+</details>
+<details>
+  <summary>PQa adımları, negatif paydalar ve dönem kontrolü</summary>
+  <p>Her kökte P₀ = z, Q₀ = M ile başlarız. Sürekli kesir katsayısı
+    aᵢ = ⌊(Pᵢ + √D)/Qᵢ⌋ olur. √D tam sayı olmadığı için payda pozitifse
+    √D’nin tabanı yeterlidir. Payda negatifse tam kısma bir ekleyip matematiksel
+    taban bölmesi uygularız. JavaScript’in sıfıra doğru kestiği negatif bir bölmede
+    kalan varsa sonucu gerektiğinde bir azaltırız.</p>
+  <p class="mat">Pᵢ₊₁ = aᵢQᵢ − Pᵢ<br/>Qᵢ₊₁ = (D − Pᵢ₊₁²)/Qᵢ</p>
+  <p>İkinci bölme kalansız olmalıdır. Aynı anda iki dizi taşırız. Buradaki
+    Bᵢ, başlangıç sınırı B’den ayrı bir dizidir. İlk iki terimi B₋₂ = 1 ve
+    B₋₁ = 0, diğer dizininkileri G₋₂ = −z ve G₋₁ = M seçeriz.</p>
+  <p class="mat">Bᵢ = aᵢBᵢ₋₁ + Bᵢ₋₂<br/>Gᵢ = aᵢGᵢ₋₁ + Gᵢ₋₂</p>
+  <p>|Qᵢ₊₁| = 1 görüldüğünde (Gᵢ,Bᵢ) adayını sınarız. Böyle bir değer
+    görülmeden aynı (P,Q) çifti tekrarlanırsa sonraki katsayı ve durumlar da aynı
+    sırada tekrarlanacaktır. Bu kökte durabiliriz. Tek bir katsayının ikinci kez
+    çıkması böyle bir dönem kanıtı sağlamaz.</p>
+</details>
+<details>
+  <summary>Normu düzeltmek ve eşlenik yönleri ayrı taşımak</summary>
+  <p>Adayın normu +M ise ilkel olup olmadığını denetleriz. Norm −M ise temel
+    birim aranırken bulduğumuz normu −1 olan birimle çarparız. Normlar çarpıldığı
+    için sonuç +M olur. Böyle bir birim bulunmamışsa o kökten pozitif normlu
+    temsilci gelmez. Beklenmeyen başka bir norm hesap hatası olarak bildirilir.</p>
+  <p>D = 10 örneğinde 3² − 10·1² = −1. Bu nedenle (3, 1) negatif normu
+    düzeltmekte kullanılabilir. Ardından r ve s’nin ortak böleni olmadığını denetler,
+    |q|/h katsayısıyla eski ölçeğe döneriz. (x,y) ile (x,−y) aynı aileye düşmek
+    zorunda değildir. Her yönü ayrı işleriz.</p>
+  <p>x negatifse iki işareti birlikte değiştiririz. y negatif kaldığı sürece
+    ileri gideriz. Sonra ters adım y’yi negatif yapmadığı sürece geri döneriz.
+    Başlangıç şimdi taramadakiyle aynı aralıktadır. y &lt; B ve x ≤ DN + q
+    koşullarını uygularız. Pozitif x, y değerinden tek olarak belirlenir. Bu
+    nedenle eşit y’li başlangıçlardan yalnız birini tutmak yeterlidir.</p>
+  <p>A = 1, d = 47, N = 100.000 için R = 45. Birden büyük bölenler 3, 5, 9,
+    15 ve 45’tir. İlk aşamada 77 kalıntı denemesi, sonra 14 kök ve sınır içinde
+    13 farklı başlangıç vardır. Bu üç sayının her biri farklı bir işlemi sayar.</p>
+</details>
+<h3>4 · Geçerli çözüm çiftlerini üretmek</h3>
+<details>
+  <summary>Her adımda filtreleme ve modüler atlama</summary>
+  <p>Klasik filtreleme ailedeki her noktayı üretir, x ≡ q (mod D) ve y ≡ 0
+    (mod 2) koşullarını her seferinde sınar. Modüler atlama ise başlangıcı ve
+    onun bir sonraki noktasını sınar. Bunun neden yeterli olduğunu birimin
+    karesini açarak görebiliriz.</p>
+  <p class="mat">ε² = (1 + 2Dv²) + 2uv√D.</p>
+  <p>İki adım sonunda x’in D’ye göre kalanı ve y’nin çiftliği değişmez.
+    İlk iki konum geçersizse bütün aile elenir. İkisi de geçerliyse tek adımla
+    ilerleriz. Yalnız biri uygunsa o konumdan başlayıp ε² ile ikişer gideriz.
+    İndisin 1 ile N arasında kalması ayrıca sınanır. Bu koşul periyodik değildir.</p>
+  <p>A = 2, d = 3 için D = 6 ve (u,v) = (5,2). (1,0) noktasında n = 0
+    iç başlangıçtır. Sonraki (5,2) noktasında 5 − 1, 6’ya bölünmez.
+    Ardından (49,20) ile n = 8, m = 10 gelir. Filtreleme (5,2)’yi her
+    iki adımda yinelenen bir uygunsuz faz olarak üretir. Atlama bu fazı tanıdıktan
+    sonra doğrudan geçerli konumlara gider.</p>
+</details>
+<details>
+  <summary>Pell çarpımı ve Chebyshev bağıntısının türetilmesi</summary>
+  <p>Seçtiğimiz geçiş a + b√D olsun. Eski üretici her seferinde x′ = ax + Dby,
+    y′ = bx + ay hesaplar. Geçiş matrisinin köşegen elemanları a, diğer elemanları
+    Db ve b’dir. Determinant a² − Db² = 1, iz 2a olur. Matrisin karesini doğrudan
+    çarparak J² − 2aJ + I = 0 elde edebiliriz.</p>
+  <p>Böylece hem x hem y için üçüncü değer, ikincinin 2a katından ilkinin
+    çıkarılmasıyla bulunur. x = Dn + q ve y = 2m yazarsak</p>
+  <p class="mat">C = 2(a − 1)q/D<br/>nⱼ₊₂ = 2a·nⱼ₊₁ − nⱼ + C<br/>
+    mⱼ₊₂ = 2a·mⱼ₊₁ − mⱼ</p>
+  <p>bağıntıları çıkar. İki adımlı geçişte C = 4v²q’dur. Tek adımda iki fazın da
+    geçerli olması (u − 1)q’nun D’ye bölündüğünü gösterir. Kod payı önce çarpar
+    ve tam bölündüğünü kontrol eder. q negatifse sabit de negatif olabilir.</p>
+  <p>Örneğimizde a = 49 ve C = 16. n dizisi 0, 8, 800, 78.408, … şeklindedir.
+    İlk kökler 0, 10, 980 ve 96.030’dur. N = 8 olsaydı ikinci gerçek çözüm
+    sınır dışında kalırdı. Bir nokta tek başına kaldığında da saklanır. Kısa
+    zincirlerde bağıntının hazırlığı hız üstünlüğü sağlamayabilir.</p>
+</details>
+<details>
+  <summary>Aileler neden ayrı tutulur?</summary>
+  <p>A = 4, d = 3, N = 1.000 için üç başlangıçtan gelen sonuçlar
+    (1, 2), (9, 12), (40, 50), (169, 208), (961, 1178) şeklinde sıralanır.
+    Bu listeyi sıralamadan önce her ailenin katsayıları ve ilk iki çifti kendi
+    içinde belirlenmiştir. Genel listenin ilk iki elemanı farklı ailelerden
+    gelebilir. Aynı bağıntıya bu iki elemanı koymak yanlış olur.</p>
+  <p>Pozitif x ve negatif olmayan y için a &gt; 1 olduğundan yeni x daha büyüktür.
+    x üst sınırı geçince o aile sona erer. Çözücü her çıkan çifti ilk toplam
+    formülünde doğrular. n = 0 sonuçlara alınmaz. Aynı indis iki kez gelirse
+    köklerin aynı olması gerekir. Son adım indis sırasına dizmektir.</p>
+</details>
+<h3>5 · Yöntem seçimini ve ölçümleri okumak</h3>
+<details>
+  <summary>Karar sırası, deneysel katsayılar ve iş sınırları</summary>
+  <p>Önce d = 0, sonra q = 0, sonra d &lt; 0 koşuluna bakılır. Pozitif d’de
+    bütün toplamların negatif olduğu aralıklar ve kare D ayrılır. Geriye kalan
+    girdilerde temel birim ve B hesaplanır. B ≤ 32 ise doğrudan çift y
+    taraması yapılır. Böylece küçük örneklerde gereksiz hazırlık önlenir.</p>
+  <p>Daha büyük B’de eğer B ≤ 100.000 ve B ≤ 3R ise tarama önerilir ve puanı B
+    olur. Diğer durumda LMM önerilir ve puanı 3R olur. Bu puan 12⌊√N⌋
+    değerini geçerse karesiz bölenler seçilir. Aksi halde önerilen başlangıç
+    aramasını modüler atlama ve Chebyshev izler. Puan seçim içindir.
+    Bir süre ölçümü veya aynı türden yapılan işlemlerin sayısı olarak okunamaz.</p>
+  <p>Eski aralıkta LMM 200.000 PQa adımına ulaştığında bulunan başlangıçlar
+    atılıp karesiz bölenlerle baştan tam çözüm aranır. N &gt; 10<sup>11</sup>
+    ise böyle bir doğrudan tarama çok pahalı olabilir. Bu aralıkta PQa kökleri
+    durum tekrarı veya norm adımıyla sonlanır. Kullanıcı iptali ya da işçi süre
+    sınırıyla kesilen hesap başarı sayılmaz. Geniş tarama deneyi en çok
+    B = 1.000.000 için çalışır.</p>
+</details>
+<details>
+  <summary>Çok büyük N’de kesin sayılar ve sayfalama</summary>
+  <p>1e1000 birin arkasına bin sıfır eklemek anlamındadır. Giriş metni onluk
+    bir tamsayı ve kuvvet olarak okunur. JavaScript tarafında BigInt kullanılır.
+    2<sup>53</sup> ve 2<sup>53</sup> + 1 komşudur. Bunları kayan noktalı bir
+    sayıya çevirirsek aynı değeri alabilirler. Son sayfayı hesaplarken tek bir
+    indislik böyle bir kayıp bile kullanıcıya yanlış çözüm gösterebilir.</p>
+  <p>Örneğin A = 1 ve d = 2 ise her n için m = n. Yüzlerce basamaklı sayıda
+    satırı saklamak gerekmez. Toplam adet N’dir. Sayfa p’nin ilk sırası
+    12(p − 1) + 1 olur. Son sırayı çözüm adediyle sınırlarız. Bir satır
+    açıldığında o sıranın n, m ve m² değerlerini hesaplarız. JSON indirmesi
+    tam sayıları metin olarak yazar. Böylece başka bir uygulamanın sayı okuyucusu
+    basamakları yuvarlayamaz.</p>
+</details>
+<details>
+  <summary>Hız, ortak zaman çizgisi, işlem sayaçları ve belirsizlik</summary>
+  <p>Örneklerde her yol ayrı çalıştırılır. Önce ısınma yapılır. Kısa çağrıları
+    gruplarız ve toplam zamanı çağrı sayısına böleriz. Ölçüm sırası döner.
+    31 grubun ortadaki süresi medyandır. Ölçümlerin medyandan mutlak uzaklıklarının
+    medyanını iki ile çarpıp saat çözünürlüğünün çağrı başına düşen payıyla
+    karşılaştırırız. Büyük olanı belirsizlik bandı olarak tutarız. Bu bir
+    istatistiksel güven aralığı değildir.</p>
+  <p>Süre oranı karşılaştırmaya giren en düşük ölçülmüş medyana göredir. İki
+    bandın örtüşmesi iki yolun kesin sıralanamadığını anlatır. Aday, kök, PQa
+    adımı ve büyük çarpma farklı işlerdir. İşlem menüsünde ayrı ayrı seçilir.
+    Çizgi, o yolda seçilen sayacın bulunmadığını, 0 ise ölçülen sıfır işlemi gösterir.</p>
+  <p>İlerleme kaydı zaman ölçümünden ayrı alınır. Kaydın kendi sayacı tüm işi
+    anlatamıyorsa ekranda süre bazlı ilerleme yazılır. Optimize edilmiş görünümde
+    en uzun görünen hızlı yol on saniyeye yayılır. Aynı katsayı diğer bütün
+    satırlara uygulanır. Tam tarama bu sürede bitmediyse çubuk erken doldurulmaz.</p>
+  <p>Hesaplayıcıda çok büyük N için tam tarama süresi baş, orta ve sondaki
+    örneklerden tahmin edilir. Bu öngörü gerçek bir tam tarama sonucu sağlamaz.
+    Asıl çözüm, doğrulanmış matematiksel yollarla üretilir. Bir çiftin formüle
+    uyması doğruluğunu gösterir. Hiçbir çiftin atlanmadığı sonucuna varmak için
+    ayrıca aday kümelerinin bütünlüğüne ve bağımsız kontrole ihtiyaç vardır.</p>
+</details>

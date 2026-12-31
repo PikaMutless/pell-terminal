@@ -12,16 +12,21 @@ Aynı örneği hesaplayıcıda göstermek için genel terimin yanındaki n alan�
 
 ## 2. Algoritmaları karşılaştır
 
-**Yöntemleri düzenle** ile filtreyi, atlamayı ve brute force’u ekleyin. **Başlat** ile referans bilgisayardan gelen izi oynatın. Hız seçimi yalnız oynatmayı değiştirir. Üstteki kısa çubuklar medyanı ve seçilen işlem türünü gösterir. Alt çubuk ortak saatte ilerler. Süre bazlı etiket varsa yüzde, geçen sürenin toplam süreye oranıdır. Yakın süreleri ayırmak için optimize görünümü, brute force’un tamamını izlemek için tüm yöntemler görünümünü kullanın. Ölçüm bantları örtüşen satırlar benzer olarak işaretlenir.
+Örnekle birlikte ölçülen tüm yollar kendiliğinden görünür. **Yöntemleri düzenle** ile yalnız filtre, atlama ve brute force’u seçebilirsiniz. **Başlat** ile referans bilgisayardan gelen izi oynatın. Hız seçimi yalnız oynatmayı değiştirir. Üstteki kısa çubuklar medyanı ve seçilen işlem türünü gösterir. Alt çubuk ortak saatte ilerler. Süre bazlı etiket varsa yüzde, geçen sürenin toplam süreye oranıdır. Yakın süreleri ayırmak için optimize görünümü, brute force’un tamamını izlemek için tüm yöntemler görünümünü kullanın. Ölçüm bantları örtüşen satırlar benzer olarak işaretlenir.
 
 - **A = 2, d = 3, N = 1.000**. B = 2. Klasik filtre her Pell noktasını sınar. Atlamada iki faz denendikten sonra geçerli fazdan devam edilir. İç adaylar 0, 8, 800. İki pozitif sonuç var.
 - **A = 4, d = 3, N = 100.000**. Başlangıçlar (5, 0), (7, 2), (11, 4). Her aile kendi iki ilk çiftini kullanır. Sekiz sonuç elde edilir.
-- **A = 1, d = 47, N = 100.000.000**. B = 9.947.880. İki klasik satır tarama sınırını açıklar. LMM 14 kök bulur ve 13 sonuç döndürür. Brute force tahmini yalnız üç örnek bloğuna dayanır. Örnek çözümlerini tüm aralığın sonuçlarıyla karşılaştırmayın.
+- **A = 1, d = 47, N = 100.000.000**. B = 9.947.880. Klasik başlangıç taraması sınırı aşıldığı için o satırlar gizlidir. LMM 14 kök bulur ve 13 sonuç döndürür. Brute force tahmini yalnız üç örnek bloğuna dayanır. Örnek çözümlerini tüm aralığın sonuçlarıyla karşılaştırmayın.
 
 **Kısa aralıkta tam tarama** örneğinde tüm yöntemleri gösterin. Otomatik karar kare D yüzünden çarpan çiftleridir. On indisi taramak bu ölçümde daha kısa sürer. **100 milyar çözüm** örneğinde kapalı formu ekleyin. Yalnız formül ve uzunluk saklanır. Bir tabloya 100 milyar satır yazma süresi ölçülmedi.
 
-Hesaplayıcıya dönün. **Yöntem karşılaştırması** sekmesinde canlı süreleri inceleyin. Aynı sekmede yeni bir girdi deneyin. [Deney raporunda](DEMO_BENCHMARK_RAPORU.md) 16 örneği ve karşılaştırma sınırlarını bulabilirsiniz.
 
-## Sürüm 2 sonuçlarını anlatırken
+**Azalan dizide aday eleme** örneğinde sayaç olarak kontrol edilen indisi seçin. Ortak fark −1 ve ilk terim 10.000. Son olası indis 20.001 iken karesiz bölenlerle 464 adaya inilir. İki yolda da 27 çözüm vardır. Son toplam sıfırdır.
 
-Önce [karar kuralını](YONTEM_SECIM_OPTIMIZASYON_RAPORU.md), ardından [aynı girdilerdeki sonuçları](KAPSAMLI_TEST_RAPORU.md) gösterin. 37.092 tam eşleşme yöntem kaydıdır. Farklı girdi sayısı 5.676'dır. En hızlı yolu seçme oranında yalnız eksiksiz ve ayırt edilebilir 1.844 girdi kullanıldı. 18 kısmi kontrol ve 16 zaman aşımı tam doğruluk paydasında yoktur.
+Hesaplayıcıya dönüp A = 4, d = 8 ve N = 1e1000 girin. **Son** düğmesine basın. Son satırı açın. n = N ve m = 2N olduğunu gösterin. Yalnız açık sayfa JSON olarak indirilir. Bu örnekte çözüm sayısı kesin olarak bilinir. Bağımsız testte yalnız adet ve altı seçilmiş satır incelenir.
+
+## Ayrıntılı anlatım
+
+N alanına `muzhab` yazıp **Hesapla** düğmesine basın. Açılan üçüncü sekmede formülleri, ders örneklerini ve ölçüm yöntemini inceleyin. Sayfayı yenilediğinizde başlangıçtaki iki sekme kalır. Bu, sunum kısayoludur. İçerik çevrimdışı da erişilebilir.
+
+[Karar tablosu](yontem_fark.md) · [Betimsel tablo](deney/sonuclar/TUBITAK.csv) · [Ölçümlerin yorumu](deney/YORUM.md)

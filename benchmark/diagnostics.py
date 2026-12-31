@@ -224,7 +224,11 @@ def diagnostics(c, m, rules, f, ref):
     )
     if route in ("filter", "jump"):
         count["baslangic"] = f["B"]
-    if route in ("brute", "decreasing", "squarefree"):
+    if route=="descendingFree":
+        t=min(n,1+2*a//(-d))
+        count["indis"]=sum(math.isqrt(t//s) for s in pell.karesiz_bolenler(abs(2*f["q"])))
+        count["dogrulama"]=count["indis"]
+    elif route in ("brute", "decreasing", "squarefree"):
         count["indis"] = (
             n
             if route == "brute"

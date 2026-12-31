@@ -22,7 +22,7 @@ const fill = (id, value) => byId(id).fill(String(value));
 const waitReady = () => page.waitForFunction(() => !document.querySelector("#kumanda").hidden);
 async function demo(n) {
   await page.locator("[data-demo='" + n + "']").click();
-  await waitReady();
+  if(n===2 || await page.evaluate(()=>girdi.son>1))await waitReady();
 }
 async function seek(fraction) {
   await byId("adim").evaluate((slider, value) => {
@@ -85,7 +85,7 @@ async function geometry(label) {
         git(n);
         measure();
         const read = selector => document.querySelector("#yaris " + selector).textContent;
-        return [read(".sayac").split(" ")[0], read(".yuzde"), read(".asama"), alan("gecen").textContent];
+        return [read(".sayac").split(" ")[0], read(".yuzde"), read(".asama"), alan("gecen").querySelector("sup")?.textContent];
       });
       olcum=original;
       sonAdim=last;
@@ -105,6 +105,14 @@ async function geometry(label) {
         elements.length=initial.length;
         measure();
       }
+      uygula(initialIds.slice(0,-1));
+      // Son satırı çıkarıp geri eklerken kalan satırları ve kumandayı ölç.
+      const remaining=[...controls,...document.querySelectorAll("#yaris .iz")];
+      if(remaining.length!==controls.length+initialIds.length-1)throw Error("Satır kaldırılmadı");
+      remaining.forEach((el,i)=>{
+        const {x,y,width,height}=el.getBoundingClientRect();
+        [x,y,width,height].forEach((v,j)=>{delta=Math.max(delta,Math.abs(v-initial[i][j]));});
+      });
       alan("hepsi").click();
       selectionMeasure();
       uygula(initialIds);
@@ -123,8 +131,8 @@ async function geometry(label) {
   assert.deepEqual(result.frames.map(f=>f[0]), ["0","9","10","99","100","999","1.000"]);
   assert.deepEqual(result.frames.slice(3).map(f=>f[1]), ["%9,9","%10,0","%99,9","%100"]);
   assert.deepEqual(result.frames.slice(-2).map(f=>f[2]), ["İşlem devam ediyor","Tamamlandı"]);
-  assert.match(result.frames[1][3], /10⁻²/);
-  assert.match(result.frames.at(-1)[3], /10¹/);
+  assert.match(result.frames[1][3], /^−2$/);
+  assert.match(result.frames.at(-1)[3], /^1$/);
   console.log(label, "maksimum değişim", result.delta, "CSS px");
   assert.ok(result.delta <= 0.5);
 }
@@ -172,9 +180,9 @@ try {
   await click("sonuclar");
   await click("kesfet");
   assert.equal(await page.locator("#secici input").count(),15);
-  assert.equal(await page.locator("#secici input:checked").count(),5);
+  assert.equal(await page.locator("[data-demo]").count(),2);
   assert.equal(await page.locator("#secici fieldset").count(),4);
-  assert.equal(await page.locator("#ornek option").count(), 16);
+  assert.equal(await page.locator("#ornek option").count(), 17);
   for (const [width,height] of sizes) {
     await page.setViewportSize({ width, height });
     for (const n of [1, 2]) {
@@ -186,7 +194,7 @@ try {
       if (n === 1) assert.match(await read("neden"), /10²/);
       if (n === 2) {
         await geometry(width);
-        assert.equal(await page.locator("#yaris article").count(),3);
+        assert.equal(await page.locator("#yaris article").count(),8);
         assert.match(await read("yaris"), /2 çözüm/);
         assert.match(await read("yonerge"), /B = 2 ≤ 32/);
       }
@@ -208,7 +216,7 @@ try {
     items.map(el=>({width:el.getBoundingClientRect().width, max:Number(el.ariaValueMax), value:Number(el.ariaValueNow)})));
   await seek(0);
   const startBars = await bars();
-  assert.deepEqual(startBars.map(b=>b.max),[100,100,100]);
+  assert.deepEqual(startBars.map(b=>b.max),Array(8).fill(100));
   assert.ok(startBars.every(b=>b.value===0));
   await seek(.5);
   const midBars = await bars();
@@ -221,7 +229,8 @@ try {
   await seek(1);
   const finishedBars=await bars();
   assert.deepEqual(finishedBars.map(b=>b.width),startBars.map(b=>b.width));
-  assert.ok(finishedBars.every(b=>b.value===b.max));
+  assert.ok(finishedBars.slice(0,-1).every(b=>b.value===b.max));
+  assert.equal(finishedBars.at(-1).value,await page.evaluate(()=>100*ilerleme(olcum.yollar.at(-1),olcum.enUzun).oran));
   assert.deepEqual(await totals(),times);
   const choose=async id=>{await click("duzenle");await click(id);await click("secBitti")};
   await choose("temizle");
@@ -229,7 +238,7 @@ try {
   assert.match(await read("yonerge"),/B = 2/);
   assert.equal(await byId("oynat").isDisabled(),true);
   await click("duzenle");
-  for (const checkbox of await page.locator(".secListe input").all()){
+  for (const checkbox of await page.locator(".secListe input:visible").all()){
     await checkbox.check();
     await checkbox.uncheck();
   }
@@ -248,8 +257,10 @@ try {
   assert.equal(await byId("metrik").inputValue(),"pell");
   assert.equal(await byId("gorunum").inputValue(),"log");
   assert.match(await read("olcek"),/logaritmik/);
-  assert.match(await read("yaris"),/Uygulanmaz/);
-  await choose("varsayilan");
+  assert.equal(await page.locator(".isBar b").innerText(),"—");
+  await choose("otomatikYol");
+  assert.equal(await page.locator("#yaris article").count(),2);
+  await choose("hepsi");
   await byId("gorunum").selectOption("opt");
   await byId("metrik").selectOption("sqrt");
   assert.deepEqual(await totals(),times);
@@ -260,7 +271,7 @@ try {
   await click("secBitti");
   assert.notDeepEqual(await widths(),first.slice(1));
   assert.ok((await widths()).includes("scaleX(1)"));
-  await choose("varsayilan");
+  await choose("hepsi");
   await seek(1);
   await click("buyut");
   await page.waitForFunction(() => !!document.fullscreenElement);
@@ -287,9 +298,8 @@ try {
   assert.match(await read("yonerge"),/9.947.880/);
   assert.match(await read("yaris"),/LMM/);
   await geometry("LMM");
-  assert.equal(await page.locator("#yaris article").count(),2);
-  assert.match(await read("yaris"),/Kaynak sınırı/);
-  assert.match(await read("yaris"),/Uygulanamaz/);
+  assert.equal(await page.locator("#yaris article").count(),4);
+  assert.doesNotMatch(await read("yaris"),/Kaynak sınırı|Uygulanamaz|Ölçülmedi/);
   assert.match(await read("yaris"),/13 çözüm/);
   const opt=await page.evaluate(()=>olcum.enUzun);
   await choose("hepsi");
@@ -326,7 +336,14 @@ try {
     await byId("ornek").selectOption(value);
     for (const no of [1,2]) {
       await demo(no);
-      if(no===2)assert.equal(await page.locator("#secici input:checked").count(),15);
+      if(no===2){
+        const active=await page.evaluate(()=>deney.rows.filter(r=>r.durum==="ok").map(r=>r.id));
+        assert.deepEqual(await page.locator("#yaris article").evaluateAll(els=>els.map(e=>e.dataset.mod)),active);
+        await click("duzenle");
+        assert.deepEqual(await page.locator("#secici input:visible:checked").evaluateAll(els=>els.map(e=>e.value).sort()),active.sort());
+        assert.equal(await page.locator("#secici input:visible:disabled").count(),0);
+        await click("secBitti");
+      }
       await seek(1);
       await check("ozel-" + no + "-" + value);
     }
@@ -340,22 +357,25 @@ try {
   await seek(1);
   assert.match(await read("yaris"), /2 çözüm/);
   await click("don");
-  for (const invalid of ["0", "-1", "1.2", "1,5", "1e9", "100000000001"]) {
+  for (const invalid of ["0", "-1", "1.2", "1,5", "1e-1", "1e1001","1"+"0".repeat(999)+"1"]) {
     await fill("N", invalid);
     await page.locator("#form button").click();
     assert.match(await read("hata"), /tam sayı/);
   }
   await click("sifirla");
   await click("yontemler");
-  await click("tara");
-  await click("tara");
-  assert.match(await read("bilgi"), /durduruldu/);
+  await page.waitForFunction(()=>!isci);
+  assert.ok(await byId("tara").isHidden());
+  assert.match(await read("bilgi"),/90.000 indis/);
   await page.locator("#karsilastirma summary").click();
   assert.match(await read("aday"), /6 \/ 7/);
   await fill("N",1000000);
   await page.locator("#form button").click();
   assert.equal(await byId("yontemler").getAttribute("aria-pressed"),"true");
   assert.ok(await page.locator("#karsilastirma details").evaluate(e=>e.open));
+  await click("tara");
+  await click("tara");
+  assert.match(await read("bilgi"), /durduruldu/);
   await click("tara");
   await page.waitForFunction(() => document.querySelector("#bilgi").innerText.includes("aynı"));
   await click("sonuclar");

@@ -33,7 +33,7 @@ Başlangıç sınırının nedeni ters adımdır. q ≠ 0, x > 0, y ≥ 0 ve u²
 
     (uy)² − (vx)² = y² − v²q².
 
-Bu nedenle y ≥ v|q| ise y′ = uy − vx ≥ 0. Ayrıca x > √D·y ve u − 1 < v√D olduğundan y′ < y, x′ = ux − Dvy > 0 olur. Ters adımla y tam sayı olarak azalır. Sonunda 0 ≤ y < v|q| aralığında bir başlangıca ulaşılır. İleri adımda x büyür. Bu yüzden x > DN + q olan bir noktadan aralığa dönülmez. Kod bu iki sınırı birlikte kullanır. Eski jump yolunda sınır 100.000’i geçerse `karesiz_tara` alternatifini seçer. Burada n = s·k² ve s karesizdir. (2m)² = 2n(dn+q) olduğundan s’nin her tek asal böleni q’yu bölmelidir. Yoksa bu asal sağ tarafta tek kuvvetle kalırdı. Dolayısıyla s, 2q’yu böler. Böylece olası s değerlerinden üretilen indisleri doğrudan sınamak yeterlidir.
+Bu nedenle y ≥ v|q| ise y′ = uy − vx ≥ 0. Ayrıca x > √D·y ve u − 1 < v√D olduğundan y′ < y, x′ = ux − Dvy > 0 olur. Ters adımla y tam sayı olarak azalır. Sonunda 0 ≤ y < v|q| aralığında bir başlangıca ulaşılır. İleri adımda x büyür. Bu yüzden x > DN + q olan bir noktadan aralığa dönülmez. Kod bu iki sınırı birlikte kullanır. Eski jump yolunda sınır 100.000’i geçerse N ≤ 10¹¹ için `karesiz_tara` kullanılır. Üstünde Python mevcut seçici ve tam Pell çarpımıyla devam eder. Burada n = s·k² ve s karesizdir. (2m)² = 2n(dn+q) olduğundan s’nin her tek asal böleni q’yu bölmelidir. Yoksa bu asal sağ tarafta tek kuvvetle kalırdı. Dolayısıyla s, 2q’yu böler. Böylece olası s değerlerinden üretilen indisleri doğrudan sınamak yeterlidir.
 
 ## 5. ilerle ve uygun_mu ile adayları izle
 
@@ -80,17 +80,25 @@ Python solve(...,"hybrid",source="lmm",generator="pair",stats={}) ve JS coz(A,d,
 
 Python'da `python3 python/pell.py 1 47 100000000 --method hybrid` ile başlayın. `ara` içindeki stats sözlüğünde B, scanned, roots ve steps alanlarını izleyin. `python3 python/karsilastir.py 2 3 1000` aynı girdiyi yöntemler arasında karşılaştırır. Eski jump ve filter, büyük B'de aynı yedeğe geçebildiği için komut bu durumda filtreyi ayrıca ölçmez.
 
-Web’de kararı `pell-base.js` verir. `hybrid.ts` değiştiğinde `bun run typecheck` ve `bun run generate` çalıştırın. `public/tarama.js` içindeki `yontemBilgisi`, karar tipinden ve sayaçlardan metin üretir. Canlı işçinin bağımlılıkları `isciOlustur` içinde listelenir. [Koşullar ve örnekler](YONTEM_SECIM_RAPORU.md).
+Web’de kararı `pell-base.js` verir. `hybrid.ts` değiştiğinde `bun run typecheck` ve `bun run generate` çalıştırın. `public/tarama.js` içindeki `yontemBilgisi`, karar tipinden ve sayaçlardan metin üretir. Canlı işçinin bağımlılıkları `isciOlustur` içinde listelenir. [Koşullar ve örnekler](yontem_fark.md).
 
 ## Hazır ölçümden ekrana
 
 1. `scripts/demo-cases.mjs` örnekleri ve yöntem kataloğunu tanımlar. `yaris(ref)` her sabit yolun uygulanabilirliğini ve koruma sınırlarını belirler. `yolKimligi` gerçekten çalışan yolu doğrular.
 2. `scripts/demo-measure.mjs` tarayıcıda özgün JavaScript kodunu zamanlar. `instrument` ayrı kopyadaki BigInt işlemlerini sayar. Üçüncü geçişte aşama kayıtları alınır. `scripts/demo-source.mjs` matematik ve ölçüm dosyalarının özetini, Python referansından da doğru çiftleri alır.
-3. `BROWSER_BIN=/usr/bin/helium-browser bun run benchmark:demo` temiz ölçüm kaynaklarından JSON ve [raporu](DEMO_BENCHMARK_RAPORU.md) üretir. `bun run test` kaynak özetini ve çiftleri denetler. Astro veriyi `index.html` içine ekler. Dosya açılırken ayrıca JSON yüklenmez.
+3. `BROWSER_BIN=/usr/bin/helium-browser bun run benchmark:demo` temiz ölçüm kaynaklarından JSON ve [süre](deney/tarayici-sure.csv) ile [sayaç](deney/tarayici-islem.csv) tablolarını üretir. `bun run test` kaynak özetini ve çiftleri denetler. Astro veriyi `index.html` içine ekler. Dosya açılırken ayrıca JSON yüklenmez.
 4. `public/karsilastir.js` süreleri ve işlem sayaçlarını ayrı ölçekler. `public/demo.js` yalnız seçili satırları hazırlar ve ortak saati ilerletir. Görsel seçimler işçiye gönderilmez. `public/ekran.js` canlı isteklerde etkin sekmeyi korur ve sonuçları yalnız güncel işçiden kabul eder.
 
 ## Seçici sürümü ve tekrar edilebilir deney
 
-Python'da `selection.choose`, web işçisinde `kaynakSec` R=|q|/gcd(2,q) ve tam karekök ile karar verir. B≤32 hızlı tarama, aksi halde tarama ve LMM için B ve 3R vekil maliyetleri kullanılır. Tarama 100.000 üstünde kapalıdır. Seçilen maliyet 12⌊√N⌋ üstünde ise doğrudan karesiz yöntem çalışır. V1 eski seçimi sınamak içindir. [Deneysel dayanak](YONTEM_SECIM_OPTIMIZASYON_RAPORU.md) iki çalışma ortamını ayrı değerlendirir.
+Python'da `selection.choose`, web işçisinde `kaynakSec` R=|q|/gcd(2,q) ve tam karekök ile karar verir. B≤32 hızlı tarama, aksi halde tarama ve LMM için B ve 3R vekil maliyetleri kullanılır. Tarama 100.000 üstünde kapalıdır. Seçilen maliyet 12⌊√N⌋ üstünde ise doğrudan karesiz yöntem çalışır. V1 eski seçimi sınamak içindir. [Deneysel dayanak](https://github.com/PikaMutless/pell-terminal/blob/a6ed923e45743e2a17b3609eb025893d432d19c6/YONTEM_SECIM_OPTIMIZASYON_RAPORU.md) iki çalışma ortamını ayrı değerlendirir.
 
 `benchmark/core.py` uygulanabilir yöntemleri ve bağımsız referansı, `measure.py` süre ve kaynak gözetimini, `diagnostics.py` yalnız ayrı sayaç geçişinde oluşturulan kodu içerir. `experiment.py` kontrol noktaları ve ZIP, `reporting.py` tablolar, `merge_results.py` ortak girdi kesişimiyle ilgilenir. `python3 benchmark/package.py` güncel matematik kaynaklarını yerel paket içine kopyalar. `python3 tests/benchmark_cross.py` bağımsız referans, Python ve JS çiftlerini çaprazlar.
+
+## Büyük sınırın kodda izlediği yol
+
+`tamGirdi` girişin tamamını denetler. Örneğin `1e1000` yalnız tamsayılarla ayrıştırılır. İşçiye BigInt olarak giden N, `coz` çağrısında kayan noktaya dönüşmez. A ve d sınandıktan sonra yalnız küçük katsayılarda Number kullanılabilir. `public/dizi.js` içinde `tamKok` ikili uzunluğa dayanan üst sınırdan tam sayı Newton adımlarıyla iner. `satir` liste indisini ancak liste uzunluğunun altında kaldığını gördükten sonra Number'a dönüştürür.
+
+Sabit dizilerde ve karesel toplamlarda formül, katsayı ve toplam adet yeterlidir. Python'da sayı makinenin dizi uzunluğu sınırını aşabilir. `pell.adet(sonuc)` kullanın. Web’de on iki satır gerektiğinde hesaplanır. JSON tam sayıları onluk metin olarak taşır. Yalnız süre öngörüsünde büyük N’nin ilk 14 hanesi ve onluk üssü ayrı tutulur.
+
+Azalan dizilerde `cozumYolu` ve `ara`, n(dn+q) ≥ 0 koşuluyla T’yi bulur. T en az 96 ise mevcut `karesizIndisler` ve `karesiz_tara` bu dar aralıkta çalışır. 3 saatlik testin farklı norm kullanan denetimi `deney/referans.py` içindedir. Bu dosya uygulamaya veya işçiye yüklenmez.

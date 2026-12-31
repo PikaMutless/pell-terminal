@@ -205,3 +205,46 @@ dialog p, details p { margin-top: 14px; }
   #karsilastirma .baslik { flex-wrap: wrap; }
   dt, dd { padding: 10px 4px; font-size: 14px; }
 }
+
+/* Uzun ondalık tam sayılar kesilmeden satıra sığar. */
+#hesaplayici :is(td,dd,dt,.mat,#adet,#sinir,#kapsam,#toplamDegeri,#dizi,#sonSayfa,output) {
+  overflow-wrap:anywhere; min-width:0; font-variant-numeric:tabular-nums;
+}
+#hesaplayici :is(#sonuclar,#yontemler) { white-space:normal; text-align:left; }
+#hesaplayici .secim { flex-wrap:wrap; gap:8px 22px; }
+#sinir { max-width:100%; }
+#hesaplayici .baslik { flex-wrap:wrap; }
+#temsil { gap:8px; padding:12px 0; }
+#kapsam { flex:1 1 260px; color:#174985; }
+#sonSayfa { max-width:min(100%,25ch); }
+#sayfa { max-width:min(63vw,23ch); }
+#sayfalar { flex-wrap:wrap; gap:8px; }
+#kurallar { margin-top:4px; }
+.bilgi,#ust { font-size:14px; color:var(--soluk); }
+#ust { color:var(--mavi); padding:3px; }
+#iptal { margin-left:auto; }
+#hesaplayici table { table-layout:fixed; }
+#hesaplayici .satir { overflow-wrap:anywhere; }
+#deger { max-width:30ch; }
+#oran { color:#174985; font-weight:600; }
+@media(max-width:960px){
+  #sorgu { max-width:35vw; }
+}
+@media(max-width:720px){
+  #sorgu { max-width:100%; }
+  #hesaplayici dl { grid-template-columns:minmax(0,1fr); }
+  #hesaplayici dt { border:0; padding-bottom:2px; }
+  #hesaplayici dd { padding-top:2px; }
+  #hesaplayici tr { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Tek yazı tipi, tek taban çizgisi. Üsler satır kutusunu büyütmez. */
+sup {
+  font:inherit; font-size:.72em; line-height:0; vertical-align:baseline;
+  position:relative; top:-.49em; font-variant-numeric:tabular-nums;
+}
+#hesaplayici td details { margin:0; text-align:right; font-size:inherit; }
+#hesaplayici td details summary { color:var(--mavi); font-weight:500; cursor:pointer; }
+#hesaplayici td details span { display:block; margin-top:6px; text-align:left; user-select:all; }
+#karsilastirma :is(#rastgele,#aday) { overflow-wrap:anywhere; }
+#sayfa { text-align:right; }
