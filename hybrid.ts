@@ -27,7 +27,7 @@ function* lifted(D:bigint,h:bigint) {
 
 function pqa(D:bigint,z:bigint,M:bigint,stats:Stats,limit:number):Point|null {
   let P=z,Q=M,B0=1n,B1=0n,G0=-z,G1=M
-  const seen=new Set<string>()
+  const seen=new Set<string>(), root=tamKok(D)
   while(true){
     const key=P+","+Q
     if(seen.has(key)) return null
@@ -35,7 +35,7 @@ function pqa(D:bigint,z:bigint,M:bigint,stats:Stats,limit:number):Point|null {
     if(stats.steps>=limit) throw new RangeError("PQa bütçesi")
     stats.steps++
     if(stats.trace && stats.steps%16===0) stats.trace("PQa adımı",stats.steps,0,"pqa")
-    const num=P+tamKok(D)+(Q<0n?1n:0n)
+    const num=P+root+(Q<0n?1n:0n)
     const a=num/Q-(num%Q && (num<0n)!=(Q<0n)?1n:0n)
     ;[B0,B1]=[B1,a*B1+B0]
     ;[G0,G1]=[G1,a*G1+G0]
@@ -106,7 +106,7 @@ function* chebFamily(x:bigint,y:bigint,u:bigint,v:bigint,D:bigint,q:bigint,end:b
 
 // Sürüm 1 eski karşılaştırma kuralıdır. Sürüm 2'nin katsayıları Python
 // kalibrasyonunda kilitlendi. Tarayıcıdaki eşleştirilmiş deney ayrıca yapılır.
-function kaynakSec(B:bigint,Q:bigint,N:number,version=2) {
+function kaynakSec(B:bigint,Q:bigint,N:number|bigint,version=2) {
   if (version===1) {
     if (B>100000n && Q>5000n && N<=100000)
       return {source:"squarefree",reason:"B > 100000, |q| > 5000, N ≤ 100000"}

@@ -139,7 +139,7 @@ class TestPell(unittest.TestCase):
         self.assertIn("tamamı eşleşti", cikti.getvalue())
 
     def test_hatalar(self):
-        for girdi in ((1, 1, 0), (1, 2, 100_000_000_001), (10001, 1, 1), (1, -10001, 1), (1, 1, 1, "x")):
+        for girdi in ((1, 1, 0), (1, 2, 10**1000+1), (10001, 1, 1), (1, -10001, 1), (1, 1, 1, "x")):
             with self.assertRaises(ValueError):
                 pell.solve(*girdi)
         for value in (True, 1.2, "2"):

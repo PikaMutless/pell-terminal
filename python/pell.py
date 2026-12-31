@@ -11,7 +11,8 @@ from math import isqrt
 
 Nokta = tuple[int, int]
 BASLANGIC_SINIRI = selection.SCAN_LIMIT
-N_SINIR = 100_000_000_000
+N_SINIR = 10**1000
+DOGRUDAN_SINIR = 10**11
 SAYFA = 12
 
 
@@ -38,6 +39,9 @@ class Duzenli(Sequence[Nokta]):
     m_carpan: int
     kareli: bool = False
 
+    def __bool__(self):
+        return self.adet > 0
+
     def __len__(self):
         return self.adet
 
@@ -50,6 +54,10 @@ class Duzenli(Sequence[Nokta]):
             raise IndexError(i)
         k = i + 1
         return self.n_carpan * (k * k if self.kareli else k), self.m_carpan * k
+
+
+def adet(sonuc):
+    return sonuc.adet if isinstance(sonuc, Duzenli) else len(sonuc)
 
 
 def sabit_veya_kare(A: int, d: int, N: int) -> Duzenli:
@@ -76,7 +84,7 @@ def dogrudan_tara(A: int, d: int, N: int) -> Sequence[Nokta]:
         sonuc = sabit_veya_kare(A, d, N)
         if any(a != b for a, b in zip(kokler(A, d, 1, N), sonuc, strict=True)):
             raise ArithmeticError("Kısmi toplamlar uyuşmadı.")
-        return list(sonuc) if len(sonuc) <= 10_000 else sonuc
+        return list(sonuc) if sonuc.adet <= 10_000 else sonuc
     return list(kokler(A, d, 1, N))
 
 
@@ -193,18 +201,22 @@ def ara(A: int, d: int, N: int, method: str = "jump", **options) -> tuple[str, S
     if any(type(x) is not int for x in (A, d, N)):
         raise TypeError("A, d ve N tam sayı olmalı.")
     if not (abs(A) <= 10_000 and abs(d) <= 10_000 and 1 <= N <= N_SINIR):
-        raise ValueError("|A| ve |d| en çok 10000, N ise 1 ile 100000000000 arasında olmalı.")
+        raise ValueError("|A| ve |d| en çok 10000, N ise 1 ile 10^1000 arasında olmalı.")
     if method not in ("brute", "filter", "jump", "hybrid"):
         raise ValueError("Yöntem brute, filter, jump veya hybrid olmalı.")
     if method == "brute":
+        if N>1_000_000: raise ValueError("Tam tarama en çok 1.000.000 indis")
         return "Brute force", dogrudan_tara(A, d, N)
 
     D, q = 2*d, 2*A-d
     if d == 0 or q == 0:
         sonuc = sabit_veya_kare(A, d, N)
-        return "Kapalı form", list(sonuc) if len(sonuc) <= 10_000 else sonuc
+        return "Kapalı form", list(sonuc) if sonuc.adet <= 10_000 else sonuc
     if d < 0:  # n > 1 + 2A/|d| olduğunda Sₙ < 0
-        return "Azalan dizi", dogrudan_tara(A, d, min(N, 1 + 2*A // (-d)))
+        son = min(N, max(0, 1 + 2*A // (-d)))
+        if options.get("source")=="squarefree" or (son >= 96 and not options.get("linear")):
+            return "Azalan dizi · Karesiz bölenler", karesiz_tara(A,d,son,q)
+        return "Azalan dizi", dogrudan_tara(A, d, son)
 
     x_son = D*N + q
     if x_son < abs(q):
@@ -218,7 +230,11 @@ def ara(A: int, d: int, N: int, method: str = "jump", **options) -> tuple[str, S
         _, v = temel
         # Ters adım y' = uy − vx, y ≥ v|q| için negatif olmaz ve y' < y.
         # Ayrıca x ≤ DN + q, dolayısıyla y² ≤ 4·S_N.
-        sinir = min(v*abs(q), isqrt(4*kismi_toplam(A, d, N)) + 1)
+        kare = 4*kismi_toplam(A,d,N)
+        ters = v*abs(q)
+        sinir = ters if ters**2 <= kare else isqrt(kare)+1
+        if method!="hybrid" and sinir>BASLANGIC_SINIRI and N>DOGRUDAN_SINIR:
+            return ara(A,d,N,"hybrid",generator="pair")
         if method == "hybrid":
             stats = options.get("stats", {})
             source = options.get("source","auto")
@@ -229,6 +245,7 @@ def ara(A: int, d: int, N: int, method: str = "jump", **options) -> tuple[str, S
             stats.update(B=sinir, scanned=0, H=0, roots=0, steps=0, source=source, candidates=0,
                          reason=reason)
             def direct(reason):
+                if N>DOGRUDAN_SINIR: raise ValueError("Karesiz tarama sınırı")
                 stats.update(source="squarefree",reason=reason)
                 stats["candidates"] = sum(isqrt(N//s) for s in karesiz_bolenler(abs(2*q)))
                 return "Karesiz bölenler", karesiz_tara(A,d,N,q)
@@ -243,7 +260,7 @@ def ara(A: int, d: int, N: int, method: str = "jump", **options) -> tuple[str, S
             elif source=="lmm":
                 try:
                     seeds = hybrid.starts(D,q,sinir,x_son,temel,units[0] if units else None,
-                                          ilerle,stats,options.get("limit",selection.PQA_LIMIT),
+                                          ilerle,stats,(2**53-1 if auto and N>DOGRUDAN_SINIR else options.get("limit",selection.PQA_LIMIT)),
                                           reduce=options.get("reduce", True))
                 except hybrid.BudgetExceeded:
                     if not auto:
@@ -295,14 +312,23 @@ def solve(A: int, d: int, N: int, method: str = "jump", **options) -> Sequence[N
 
 
 def olasilik(adet: int, N: int) -> str:
-    yuzde = f"{100*adet/N:.12f}".rstrip("0").rstrip(".").replace(".", ",")
+    frac=100*adet*10**12//N
+    yuzde = f"{frac//10**12},{frac%10**12:012}".rstrip("0").rstrip(",")
+    if adet and not frac: return f"Kare toplam olasılığı = {adet}/{N} (< %0,000000000001)"
     return f"Eş olasılıklı bir n için kare toplam olasılığı = {adet}/{N} (%{yuzde})"
+
+
+def tamsayi(text):
+    import re
+    m=re.fullmatch(r"([+-]?[0-9]{1,1001})(?:[eE]\+?([0-9]{1,4}))?",text)
+    if not m or int(m[2] or 0)>1000: raise ValueError("Tam sayı gerekli")
+    return int(m[1])*10**int(m[2] or 0)
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Aritmetik dizinin kare kısmi toplamlarını bul.")
     for ad in ("A", "d", "N"):
-        p.add_argument(ad, type=int)
+        p.add_argument(ad, type=tamsayi)
     p.add_argument("--terim", type=int, default=8, help="Ayrıca gösterilecek terimin indisi")
     p.add_argument("--sayfa", type=int, default=1, help="Sonuç sayfası (12 satır)")
     p.add_argument("--method", choices=("brute", "filter", "jump", "hybrid"), default="jump",
@@ -310,10 +336,8 @@ def main() -> None:
     args = p.parse_args()
     A, d, N, i = args.A, args.d, args.N, args.terim
     if not 1 <= i <= N_SINIR or args.sayfa < 1:
-        p.error("Terim indisi 1 ile 100000000000 arasında, sayfa pozitif olmalı.")
+        p.error("Terim indisi 1 ile 10^1000 arasında, sayfa pozitif olmalı.")
     try:
-        if args.method == "brute" and N > 1_000_000:
-            print(f"{N} indis taranacak. Durdurmak için Ctrl+C.", flush=True)
         ad, sonuc = ara(A, d, N, args.method)
     except ValueError as hata:
         p.error(str(hata))
@@ -325,10 +349,10 @@ def main() -> None:
     if d > 0:
         print(f"x² − {2*d}y² = {(2*A-d)**2}     x = {2*d}n {2*A-d:+d}     y = 2m")
     print(f"{ad}   1 ≤ n ≤ {N}")
-    print(olasilik(len(sonuc), N))
+    print(olasilik(adet(sonuc), N))
     if not sonuc:
         return
-    sayfalar = (len(sonuc) + SAYFA - 1)//SAYFA
+    sayfalar = (adet(sonuc) + SAYFA - 1)//SAYFA
     if args.sayfa > sayfalar:
         p.error(f"Son sayfa {sayfalar}.")
     bas = (args.sayfa-1)*SAYFA

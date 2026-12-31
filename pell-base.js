@@ -85,18 +85,22 @@ function* carpanCiftleri(t, q, kayit) {
 
 function karesizBolenler(sayi) {
   const liste = [1];
-  for (let p = 2; p <= sayi; p++) {
+  for (let p = 2; p*p <= sayi; p++) {
     if (sayi % p !== 0) continue;
     liste.push(...liste.map(s => s * p));
     while (sayi % p === 0) sayi /= p;
   }
+  if (sayi>1) liste.push(...liste.map(s=>s*sayi));
   return liste;
 }
 
 function* karesizIndisler(q, N) {
   // n = s · k² için karesiz kısım s, 2q'yu bölmelidir.
+  // Bu yöntem yalnız kontrollü, tam taranabilir aralıklarda kullanılabilir.
+  if (N > 100000000000n) throw RangeError("Karesiz tarama sınırı");
+  const son=Number(N);
   for (const s of karesizBolenler(Math.abs(2 * Number(q)))) {
-    for (let k = 1; s * k * k <= N; k++) yield s * k * k;
+    for (let k = 1; s * k * k <= son; k++) yield s * k * k;
   }
 }
 
@@ -109,13 +113,24 @@ function indisleriTara(A, d, indisler, yontem, kayit) {
     if (m !== null) noktalar.push([n, m]);
     if(kayit && (aday<=32 || aday%128===0)) kayit("İndis kontrolü",aday,noktalar.length,"aday");
   }
-  noktalar.sort((a, b) => a[0] - b[0]);
+  noktalar.sort((a, b) => a[0]<b[0]?-1:a[0]>b[0]?1:0);
   return { yontem, noktalar, adet: noktalar.length, aday };
 }
 
 function coz(A, d, N, iz, options = {}) {
+  if (typeof N==="string") N=tamGirdi(N,1n,10n**1000n);
+  if (typeof N!=="bigint" && !Number.isSafeInteger(N)) throw RangeError("Kesin N gerekli");
+  if (N<1 || N>10n**1000n) throw RangeError("N sınırı");
+  for (const x of [A,d]) {
+    if(typeof x!=="bigint" && !Number.isSafeInteger(x) || x < -10000 || x > 10000) throw RangeError("Katsayı sınırı");
+  }
+  A=Number(A); d=Number(d);
   const karar = { A, d, N, D:2*d, q:2*A-d };
   const sonuc = cozumYolu(A,d,N,iz,options,karar);
+  if (typeof N==="bigint" && !sonuc.blocked) {
+    sonuc.adet=BigInt(sonuc.adet);
+    if(sonuc.noktalar)for(const p of sonuc.noktalar) p[0]=BigInt(p[0]);
+  }
   return {...sonuc, karar};
 }
 
@@ -128,7 +143,13 @@ function cozumYolu(A,d,N,iz,options,karar) {
     return { yontem: "Kapalı form", ...duzenliSonuc(A, d, N) };
   }
   if (d < 0) {
-    const son = Math.min(N, Math.floor(1 + 2 * A / -d));
+    const t = Math.max(0,1+Math.floor(2*A / -d));
+    const son = N<t ? Number(N) : t;
+    // T ≤ 20.001. Sıfır toplamlı son indis de dahildir.
+    if(options.source==="squarefree" || (son>=96 && !options.linear)){
+      Object.assign(karar,{tip:"descendingFree",son});
+      return indisleriTara(A,d,karesizIndisler(q,son),"Karesiz bölenler",kayit);
+    }
     Object.assign(karar,{tip:"decreasing",son});
     const indisler = Array.from({ length: son }, (_, i) => i + 1);
     return indisleriTara(A, d, indisler, "Azalan dizi",kayit);
@@ -150,8 +171,10 @@ function cozumYolu(A,d,N,iz,options,karar) {
   } else {
     const negative = [];
     const [u, v] = temelCozum(D, negative);
-    const ust = tamKok(4n * toplam(A, d, N)) + 1n;
-    const sinir = v * mutlakQ < ust ? v * mutlakQ : ust;
+    const ters=v*mutlakQ;
+    // Y² < 4S(N)+1. Ters adım zaten daha sıkıysa dev bir karekök gerekmez.
+    const kare=4n*toplam(A,d,N);
+    const sinir=ters*ters<=kare ? ters : tamKok(kare)+1n;
     Object.assign(karar,{B:sinir,limit:options.limit??200000});
     if (options.classic && sinir>100000n) {
       karar.tip="blocked";
@@ -189,9 +212,10 @@ function cozumYolu(A,d,N,iz,options,karar) {
       } else if (source === "lmm") {
         try {
           if(kayit) stats.trace=kayit;
-          aileler.push(...seedsLmm(D,mutlakQ,sinir,sonX,u,v,negative,stats,options.limit??200000,auto || options.experiment!=="standard"));
+          aileler.push(...seedsLmm(D,mutlakQ,sinir,sonX,u,v,negative,stats,auto && N>100000000000n ? Number.MAX_SAFE_INTEGER : options.limit??200000,auto || options.experiment!=="standard"));
         } catch (err) {
           if (!auto || !(err instanceof RangeError) || err.message!=="PQa bütçesi") throw err;
+          if(N>100000000000n)throw err;
           return direct(err.message);
         }
       } else throw Error("source");
@@ -216,7 +240,7 @@ function cozumYolu(A,d,N,iz,options,karar) {
           const index=pair?(j-q)/D:j;
           const m=pair?k/2n:k;
           if(index<0n || index>BigInt(N) || m<0n) throw Error("Aralık");
-          const n=Number(index);
+          const n=typeof N==="bigint"?index:Number(index);
           aday++;
           if(iz) iz.indisler.push(n);
           if(!n) {
@@ -228,10 +252,11 @@ function cozumYolu(A,d,N,iz,options,karar) {
           if(kayit) kayit("Üretim ve doğrulama",aday,rows.size,"aday");
         }
       }
-      const noktalar=[...rows].sort((a,b)=>a[0]-b[0]);
+      const noktalar=[...rows].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
       return {yontem:"Pell",stats,noktalar,adet:noktalar.length,aday};
     }
     if (sinir > 100000n) {
+      if(N>100000000000n) return cozumYolu(A,d,N,iz,{generator:"pair"},karar);
       karar.tip="legacyLimit";
       return indisleriTara(A, d, karesizIndisler(q, N), "Karesiz bölenler");
     }
@@ -246,7 +271,9 @@ function cozumYolu(A,d,N,iz,options,karar) {
   for (const [x, y] of kaynak) {
     if (x > sonX || !uygun(x, y, D, q)) continue;
     aday++;
-    const n = Number((x - q) / D);
+    const index=(x-q)/D;
+    if (index<0n || index>BigInt(N)) continue;
+    const n=typeof N==="bigint"?index:Number(index);
     if (iz) iz.indisler.push(n);
     const m = y / 2n;
     if (n < 1 || n > N) continue;
@@ -254,6 +281,6 @@ function cozumYolu(A,d,N,iz,options,karar) {
     noktalar.push([n, m]);
     if(kayit) kayit("Son doğrulama",noktalar.length,noktalar.length,"dogrulama");
   }
-  noktalar.sort((a, b) => a[0] - b[0]);
+  noktalar.sort((a, b) => a[0]<b[0]?-1:a[0]>b[0]?1:0);
   return { yontem, noktalar, adet: noktalar.length, aday };
 }
